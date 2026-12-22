@@ -18,7 +18,7 @@ Window { id: w; width: %(w)d; height: %(h)d; visible: true
     readonly property var groups: T.groups().concat(T.feast("birthday"))
     Timer { interval: 1500; running: true; onTriggered: { if (!l.item) { console.error("the scene does not load"); Qt.quit(); return } each(l.item, x => { if (x.acts !== undefined && x.ask !== undefined) w.show = x; if (x.toEvent !== undefined) w.caravan = x }); go.start() } }
     Timer { id: go; interval: 40; repeat: true; onTriggered: {
-        if (show.on) { const e = show.ev; for (let n = 0; n < 40 && show.t < e.long; n++) { show.t += 0.08; e.step(show.acts, show.t, 0.08, show.span) } if (show.t >= e.long) show.finish(); return }
+        if (show.on) { for (let n = 0; n < 160; n++) if (!show.advance(0.08)) return; return }
         const S = T.scenes(); if (i < S.length) { if (!show.play(S[i].id)) console.error("does not start:", S[i].id); i++; return }
         if (g < groups.length) { interval = 250; caravan.depart(groups[g++]); caravan.walked = w.width * 0.6; return }
         console.info("PLAYED", i, "scenes", g, "caravans"); Qt.quit() } }

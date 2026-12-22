@@ -29,12 +29,14 @@ Item {
     readonly property string light: JSON.stringify([look.dark, look.cloth, look.trim, look.rim, Math.round(look.rimK * 10), look.dim.toFixed(2), look.glow.toFixed(1), sun])
 
     function follow(a, at, dt) {
-        act = a; visible = !a.hide; if (a.hide) return
+        const back = visible; act = a; visible = !a.hide; if (a.hide) return
         opacity = a.fade === undefined ? 1 : a.fade; dir = a.face ? a.dir * a.face : a.dir; lift = a.lift || 0
         lead = at + a.x * k; edge = a.until === undefined ? 1e9 : at + a.until * k
         const run = a.run || 0, even = a.go > 0.97 && Math.abs((a.r === undefined ? run : a.r) - run) < 0.06
         if (even && (!sheeted || Math.abs(run - pace.run) > 0.06)) { pace = { v: Math.max(5, a.v), run: run }; sheeted = true }
-        steady = even; tick++; stir(dt)
+        steady = even; tick++
+        for (let i = 0; i < walkers.count; i++) walkers.itemAt(i)?.turn(back ? dt : 1e3)      // just come on stage: already facing the right way
+        stir(dt)
     }
 
     Repeater {
@@ -78,7 +80,7 @@ Item {
             readonly property var s: troop.cast.sheets[page] ?? Tales.nobody()
             readonly property var pose: { troop.tick; return troop.act ? Tales.poseOf(troop.act, index, u) : null }
             readonly property var paper: { sheets.count; const p = sheets.itemAt(page); return p && p.ready ? p.texture : null }      // count: look again once the sheets are there
-            readonly property bool alive: troop.act !== null && (!troop.steady || pose !== null || paper === null)
+            readonly property bool alive: troop.act !== null && (!troop.steady || pose !== null || paper === null || yaw !== side)
             readonly property bool drawn: alive && hand.item !== null && hand.item.done      // until then the sheet stays: no blink
             // the ground under it: a beast leans with the slope, a person only when lying down
             readonly property real cx: troop.lead - troop.dir * modelData.off * k
@@ -89,8 +91,11 @@ Item {
             readonly property real tilt: leaning > 0 ? Math.atan2(gr - gl, 2 * half) * leaning : 0
             readonly property var ties: drawn ? hand.item.ties : Tales.sheetTies(s, sprite.frame)
             readonly property int side: pose?.dir ?? troop.dir
+            property real yaw: side                // 1 = facing right, -1 = left; turning takes a moment
+            readonly property int facing: yaw < 0 ? -1 : 1
+            function turn(dt) { yaw = Tales.swing(yaw, side, u, dt) }
             function tie(u, v) {                      // body units -> screen
-                const c = Math.cos(tilt), n = Math.sin(tilt); u *= side
+                const c = Math.cos(tilt), n = Math.sin(tilt); u *= facing
                 return Qt.point(x + (u * c + v * n) * k, y + (u * n - v * c) * k)
             }
             readonly property point muzzle: tie(ties[0], ties[1])
@@ -103,10 +108,10 @@ Item {
                 readonly property var s: walker.s
                 readonly property int frame: { troop.tick; return Tales.sheetFrame(s, walker.modelData.seed, troop.act ? Tales.sheetWalk(troop.act, walker.u, troop.pace.run) * walker.k : troop.walked, walker.k) }
                 property var src: walker.paper ?? blank
-                property vector4d cell: { const w = 1 / s.cols, h = s.cols / s.frames, c = frame % s.cols, r = Math.floor(frame / s.cols); return troop.dir > 0 ? Qt.vector4d(c * w, r * h, w, h) : Qt.vector4d((c + 1) * w, r * h, -w, h) }
+                property vector4d cell: { const w = 1 / s.cols, h = s.cols / s.frames, c = frame % s.cols, r = Math.floor(frame / s.cols); return walker.facing > 0 ? Qt.vector4d(c * w, r * h, w, h) : Qt.vector4d((c + 1) * w, r * h, -w, h) }
                 visible: walker.paper !== null && !walker.drawn
                 width: s.w * walker.k; height: s.h * walker.k
-                x: -(troop.dir > 0 ? s.fx : s.w - s.fx) * walker.k; y: -s.fy * walker.k
+                x: -(walker.facing > 0 ? s.fx : s.w - s.fx) * walker.k; y: -s.fy * walker.k
                 fragmentShader: "../shaders/sprite.frag.qsb"
             }
             Loader {
@@ -125,7 +130,7 @@ Item {
                     x: -half * walker.k; y: -walker.s.fy * walker.k
                     scale: 1 / 1.5; transformOrigin: Item.TopLeft
                     function stir(dt) {
-                        const a = troop.act, now = [a.walked.toFixed(1), (a.gait || 0).toFixed(1), a.go.toFixed(2), (a.r || 0).toFixed(2), walker.side, JSON.stringify(walker.pose, (n, v) => typeof v === "number" ? Math.round(v * 200) : v)].join()
+                        const a = troop.act, now = [a.walked.toFixed(1), (a.gait || 0).toFixed(1), a.go.toFixed(2), (a.r || 0).toFixed(2), walker.yaw, JSON.stringify(walker.pose, (n, v) => typeof v === "number" ? Math.round(v * 200) : v)].join()
                         age += dt; if (now === key ? age < 0.25 && !walker.pose?.wave : age < 0.09 && troop.layout.length > 12) return      // standing, only the cloth stirs; in a crowd every other beat is enough
                         key = now; age = 0; requestPaint()
                     }
@@ -133,7 +138,7 @@ Item {
                     Connections { target: troop; function onStir(dt) { still.stir(dt) } }
                     onPaint: {
                         const ctx = getContext("2d"); ctx.reset(); if (!troop.act) return
-                        const o = Object.assign({}, troop.look, { k: q, wind: troop.wind, t: root.clock, sun: troop.sun, dir: walker.side }, walker.pose || {})
+                        const o = Object.assign({}, troop.look, { k: q, wind: troop.wind, t: root.clock, sun: troop.sun }, walker.pose || {}, { dir: walker.facing, yaw: walker.yaw })
                         ties = Tales.paintPose(ctx, o, troop.act, walker.u, walker.modelData.seed, half * q, walker.s.fy * q); begun = true
                     }
                     onPainted: if (begun) done = true

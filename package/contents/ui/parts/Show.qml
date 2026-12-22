@@ -24,7 +24,8 @@ Item {
     property real pour: 0
     property real storm: 0
     property var cast: []                          // the actors that are not props
-    property rect board: Qt.rect(0, 0, 0, 0)       // the part of the screen the props need
+    property rect board: Qt.rect(0, 0, 0, 0)       // the part of the screen the props need, beat by beat
+    property bool soft: false                      // something stands there from the start: it fades in and out
     property var seen: { try { return JSON.parse(root.wall.configuration.Seen || "{}") } catch (e) { return {} } }
     opacity: 0
     function look(dx, dy) {
@@ -35,10 +36,10 @@ Item {
     // the ground made level around x: it takes the lowest height there, so that nothing floats
     function level(x, r) { if (!(r > 0)) return root.skyline(x); let m = 0; for (let i = -8; i <= 8; i++) m = Math.max(m, root.skyline(x + i / 8 * r * 1.05 * root.lifeK)); return m }
     function levelled(X, x, y, r) { const q = Tales.lifeStep(Math.abs(X - x) / root.lifeK, r * 1.1, r * 1.8); return q >= 1 ? root.skyline(X) : y + (root.skyline(X) - y) * q }
-    // the flattest stretch in sight, clear of the front dune and of the camp; chance > 0 lets other good places win now and then
-    function place(chance) {
+    // the flattest stretch in sight, clear of the front dune and of the camp; chance > 0 lets other good places win now and then; to: no further right than this
+    function place(chance, to) {
         const L = root.field.layers, k = root.lifeK; let best = root.width / 2, cost = 1e9
-        for (let x = root.width * 0.24; x < root.width * 0.78; x += 20) {
+        for (let x = root.width * 0.24; x < root.width * (to || 0.78); x += 20) {
             let lo = 1e9, hi = 0, c = 0
             for (let i = -10; i <= 10; i++) { const X = x + i * 48 * k, y = root.skyline(X); lo = Math.min(lo, y); hi = Math.max(hi, y)
                 for (let j = 3; j < L.length; j++) { const e = L[j].crestAt(Math.round(X / 2) * 2); if (e > y + 2) c += 3 * Math.max(0, y + 90 * k - e) } }
@@ -68,24 +69,39 @@ Item {
     }
     function play(id) {
         const e = Tales.scenes().find(e => e.id === id); if (!e || on || !root.field.layers.length) return false
-        const A = e.start(span), pool = A.find(a => a.prop === "pool"), hole = A.find(a => a.rise !== undefined), C = root.lifeK
+        let A = e.start(span); const pool = A.find(a => a.prop === "pool"), hole = A.find(a => a.rise !== undefined), C = root.lifeK
         let tall = 0; k = C; r = 0; y0 = 0; at = 0
         if (id === "flying_carpet") {                    // round the real moon, at its size
-            A[0].hide = true; const up = moonItem.visible, mx = up ? moonItem.x + moonItem.width / 2 : root.width * 0.6, my = up ? moonItem.y + moonItem.height / 2 : root.height * 0.2
+            const up = moonItem.visible, mx = up ? moonItem.x + moonItem.width / 2 : root.width * 0.6, my = up ? moonItem.y + moonItem.height / 2 : root.height * 0.2
             k = moonItem.r / 46; at = mx - span * 0.55 * k; y0 = Math.round(my - 98 * k)
         } else {
             const bed = pool ? (oasis.there ? oasis.bed : Dunes.findBasin(root.width, root.field, C, null)) : null; r = pool ? bed?.r ?? 300 : hole ? 300 : 0
-            const mid = pool ? pool.x : hole ? hole.x : span / 2; spot = bed ? bed.x : place(0.5); at = spot - mid * C; flat = bed ? bed.y : level(spot, r)
-            if (pool) { pool.r = r; pool.life = oasis.there ? Object.assign({}, oasis.life, { rain: 0 }) : Tales.standing(); oasis.busy = oasis.there }
+            const mid = pool ? pool.x : hole ? hole.x : span / 2; spot = bed ? bed.x : place(0.5, 0.55); at = spot - mid * C; flat = bed ? bed.y : level(spot, r)
             let top = flat - (hole ? 440 : 250) * C, low = flat + 120 * C
             for (let X = 0; X <= root.width; X += 40) { const y = root.skyline(X); top = Math.min(top, y - 190 * C); low = Math.max(low, y + 20 * C) }
             y0 = Math.round(top); tall = Math.ceil(low - top)
         }
         if (id === "flying_carpet") tall = Math.ceil(330 * k)
-        const [a, b] = Tales.reach(e, span), left = Math.max(0, Math.floor(at + a * k)); board = Qt.rect(left, y0, Math.max(1, Math.min(root.width, Math.ceil(at + b * k)) - left), tall)
+        A = Tales.begin(e, span, -at / k, (root.width - at) / k); soft = false
+        if (id === "flying_carpet") A[0].hide = true
+        if (pool) { const w = A.find(a => a.prop === "pool"); w.r = r; w.life = oasis.there ? Object.assign({}, oasis.life, { rain: 0 }) : Tales.standing(); oasis.busy = oasis.there; soft = !oasis.there }
+        board = Qt.rect(0, y0, 0, tall)
         const s = Object.assign({}, seen), now = Date.now(); if (rare.includes(id)) s[id] = s.last = now; else s.common = id
         seen = s; root.keep("Seen", JSON.stringify(s))
-        t = 0; storm = 0; acts = A; ev = e; cast = A.filter(a => !a.prop); console.warn("dessert: scene", id); return true
+        t = A.from; storm = 0; acts = A; ev = e; cast = A.filter(a => !a.prop); opacity = soft ? 0 : 1; frame(); console.warn("dessert: scene", id); return true
+    }
+    // the props' canvases go where the props are
+    function frame() {
+        const b = Tales.bounds(acts); let x = 0, w = 0
+        if (b) { x = Math.floor(at + b[0] * k); w = Math.ceil((b[1] - b[0]) * k / 128) * 128; if (w >= root.width) { x = 0; w = root.width } else if (x > root.width || x + w < 0) w = 0 }
+        board = Qt.rect(x, board.y, w, board.height); back.stir(); front.stir()
+    }
+    // one step of the script; the scene is over when everyone has left the screen. False: it has just ended
+    function advance(dt) {
+        const A = acts; t += dt; Tales.run(ev, A, t, dt, span)
+        if (A.ended === undefined && (t > ev.long && Tales.gone(A) || t > ev.long + 600)) { A.ended = t; A.fades = soft || Tales.traces(A) }
+        if (A.ended === undefined || A.fades && t - A.ended < 6) return true
+        finish(); return false
     }
     function finish() {
         const c = acts.find(a => (a.prop === "cairn" || a.prop === "bones") && !a.hide)
@@ -113,14 +129,12 @@ Item {
     Connections {
         target: root; enabled: show.on
         function onBeat(dt) {
-            const e = show.ev, A = show.acts; show.t += dt
-            if (show.t > e.long) { show.finish(); return }
-            e.step(A, show.t, dt, show.span)
-            show.opacity = root.clamp(Math.min(show.t, e.long - show.t) / 2, 0, 1) * (1 - (A.veil || 0))      // a night goes by: they fade and come back
+            const A = show.acts; if (!show.advance(dt)) return
+            show.opacity = (show.soft ? root.clamp((show.t - A.from) / 2, 0, 1) : 1) * (A.fades ? root.clamp(1 - (show.t - A.ended) / 6, 0, 1) : 1) * (1 - (A.veil || 0))      // a night goes by: they fade and come back
             const c = show.cave; if (c) { show.rise = c.rise; show.open = c.open; show.glow = c.glow * (0.86 + 0.14 * Math.sin(root.clock * 5) * Math.sin(root.clock * 3.1)); show.pour = c.pour }
             show.storm = A.storm || 0
             for (let i = 0; i < troops.count; i++) troops.itemAt(i).follow(show.cast[i], show.at, dt)
-            back.stir(); front.stir()
+            show.frame()
         }
     }
     Image { id: caveTex; source: show.cave ? "../images/cave.png" : ""; visible: false; smooth: true }

@@ -5,7 +5,7 @@ import "../lib/caravans.js" as Tales
 Canvas {
     property string plane: ""                      // "back", "front", or "" for both
     property bool idle: false
-    function stir() { visible = !idle && Tales.onStage(show.acts, plane); if (visible) requestPaint() }
+    function stir() { visible = !idle && width > 0 && Tales.onStage(show.acts, plane); if (visible) requestPaint() }
     visible: false
     x: show.board.x; y: show.board.y; width: show.board.width; height: show.board.height
     onPaint: {

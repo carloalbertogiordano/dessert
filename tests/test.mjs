@@ -4,7 +4,7 @@ const ui = new URL("../package/contents/ui/", import.meta.url)
 const read = f => fs.readFileSync(new URL("lib/" + f, ui), "utf8").replace(".pragma library", "")
 const names = s => [...s.matchAll(/^(?:function|const) (\w+)/gm)].map(m => m[1]).concat([...s.matchAll(/, ([A-Z]+) = /g)].map(m => m[1]))
 const lib = (f, want) => new Function(read(f).replace(/^\.import "(.*)" as (\w+)$/gm, (_, g, as) => `const ${as} = (() => { ${read(g)}; return { ${names(read(g))} } })()`) + `;return {${want}}`)()
-const C = lib("config.js", "defaults,parse,dayMonth,coords,wants,CARAVANS,ENCOUNTERS,RARE"), T = lib("caravans.js", "groups,scenes,oasisStart,magiNight,feast,BEASTS,cast,sheetFrame,merchants,poseOf,reach"), S = lib("sky.js", "eclipse"), D = lib("dunes.js", "makeDunes,findBasin")
+const C = lib("config.js", "defaults,parse,dayMonth,coords,wants,CARAVANS,ENCOUNTERS,RARE"), T = lib("caravans.js", "groups,scenes,oasisStart,magiNight,feast,BEASTS,cast,sheetFrame,merchants,poseOf,begin,run,gone,bounds,swing"), S = lib("sky.js", "eclipse"), D = lib("dunes.js", "makeDunes,findBasin")
 const example = C.parse(fs.readFileSync(new URL("../config.example.yaml", import.meta.url), "utf8"))
 assert.deepEqual(example.notes, []); assert.deepEqual(example.cfg, C.defaults(), "the example file shows the defaults")
 const r = C.parse('birthday: 1990-05-14   # me\nplace: "Lucca"\nrare:\n  duel: no\nfrequency:\n  encounter_every: 0\n  rare_every_hours: 1.5\nnonsense: 3\nrest:\n  on_battery: fast\nbroken line\n')
@@ -24,7 +24,7 @@ for (const g of [...T.groups(), T.feast("birthday")]) { const c = T.cast(g, 27 *
     for (const s of c.sheets) { assert(s.frames % s.cols === 0 && s.cols * s.w * 1.56 < 4096, g.id + ": sheet"); for (let x = 0; x < 4000; x += 7.3) { const f = T.sheetFrame(s, 0.4, x, 0.5); assert(f >= 0 && f < s.frames) } } }
 assert.equal(T.cast(T.merchants(4), 27).sheets.length, 3); assert.equal(T.merchants(6).units.length, 7)
 // actors of a scene: few sheets, and gestures are noticed
-for (const e of T.scenes()) { const [a, b] = T.reach(e, 1600); assert(b > a || !e.start(1600).some(x => x.prop), e.id + ": props out of sight"); for (const x of e.start(1600)) if (x.c) assert(T.cast(x.c, 27, 0.75).sheets.length <= 14, e.id + ": too many sheets") }
+for (const e of T.scenes()) { for (const x of e.start(1600)) if (x.c) assert(T.cast(x.c, 27, 0.75).sheets.length <= 14, e.id + ": too many sheets") }
 { const g = T.scenes().find(e => e.id === "forty_thieves").start(1600).find(a => a.c); assert.equal(g.c.units.length, 40); assert.equal(T.cast(g.c, 120, 0.75).sheets.length, 6) }
 assert.equal(T.poseOf({ dir: 1 }, 0, {}), null); assert.equal(T.poseOf({ dir: 1, wave: true }, 1, {}), null); assert.deepEqual(T.poseOf({ dir: 1, wave: true }, 0, {}), { wave: true })
 assert.deepEqual(T.poseOf({ dir: 1, pose: i => ({ dir: 1, neck: 0.5 * i, kneel: 0 }) }, 1, {}), { neck: 0.5 }); assert.deepEqual(T.poseOf({ dir: 1, all: { dir: -1 } }, 0, {}), { dir: -1 })
@@ -33,10 +33,17 @@ for (const [W, H] of [[1366, 768], [1920, 1080], [2560, 1440]]) for (let m = 0, 
     const f = D.makeDunes(W, H, m, m), k = H * 0.00036, b = D.findBasin(W, f, k, was); assert(b && b.r >= 150, "no room for the lake")
     for (let u = -1; u <= 1; u += 0.1) { const X = b.x + u * b.r * k; assert(Math.min(f.layers[2].crestAt(X), f.layers[3].crestAt(X)) < b.y - 2, "the lake stands against the sky") }
     if (was !== null && Math.abs(b.x - was) > W * 0.05) assert(++hops <= 3, "the lake hops"); was = b.x }
-// no actor ever jumps, whatever the width
-for (const e of T.scenes()) for (const W of [1250, 1600, 2600]) { const A = e.start(W)
-    for (let t = 0; t < e.long; t += 0.016) { const p = A.map(a => [a.x, a.hide, a.dir]); e.step(A, t, 0.016, W)
-        A.forEach((a, i) => assert(isFinite(a.x) && (a.hide || p[i][1] || a.prop || (A.veil || 0) > 0.95 || a.dir !== p[i][2] || Math.abs(a.x - p[i][0]) < 5), e.id + " jumps at " + t.toFixed(1))) } }
+// whatever the width: no actor ever jumps, appears or vanishes in sight, no gesture snaps, and in the end everyone has left
+for (const e of T.scenes()) for (const [left, right] of [[-300, 1900], [-900, 4000], [-2900, 2000]]) { const A = T.begin(e, 1600, left, right), dt = 0.05, was = new Map(); let t = A.from, dark = 0
+    const seen = a => !a.hide && a.x > left - 60 && a.x < right + 60, say = (m, a) => `${e.id}, ${left}..${right}: ${a?.c?.id ?? ""} ${m} at ${t.toFixed(1)}`
+    A.forEach(a => assert(!(a.c || a.walks) || !seen(a), say("starts in sight", a)))
+    for (; !(t > e.long && T.gone(A)); t += dt) { assert(t < e.long + 400, say("never ends"))
+        const p = A.map(a => [a.x, seen(a)]); T.run(e, A, t, dt, 1600); dark = (A.veil || 0) > 0.95 ? 1 : Math.max(0, dark - dt); const b = T.bounds(A); assert(!b || isFinite(b[0] + b[1]), say("props nowhere"))
+        A.forEach((a, i) => { if (!a.c && !a.walks) return; assert(isFinite(a.x), say("is nowhere", a))
+            if (p[i][1] !== seen(a) && !dark && !(a.x < left + 60 || a.x > right - 60)) assert(A.some((o, j) => j !== i && o.c && p[j][1] !== seen(o) && Math.abs(o.x - a.x) < 30) || a.walks, say("appears or vanishes", a))
+            if (p[i][1] && seen(a) && !dark && !(e.id === "raiders" && A.flee === t)) assert(Math.abs(a.x - p[i][0]) < 14, say("jumps", a))
+            if (a.c) a.c.units.forEach((u, n) => { const q = T.poseOf(a, n, u) || {}, k = i + "/" + n, o = was.get(k); was.set(k, seen(a) ? q : undefined); if (o && seen(a) && !dark) for (const m of ["kneel", "lie", "sit", "bow", "neck"]) assert(Math.abs((q[m] || 0) - (o[m] || 0)) < 0.3, say(m + " snaps", a)) }) }) } }
+{ let y = 1, n = 0; const u = { t: "person" }; while (y !== -1) { const q = T.swing(y, -1, u, 0.05); assert(q < y); y = q; n++ } assert(n > 8 && n < 14); assert.equal(T.swing(1, -1, { t: "beast", kind: "fennec" }, 0.05), -1) }
 const DAY = 864e5, o = T.oasisStart
 assert.equal(o([[2 * DAY, 16], [9 * DAY, 40]], 0, 15), 9 * DAY); assert.equal(o([[DAY, 3]], 0, 15), 0); assert.equal(o([[30 * DAY, 20]], DAY, 15), DAY); assert.equal(o([[57 * DAY, 20], [60 * DAY, 30]], DAY, 15), 57 * DAY)
 const M = s => T.magiNight(new Date(s + "Z"))

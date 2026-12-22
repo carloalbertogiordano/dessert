@@ -8,6 +8,7 @@ Item {
     id: caravan
     anchors.fill: parent
     opacity: show.on ? 0 : dusk ? 1 : root.clamp((root.elev + 4) / 2, 0, 1)
+    Behavior on opacity { NumberAnimation { duration: 1500 } }      // a scene asked for while they are in sight
     visible: opacity > 0
     property var who: null                         // null: the merchants; else one of Tales.groups()
     readonly property var crew: who || Tales.merchants(n)
