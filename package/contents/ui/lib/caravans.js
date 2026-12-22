@@ -854,30 +854,60 @@ function paintBather(ctx, p, o) {
 function paintCarpet(ctx, p, o) {
     if (p.a < 0.01) return
     const night = Math.min(1, o.dim * 1.2); o = Object.assign({}, o, { dim: Math.min(o.dim, 0.3) })      // moonlight finds them
-    const k = o.k * p.size, X = p.x * o.k, Y = (p.y + (o.y0 || 0)) * o.k, sq = p.turn, w = u => 4.2 * Math.sin(u * 0.055 - turn(o, 4.2)) * (0.5 + Math.abs(u) / 90) + u * p.pitch, P = (u, v) => [X + sq * u * k, Y - (v + w(u)) * k]
+    // seen in perspective: turn = 1 flying right, -1 left; far = 1 flying away from us, -1 towards us
+    const k = o.k * p.size, X = p.x * o.k, Y = (p.y + (o.y0 || 0)) * o.k, sq = p.turn, far = p.far || 0, wide = 20
+    const w = u => 4.2 * Math.sin(u * 0.055 - turn(o, 4.2)) * (0.5 + Math.abs(u) / 90) + u * p.pitch
+    const P = (u, s, v) => { const U = u - 4.5 - 4.5 * s / wide * sq; return [X + (U * sq + s * far) * k, Y - (v - 2 + w(u) + (U * far - s * sq) * 0.35) * k] }      // along, across, up
     ctx.save(); ctx.globalAlpha *= p.a
-    const band = (a, b, c0, c1, col) => { ctx.fillStyle = lifeRgb(col); ctx.beginPath(); for (let i = 0; i <= 16; i++) { const u = a + (b - a) * i / 16, q = P(u, c0); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]) } for (let i = 16; i >= 0; i--) { const u = a + (b - a) * i / 16 - 9, q = P(u, c1); ctx.lineTo(q[0], q[1]) } ctx.closePath(); ctx.fill() }
+    const band = (a, b, m, col, v) => { ctx.fillStyle = lifeRgb(col); ctx.beginPath(); for (const e of [1, -1]) for (let i = 0; i <= 16; i++) { const f = e > 0 ? i / 16 : 1 - i / 16, q = P(a + (b - a) * f, e * m * wide, v || 0); if (i || e < 0) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]) } ctx.closePath(); ctx.fill() }
     const gold = tint(o, [226, 172, 84])
-    band(-50, 56, -9, -11, tint(o, [70, 28, 34])); band(-50, 56, 5, -9, tint(o, PLUM)); band(-45, 51, 3.6, -7.4, gold); band(-42, 48, 2.6, -6.4, tint(o, RUST)); band(-14, 20, 1.6, -5, gold); band(-8, 14, 0.8, -4, tint(o, PLUM))
-    for (const u of [-59, 47]) for (let j = 0; j < 2; j++) { const v = j ? 5 : -10, U = u + (j ? 9 : 0), sw = 3 * Math.sin(turn(o, 5) + u + j); stroke(ctx, P, [[U, v], [U + (u < 0 ? -7 : 5), v - 4 + sw * 0.4], [U + (u < 0 ? -11 : 7), v - 9 + sw]], 2.2 * k, gold) }
+    band(-50, 56, 1, tint(o, [70, 28, 34]), -2); band(-50, 56, 1, tint(o, PLUM)); band(-45, 51, 0.79, gold); band(-42, 48, 0.64, tint(o, RUST)); band(-14, 20, 0.47, gold); band(-8, 14, 0.34, tint(o, PLUM))
+    for (const u of [-50, 56]) for (const e of [-1, 1]) { const sw = 3 * Math.sin(turn(o, 5) + u + e), d = u < 0 ? -1 : 1; stroke(ctx, (n, v) => P(n, e * wide, v), [[u, 0], [u + 6 * d, -4 + sw * 0.4], [u + 9 * d, -9 + sw]], 2.2 * k, gold) }
     const skin = tint(o, SKIN), sk2 = lifeMix(skin, o.dark, 0.28), hair = lifeMix([24, 16, 20], [58, 46, 56], night), blow = Math.sin(turn(o, 4)) * 3
-    // who rides sits on one point of the rug and keeps its shape: the body narrows less than the rug in a turn, the head hardly at all
-    const side = sq < 0 ? -1 : 1, slim = side * Math.max(0.6, Math.abs(sq)), round = side * Math.max(0.9, Math.abs(sq))
-    const rider = (seat, head) => { const x = X + sq * seat * k, y = Y - w(seat) * k, hx = x + slim * (head - seat) * k; return [(u, v) => [x + slim * (u - seat) * k, y - v * k], (u, v) => [hx + round * (u - head) * k, y - v * k]] }
-    if (p.two) {      // she sits behind, hair and veil in the wind
-        const [P, H] = rider(-8, -10.5)
-        ctx.fillStyle = lifeRgb(hair); lifePath(ctx, H, [[-13, 47], [-24, 50, -30, 38, -42, 34 + blow], [-36, 26 + blow, -22, 26, -14, 34]])
-        ctx.fillStyle = lifeRgb(tint(o, TEAL)); lifePath(ctx, P, [[-24, 2], [-26, 12, -18, 16, -10, 15], [2, 15, 10, 10, 12, 4], [8, 0, -14, -2, -24, 2]])
-        ctx.fillStyle = lifeRgb(skin); lifePath(ctx, P, [[-17, 13], [-17, 22, -17, 30, -13, 33], [-8, 33, -6, 28, -7, 14]]); ctx.fillStyle = lifeRgb(tint(o, TEAL)); lifePath(ctx, P, [[-18, 24], [-17, 31, -14, 33, -11, 33], [-7, 32, -6, 28, -6.5, 23]])
-        stroke(ctx, P, [[-10, 30], [0, 24], [10, 27]], 3 * k, sk2); disc(ctx, H, -10.5, 41, 5.4 * k, skin); ctx.fillStyle = lifeRgb(hair); lifePath(ctx, H, [[-17, 38], [-19, 49, -9, 51, -5, 45], [-9, 45, -12, 43, -13, 36]]); disc(ctx, H, -9, 47.4, 1.7 * k, gold)
+    // who rides sits on one point of the rug and keeps its shape: the body narrows less than the rug in a turn, the head hardly at all.
+    // Nearly end on (ahead = 1) they are drawn from behind or in the face, a little to each side of the rug
+    const side = sq < 0 ? -1 : 1, slim = side * Math.max(0.6, Math.abs(sq)), round = side * Math.max(0.9, Math.abs(sq)), ahead = 1 - lifeStep(Math.abs(sq), 0.3, 0.5), back = far > 0
+    const place = (seat, s) => { const n = 1 - Math.abs(sq); return [X + (seat * sq + s * n * far) * k, Y - (w(seat) + seat * far * 0.35) * k] }
+    const rider = (seat, head, s) => { const [x, y] = place(seat, s), hx = x + slim * (head - seat) * k; return [(u, v) => [x + slim * (u - seat) * k, y - v * k], (u, v) => [hx + round * (u - head) * k, y - v * k]] }
+    const straight = (seat, s, paint) => { const [x, y] = place(seat, s); ctx.save(); ctx.globalAlpha *= ahead; paint((u, v) => [x + u * k, y - v * k]); ctx.restore() }
+    const fill = (Q, col, path) => { ctx.fillStyle = lifeRgb(col); lifePath(ctx, Q, path) }, teal = tint(o, TEAL), plum = tint(o, PLUM), rust = tint(o, RUST), white = tint(o, [236, 222, 196])
+    const legs = (Q, col, z) => fill(Q, col, [[-17 * z, 3], [-19 * z, 11, -10, 16, 0, 16], [10, 16, 19 * z, 11, 17 * z, 3], [9, -2, -9, -2, -17 * z, 3]])
+    const herAhead = Q => {
+        const strand = [[-6, 43], [-9, 34, -9 + blow * 0.4, 24, -4 + blow, 15], [1 + blow, 13, 8 + blow * 0.6, 22, 6, 43]]
+        if (!back) fill(Q, hair, strand)
+        legs(Q, teal, 0.95); fill(Q, skin, [[-5, 13], [-4.5, 22, -6, 28, -5, 33], [5, 33], [6, 28, 4.5, 22, 5, 13]]); fill(Q, teal, [[-6.5, 24], [-7, 31, -4, 34, 0, 33.5], [4, 34, 7, 31, 6.5, 24]])
+        for (const e of [-1, 1]) stroke(ctx, Q, [[6 * e, 31], [10.5 * e, 24], [8 * e, 18]], 2.8 * k, sk2)
+        if (back) { fill(Q, hair, strand); disc(ctx, Q, 0, 41.8, 6 * k, hair) }
+        else { disc(ctx, Q, 0, 41, 5.4 * k, skin); fill(Q, hair, [[-6.2, 38], [-8, 50, 8, 50, 6.2, 38], [5, 43, 2, 45, 0, 46], [-2, 45, -5, 43, -6.2, 38]]) }
+        disc(ctx, Q, 0, 47.4, 1.7 * k, gold)
     }
-    { const [P, H] = rider(18, 18.5)
-    ctx.fillStyle = lifeRgb(tint(o, [236, 222, 196])); lifePath(ctx, P, [[4, 2], [2, 13, 10, 17, 18, 16], [32, 15, 40, 9, 41, 4], [36, 0, 14, -2, 4, 2]])
-    ctx.fillStyle = lifeRgb(skin); lifePath(ctx, P, [[11, 14], [11, 24, 11, 33, 15, 36], [21, 36, 23, 30, 22, 15]]); ctx.fillStyle = lifeRgb(tint(o, PLUM)); lifePath(ctx, P, [[10, 14], [9, 26, 10, 34, 15, 36.5], [18, 34, 15, 24, 15.5, 14]])
-    ctx.fillStyle = lifeRgb(tint(o, RUST)); lifePath(ctx, P, [[10, 13], [10, 18], [23, 19], [23, 14]]); stroke(ctx, P, [[19, 33], [28, 27], [36, 31 + blow * 0.3]], 3.4 * k, sk2)
-    disc(ctx, H, 18.5, 43.5, 5.8 * k, skin); ctx.fillStyle = lifeRgb(hair); lifePath(ctx, H, [[12, 41], [10, 51, 20, 54, 25, 48], [20, 47, 16, 46, 15, 39]]); ctx.fillStyle = lifeRgb(tint(o, RUST)); lifePath(ctx, H, [[14, 49], [15, 56], [22, 56.5], [23, 50]])
-    if (p.lamp) { ctx.fillStyle = lifeRgb(gold); lifePath(ctx, P, [[32, 31], [34, 27, 42, 27, 44, 31], [48, 33], [44, 33.5], [40, 36], [36, 34]]); lamp(ctx, P, Object.assign({}, o, { k: k, glow: Math.max(0.6, o.glow) }), 39, 33) }
+    const himAhead = Q => {
+        legs(Q, white, 1.05); fill(Q, back ? plum : skin, [[-6, 14], [-6, 24, -8, 32, -6, 35.5], [-2, 37, 2, 37, 6, 35.5], [8, 32, 6, 24, 6, 14]])
+        if (!back) for (const e of [-1, 1]) fill(Q, plum, [[6.5 * e, 14], [6.5 * e, 24, 8.5 * e, 32, 6 * e, 36], [3 * e, 36, 3 * e, 26, 3.5 * e, 14]])
+        fill(Q, rust, [[-6.5, 13], [-6.5, 18.5], [6.5, 18.5], [6.5, 13]]); for (const e of [-1, 1]) stroke(ctx, Q, [[7 * e, 33], [13 * e, 26], [12 * e, 33 + blow * 0.2 * e]], 3.2 * k, sk2)
+        disc(ctx, Q, 0, 43.5, 5.8 * k, back ? hair : skin); if (back) disc(ctx, Q, 0, 44.5, 6.2 * k, hair); else fill(Q, hair, [[-6.4, 42], [-7.5, 52, 7.5, 52, 6.4, 42], [5, 46, 2, 47, 0, 47], [-2, 47, -5, 46, -6.4, 42]])
+        fill(Q, rust, [[-4.6, 49], [-3.9, 56.5], [3.9, 56.5], [4.6, 49]])
     }
+    const her = () => {
+        if (ahead < 1) { const [P, H] = rider(-8, -10.5, -9)      // she sits behind, hair in the wind
+            ctx.fillStyle = lifeRgb(hair); lifePath(ctx, H, [[-13, 47], [-24, 50, -30, 38, -42, 34 + blow], [-36, 26 + blow, -22, 26, -14, 34]])
+            ctx.fillStyle = lifeRgb(tint(o, TEAL)); lifePath(ctx, P, [[-24, 2], [-26, 12, -18, 16, -10, 15], [2, 15, 10, 10, 12, 4], [8, 0, -14, -2, -24, 2]])
+            ctx.fillStyle = lifeRgb(skin); lifePath(ctx, P, [[-17, 13], [-17, 22, -17, 30, -13, 33], [-8, 33, -6, 28, -7, 14]]); ctx.fillStyle = lifeRgb(tint(o, TEAL)); lifePath(ctx, P, [[-18, 24], [-17, 31, -14, 33, -11, 33], [-7, 32, -6, 28, -6.5, 23]])
+            stroke(ctx, P, [[-10, 30], [0, 24], [10, 27]], 3 * k, sk2); disc(ctx, H, -10.5, 41, 5.4 * k, skin); ctx.fillStyle = lifeRgb(hair); lifePath(ctx, H, [[-17, 38], [-19, 49, -9, 51, -5, 45], [-9, 45, -12, 43, -13, 36]]); disc(ctx, H, -9, 47.4, 1.7 * k, gold)
+        }
+        if (ahead > 0) straight(-8, -9, herAhead)
+    }
+    const him = () => {
+        if (ahead < 1) { const [P, H] = rider(18, 18.5, 9)
+            ctx.fillStyle = lifeRgb(tint(o, [236, 222, 196])); lifePath(ctx, P, [[4, 2], [2, 13, 10, 17, 18, 16], [32, 15, 40, 9, 41, 4], [36, 0, 14, -2, 4, 2]])
+            ctx.fillStyle = lifeRgb(skin); lifePath(ctx, P, [[11, 14], [11, 24, 11, 33, 15, 36], [21, 36, 23, 30, 22, 15]]); ctx.fillStyle = lifeRgb(tint(o, PLUM)); lifePath(ctx, P, [[10, 14], [9, 26, 10, 34, 15, 36.5], [18, 34, 15, 24, 15.5, 14]])
+            ctx.fillStyle = lifeRgb(tint(o, RUST)); lifePath(ctx, P, [[10, 13], [10, 18], [23, 19], [23, 14]]); stroke(ctx, P, [[19, 33], [28, 27], [36, 31 + blow * 0.3]], 3.4 * k, sk2)
+            disc(ctx, H, 18.5, 43.5, 5.8 * k, skin); ctx.fillStyle = lifeRgb(hair); lifePath(ctx, H, [[12, 41], [10, 51, 20, 54, 25, 48], [20, 47, 16, 46, 15, 39]]); ctx.fillStyle = lifeRgb(tint(o, RUST)); lifePath(ctx, H, [[14, 49], [15, 56], [22, 56.5], [23, 50]])
+            if (p.lamp) { ctx.fillStyle = lifeRgb(gold); lifePath(ctx, P, [[32, 31], [34, 27, 42, 27, 44, 31], [48, 33], [44, 33.5], [40, 36], [36, 34]]); lamp(ctx, P, Object.assign({}, o, { k: k, glow: Math.max(0.6, o.glow) }), 39, 33) }
+        }
+        if (ahead > 0) straight(18, 9, himAhead)
+    }
+    for (const who of back && ahead > 0.5 ? [him, her] : [her, him]) if (who === him || p.two) who()      // the nearer one last
     ctx.restore()
 }
 function paintNightSky(ctx, p, o) {
@@ -960,7 +990,7 @@ const TALES = [
       start: W => [prop(paintNightSky, W * 0.55, { W: W, y: 96 }), prop(paintCarpet, -90, { y: 150, a: 1, size: 1, turn: 1, pitch: 0, two: true, front: true, W: W })],
       step: (A, t, dt, W) => { const [n, c] = A, cx = W * 0.55, R = 130, T = 13, v = 6.283 * R / 12, t1 = T + 12, g = [118, 98][0]; let x, y, a = 0
           if (t < T) x = cx - (T - t) * v; else if (t < t1) { a = (t - T) / 12 * 6.283; x = cx + R * Math.sin(a) } else x = cx + (t - t1) * v
-          const z = (1 - Math.cos(a)) / 2; y = g + 12 * Math.sin(t * 0.7) - 42 * z; c.x = x; c.y = y; c.size = (1 - 0.42 * z) * 1.15; const q = Math.cos(a); c.turn = Math.abs(q) < 0.3 ? (q < 0 ? -0.3 : 0.3) : q; c.pitch = 0.1 * Math.cos(t * 0.7) + 0.12 * Math.sin(a); c.behind = q < 0; c.front = !c.behind
+          const z = (1 - Math.cos(a)) / 2; y = g + 12 * Math.sin(t * 0.7) - 42 * z; c.x = x; c.y = y; c.size = (1 - 0.42 * z) * 1.15; const q = Math.cos(a); c.turn = q; c.far = Math.sin(a); c.pitch = 0.1 * Math.cos(t * 0.7) + 0.12 * Math.sin(a); c.behind = q < 0; c.front = !c.behind
           n.after = c.behind } },
     { id: "forty_thieves", name: "The forty thieves", text: "There really are forty: you can count them. By day or by night.", zoom: 0.67, long: 54,
       start: W => { const c = prop(paintCave, W * 0.64, { rise: 0, open: 0, glow: 0, pour: 0 }); return [c, newActor(THIEVES, -120, 1, { gait: 900, r: 0.4, run: 0.75, v: 120, until: c.x + INSIDE }), prop(paintCaveFront, c.x, { cave: c, front: true })] },
