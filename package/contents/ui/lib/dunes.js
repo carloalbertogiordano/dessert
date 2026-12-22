@@ -273,15 +273,3 @@ function paintFront(ctx, W, H, L, st, litC, shadeC, s, o) {
     paintDune(ctx, W, H, L, L.horn, st, litC, shadeC, s)
 }
 
-// film grain tile (kills banding in dark gradients): light and dark specks, no grey cast
-function paintGrain(ctx, size) {
-    const img = ctx.createImageData(size, size)
-    let seed = 7
-    for (let i = 0; i < img.data.length; i += 4) {
-        seed = (seed * 16807) % 2147483647
-        const r = (seed % 1000) / 1000
-        const v = r > 0.5 ? 255 : 0
-        img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = Math.round(Math.abs(r - 0.5) * 510)
-    }
-    ctx.putImageData(img, 0, 0)
-}

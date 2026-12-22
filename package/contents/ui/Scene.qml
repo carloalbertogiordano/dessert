@@ -670,12 +670,13 @@ Item {
         anchors.fill: parent
         opacity: show.on ? 0 : dusk ? 1 : root.clamp((root.elev + 4) / 2, 0, 1)
         visible: opacity > 0
-        property var who: null                         // null: the merchants, drawn by the GPU; else one of Tales.groups()
+        property var who: null                         // null: the merchants; else one of Tales.groups()
+        readonly property var crew: who || Tales.merchants(n)
         readonly property bool dusk: !!(who && who.dusk)
         property int toEvent: 3                        // passages before the next encounter
         readonly property real k: root.lifeK
         readonly property int n: Life.caravanCount(root.width, root.height)
-        readonly property real len: who ? Tales.caravanUnits(who) * k : Life.caravanLength(n, k)
+        readonly property real len: Tales.caravanUnits(crew) * k
         readonly property real speed: Life.caravanSpeed(k) * (who ? who.speed : 1)
         property real walked: root.width * 0.62        // the leader's x; keeps counting while the tracks fade
         property real wait: 480                        // seconds before the next one
@@ -692,7 +693,7 @@ Item {
         property bool party: false                     // on the birthday, every other passage is the feast
         function pickGroup() {
             if (root.birthday && (party = !party)) return Tales.feast("birthday")
-            if (root.calm) return root.elev > -1 && Conf.wants(root.cfg, "merchants") ? null : undefined      // the ones drawn by the graphics chip
+            if (root.calm) return root.elev > -1 && Conf.wants(root.cfg, "merchants") ? null : undefined
             const L = Tales.groups().filter(g => Conf.wants(root.cfg, g.id)).filter(g => g.dusk ? root.elev < 5 : root.elev > -1)
             let x = Math.random() * L.reduce((a, g) => a + g.often, 0)
             for (const g of L) if ((x -= g.often) < 0) return g.id === "merchants" ? null : g
@@ -712,72 +713,75 @@ Item {
             onWidthChanged: requestPaint()
             onPaint: { const ctx = getContext("2d"); ctx.reset(); Life.paintTracks(ctx, caravan.opts(0, y)) }
         }
-        // every pose of the walkers on one sheet, repainted only when the light changes
-        Canvas {
-            id: sheet
-            readonly property real q: caravan.k * 1.5
-            readonly property var look: root.lifeC
-            readonly property string key: JSON.stringify([q, look.dark, look.cloth, look.trim, look.rim, Math.round(look.rimK * 10), look.lightX > root.width / 2])
-            width: Math.ceil(8 * Life.cellW() * q); height: Math.ceil(16 * Life.cellH() * q)
-            onKeyChanged: requestPaint()
-            onPaint: {
-                const ctx = getContext("2d"); ctx.reset()
-                Life.paintWalkers(ctx, Object.assign({}, look, { k: q, wind: root.wind, sun: look.lightX > root.width / 2 ? 1 : -1 }))
+        // Every member is painted once in all its poses, on a sheet shared by its twins; from then on the graphics chip moves it.
+        readonly property var cast: walking ? Tales.cast(crew, speed / k) : { sheets: [], units: [] }
+        Repeater {
+            id: sheets
+            model: caravan.cast.sheets
+            Item {
+                id: page
+                required property var modelData
+                required property int index
+                readonly property alias texture: tex
+                Canvas {
+                    id: sheet
+                    readonly property real q: caravan.k * 1.5
+                    readonly property var look: Object.assign(Tales.hourLight(root.elev), root.lifeC)
+                    readonly property string key: JSON.stringify([q, look.dark, look.cloth, look.trim, look.rim, Math.round(look.rimK * 10), look.dim.toFixed(2), look.glow.toFixed(1), look.lightX > root.width / 2])
+                    width: Math.ceil(page.modelData.cols * page.modelData.w * q); height: Math.ceil(page.modelData.frames / page.modelData.cols * page.modelData.h * q)
+                    onKeyChanged: turn.restart()
+                    Timer { id: turn; interval: 1 + 60 * page.index; running: true; onTriggered: sheet.requestPaint() }      // one at a time: no hiccup
+                    onPaint: {
+                        if (turn.running) return
+                        const ctx = getContext("2d"); ctx.reset()
+                        Tales.paintSheet(ctx, Object.assign({}, look, { k: q, wind: root.wind, t: 0, sun: look.lightX > root.width / 2 ? 1 : -1 }), page.modelData)
+                    }
+                }
+                ShaderEffectSource { id: tex; sourceItem: sheet; hideSource: true; visible: false; smooth: true; width: sheet.width; height: sheet.height }
             }
         }
-        ShaderEffectSource { id: sheetTex; sourceItem: sheet; hideSource: true; visible: false; smooth: true; width: sheet.width; height: sheet.height }
-        component Walker: ShaderEffect {
-            property int who: 0                       // -1 the guide, 0 the first camel...
-            readonly property int kind: who < 0 ? 3 : who === 0 ? 0 : who % 3 === 1 ? 1 : 2
-            readonly property int frame: Life.walkerFrame(caravan.walked, caravan.k, who)
-            readonly property real cx: caravan.walked - (who < 0 ? 0 : 100 + who * 158) * caravan.k
-            readonly property real reach: (who < 0 ? 8 : 28) * caravan.k
-            readonly property real gl: root.skyline(cx - reach)
-            readonly property real gr: root.skyline(cx + reach)
-            property var src: sheetTex
-            property vector4d cell: Qt.vector4d(frame % 8 / 8, (kind * 4 + Math.floor(frame / 8)) / 16, 1 / 8, 1 / 16)
-            visible: caravan.walking && !caravan.who && x < root.width && x + width > 0
-            width: Life.cellW() * caravan.k; height: Life.cellH() * caravan.k
-            x: cx - Life.footX() * caravan.k; y: (gl + gr) / 2 - Life.footY() * caravan.k
-            readonly property real tilt: who < 0 ? 0 : Math.atan2(gr - gl, 2 * reach)
-            transform: Rotation { origin.x: Life.footX() * caravan.k; origin.y: Life.footY() * caravan.k; angle: tilt * 180 / Math.PI }
-            readonly property var ties: Life.walkerTies(frame, who)
-            function tie(u, v) {                      // body units -> screen
-                const c = Math.cos(tilt), s = Math.sin(tilt), k = caravan.k
-                return Qt.point(cx + (u * c + v * s) * k, (gl + gr) / 2 + (u * s - v * c) * k)
-            }
-            readonly property point muzzle: tie(ties[0], ties[1])
-            readonly property point saddle: tie(ties[2], ties[3])
-            fragmentShader: "shaders/sprite.frag.qsb"
-        }
-        // every other group is painted as it walks, on a canvas just big enough that travels with it
-        Canvas {
-            id: troop
-            readonly property var who: caravan.who
-            visible: !!who && caravan.walking
-            width: Math.ceil((caravan.len + 260 * caravan.k) / 8) * 8; height: Math.ceil(420 * caravan.k)
-            x: Math.round(caravan.walked - width + 130 * caravan.k)
-            y: { let m = root.height; for (let i = 0; i <= 12; i++) m = Math.min(m, root.skyline(Math.max(0, Math.min(root.width, x + width * i / 12)))); return Math.round(m - 190 * caravan.k) }
-            Connections { target: root; enabled: troop.visible; function onBeat(dt) { troop.requestPaint() } }
-            onPaint: {
-                const ctx = getContext("2d"); ctx.reset(); if (!who) return
-                Tales.paintTroop(ctx, Object.assign(show.look(x, y), { x: caravan.walked - x, dir: 1, walked: caravan.walked + 1000, k: caravan.k, run: who.run || 0 }), who)
+        Repeater {
+            id: walkers
+            model: caravan.cast.units
+            ShaderEffect {
+                required property var modelData
+                readonly property var s: caravan.cast.sheets[modelData.sheet]
+                readonly property int frame: Tales.sheetFrame(s, modelData.seed, caravan.walked, caravan.k)
+                readonly property real cx: caravan.walked - modelData.off * caravan.k
+                readonly property real reach: s.lean * caravan.k
+                readonly property real gl: root.skyline(cx - reach)
+                readonly property real gr: reach > 0 ? root.skyline(cx + reach) : gl
+                property var src: { sheets.count; return sheets.itemAt(modelData.sheet)?.texture ?? null }      // count: look again once the sheets are there
+                property vector4d cell: Qt.vector4d(frame % s.cols / s.cols, Math.floor(frame / s.cols) / (s.frames / s.cols), 1 / s.cols, s.cols / s.frames)
+                visible: src !== null && x < root.width && x + width > 0
+                width: s.w * caravan.k; height: s.h * caravan.k
+                x: cx - s.fx * caravan.k; y: (gl + gr) / 2 - s.fy * caravan.k
+                readonly property real tilt: reach > 0 ? Math.atan2(gr - gl, 2 * reach) : 0
+                transform: Rotation { origin.x: s.fx * caravan.k; origin.y: s.fy * caravan.k; angle: tilt * 180 / Math.PI }
+                readonly property var ties: Tales.sheetTies(s, frame)
+                function tie(u, v) {                      // body units -> screen
+                    const c = Math.cos(tilt), n = Math.sin(tilt), k = caravan.k
+                    return Qt.point(cx + (u * c + v * n) * k, (gl + gr) / 2 + (u * n - v * c) * k)
+                }
+                readonly property point muzzle: tie(ties[0], ties[1])
+                readonly property point saddle: tie(ties[2], ties[3])
+                fragmentShader: "shaders/sprite.frag.qsb"
             }
         }
-        Repeater { id: camels; model: caravan.n; Walker { who: index } }
-        Walker { id: guide; who: -1 }
         // lead ropes: a slack curve painted once, stretched from each muzzle to the walker ahead
         Repeater {
-            model: camels.count
+            model: caravan.cast.units
             Canvas {
-                readonly property var from: camels.itemAt(index)
-                readonly property var ahead: index > 0 ? camels.itemAt(index - 1) : guide
+                required property var modelData
+                required property int index
+                readonly property var from: { walkers.count; return modelData.rope ? walkers.itemAt(index) : null }
+                readonly property var ahead: { walkers.count; return modelData.rope ? walkers.itemAt(index - 1) : null }
                 readonly property point a: from ? from.muzzle : Qt.point(0, 0)
                 readonly property point b: ahead ? ahead.saddle : Qt.point(1, 0)
                 readonly property string ink: JSON.stringify(root.lifeC.dark)
                 onInkChanged: requestPaint()
                 onWidthChanged: requestPaint()
-                visible: caravan.walking && !caravan.who
+                visible: from !== null && ahead !== null
                 antialiasing: true
                 width: Math.ceil(62 * caravan.k); height: Math.ceil(16 * caravan.k)
                 x: a.x; y: a.y - 2
@@ -809,6 +813,7 @@ Item {
         readonly property bool arrived: root.magiAt >= 13
         property real at: goal
         property real pace: 0
+        property real still: 0                         // seconds since the kings were last painted
         property real walked: 1000
         onGoalChanged: if (Math.abs(goal - at) > root.width * 0.03) at = goal      // a new night, or a new screen
         // they rest, looking at the star, and now and then walk on a few steps
@@ -818,7 +823,7 @@ Item {
                 const k = root.lifeK, far = magi.goal - magi.at, want = far > 34 * k || magi.pace > 0 && far > 6 * k ? 1 : 0
                 magi.pace += (want - magi.pace) * Math.min(1, dt * 1.5); if (magi.pace < 0.01) magi.pace = 0
                 const d = Life.caravanSpeed(k) * 0.6 * magi.pace * dt; magi.at += d; magi.walked += d
-                kings.requestPaint()
+                if ((magi.still += dt) > 0.25 || magi.pace > 0) { magi.still = 0; kings.requestPaint() }      // standing, only lamps and cloth stir
             }
         }
         Canvas {

@@ -86,11 +86,6 @@ function stepWind(S, dt, o) {
     }
 }
 
-function windActive(S) {
-    for (let k = 0; k < WIND_POOL; k++) if (S.life[k] > 0) return true
-    return false
-}
-
 // strokes along the velocity, in 3 alpha buckets (few style changes = cheap)
 function drawWind(ctx, S, front, colour, alpha) {
     const buckets = [0.1, 0.2, 0.32]

@@ -1,8 +1,10 @@
 // node tests/test.mjs : the parts that can be checked without a desktop
 import fs from "fs"; import assert from "assert"
 const ui = new URL("../package/contents/ui/", import.meta.url)
-const lib = (f, names) => new Function(fs.readFileSync(new URL("lib/" + f, ui), "utf8").replace(".pragma library", "") + `;return {${names}}`)()
-const C = lib("config.js", "defaults,parse,dayMonth,coords,wants,CARAVANS,ENCOUNTERS,RARE"), T = lib("caravans.js", "groups,scenes,oasisStart,magiNight,feast,BEASTS"), S = lib("sky.js", "eclipse")
+const read = f => fs.readFileSync(new URL("lib/" + f, ui), "utf8").replace(".pragma library", "")
+const names = s => [...s.matchAll(/^(?:function|const) (\w+)/gm)].map(m => m[1]).concat([...s.matchAll(/, ([A-Z]+) = /g)].map(m => m[1]))
+const lib = (f, want) => new Function(read(f).replace(/^\.import "(.*)" as (\w+)$/gm, (_, g, as) => `const ${as} = (() => { ${read(g)}; return { ${names(read(g))} } })()`) + `;return {${want}}`)()
+const C = lib("config.js", "defaults,parse,dayMonth,coords,wants,CARAVANS,ENCOUNTERS,RARE"), T = lib("caravans.js", "groups,scenes,oasisStart,magiNight,feast,BEASTS,cast,sheetFrame,merchants"), S = lib("sky.js", "eclipse")
 const example = C.parse(fs.readFileSync(new URL("../config.example.yaml", import.meta.url), "utf8"))
 assert.deepEqual(example.notes, []); assert.deepEqual(example.cfg, C.defaults(), "the example file shows the defaults")
 const r = C.parse('birthday: 1990-05-14   # me\nplace: "Lucca"\nrare:\n  duel: no\nfrequency:\n  encounter_every: 0\n  rare_every_hours: 1.5\nnonsense: 3\nrest:\n  on_battery: fast\nbroken line\n')
@@ -17,6 +19,10 @@ assert.deepEqual([...C.ENCOUNTERS, ...C.RARE].sort(), T.scenes().map(e => e.id).
 // every animal in a group is one that can be drawn
 const units = c => c && c.units ? c.units : []
 for (const u of [...T.groups(), T.feast("magi"), T.feast("birthday"), ...T.scenes().flatMap(e => e.start(1600).map(a => a.c))].flatMap(units)) if (u.t === "beast") assert(T.BEASTS[u.kind], "no such animal: " + u.kind)
+// sheets: every member has one, twins share it, a pose is always on the sheet, and no texture is too large for a small graphics chip
+for (const g of [...T.groups(), T.feast("birthday")]) { const c = T.cast(g, 27 * g.speed); assert.equal(c.units.length, g.units.length)
+    for (const s of c.sheets) { assert(s.frames % s.cols === 0 && s.cols * s.w * 1.56 < 4096, g.id + ": sheet"); for (let x = 0; x < 4000; x += 7.3) { const f = T.sheetFrame(s, 0.4, x, 0.5); assert(f >= 0 && f < s.frames) } } }
+assert.equal(T.cast(T.merchants(4), 27).sheets.length, 3); assert.equal(T.merchants(6).units.length, 7)
 // no actor ever jumps, whatever the width
 for (const e of T.scenes()) for (const W of [1250, 1600, 2600]) { const A = e.start(W)
     for (let t = 0; t < e.long; t += 0.016) { const p = A.map(a => [a.x, a.hide, a.dir]); e.step(A, t, 0.016, W)

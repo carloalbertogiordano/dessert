@@ -68,16 +68,6 @@ function paintClouds(ctx, W, H, o) {
     }
 }
 
-function roundBar(ctx, x, y, w, h) {
-    const r = h / 2
-    ctx.beginPath()
-    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y)
-    ctx.arc(x + w - r, y + r, r, -Math.PI / 2, Math.PI / 2)
-    ctx.lineTo(x + r, y + h)
-    ctx.arc(x + r, y + r, r, Math.PI / 2, 3 * Math.PI / 2)
-    ctx.closePath(); ctx.fill()
-}
-
 function lens(ctx, x, y, len, th) {
     ctx.beginPath()
     ctx.moveTo(x, y)

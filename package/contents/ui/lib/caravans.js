@@ -1,33 +1,7 @@
 .pragma library
-// Living things of the dune wallpaper: caravan, night camp, storks and a vulture. Same 2D API as QML Canvas.
-// Camel units: 100 = top of the hump; k = px per unit; ground(x) = y of the sand at x (px).
-
-const STANCE = 0.65, REACH = 17, STRIDE = 2 * REACH / STANCE      // units walked per gait cycle: feet stay planted
-const CAMEL_GAP = 158
-
-function lifeRgb(c, a) { return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + (a === undefined ? 1 : a) + ")" }
-function lifeMix(a, b, t) { return a.map((v, i) => Math.round(v + (b[i] - v) * t)) }
-function lifeScale(H) { return H * 0.036 / 100 }                    // the hump is 3.6% of the screen height
-function caravanCount(W, H) { return Math.max(3, Math.min(6, Math.round(W / H * 2.3))) }
-function caravanLength(n, k) { return (n * CAMEL_GAP + 70) * k }
-
-// fill a path of [command, numbers...] through a local -> screen map
-function lifePath(ctx, P, path) {
-    ctx.beginPath()
-    for (const c of path) {
-        const p = []
-        for (let i = 0; i < c.length; i += 2) { const q = P(c[i], c[i + 1]); p.push(q[0], q[1]) }
-        if (c === path[0]) ctx.moveTo(p[0], p[1])
-        else if (c.length === 2) ctx.lineTo(p[0], p[1])
-        else ctx.bezierCurveTo(p[0], p[1], p[2], p[3], p[4], p[5])
-    }
-    ctx.closePath(); ctx.fill()
-}
-
-const CAMEL = [[-37, 68], [-36, 79, -29, 82, -22, 83], [-14, 85, -12, 100, -2, 100], [8, 100, 11, 86, 20, 82],
-    [28, 79, 33, 76, 38, 73], [45, 68, 51, 70, 55, 79], [58, 87, 59, 97, 64, 100.5], [65, 105, 67.5, 105, 67.5, 101],
-    [73, 101, 79, 97, 84.5, 94.5], [87, 93, 86, 90, 83, 89.5], [77, 89.5, 71, 90, 68, 87], [65, 80, 64, 68, 56, 60],
-    [50, 54, 43, 51, 36, 50], [20, 44, 0, 46, -18, 53], [-30, 54, -37, 58, -37, 68]]
+.import "draw.js" as Draw
+// Who walks through the desert, and what happens between them.
+const STANCE = Draw.STANCE, REACH = Draw.REACH, STRIDE = Draw.STRIDE, lifeRgb = Draw.lifeRgb, lifeMix = Draw.lifeMix, lifePath = Draw.lifePath, CAMEL = Draw.CAMEL
 
 function lifeLeg(ctx, hip, foot, l1, l2, bend, w, k) {
     // two-bone leg: hip -> knee -> foot, tapered
@@ -124,40 +98,17 @@ function paintCamel(ctx, x, o, phase, load, seed) {
         ctx.beginPath(); ctx.arc(hd[0], hd[1], 6 * k, 0, 6.3); ctx.fill()
         ctx.fillStyle = lifeRgb(o.trim)
         lifePath(ctx, Q, [[-6, 137], [-6, 146, 7, 146, 7.5, 139], [3, 141, -2, 139, -6, 137]])
-        const flap = (4 + 0.25 * o.wind) * Math.sin(o.t * 5 + seed * 9)   // loose end of the turban in the wind
+        const flap = (4 + 0.25 * o.wind) * Math.sin(turn(o, 5) + seed * 9)   // loose end of the turban in the wind
         lifePath(ctx, Q, [[-5, 140], [-12, 139 + flap * 0.4, -16, 134, -20, 133 + flap], [-15, 131, -10, 134, -5, 136]])
     }
     return { head: P(76, 89), back: P(-20, 80) }
 }
 
-function paintGuide(ctx, x, o, phase) {
-    const k = o.k, dir = o.dir, y = o.ground(x), sw = Math.sin(2 * Math.PI * phase)
-    const lean = 3, bob = 0.8 * Math.cos(4 * Math.PI * phase)
-    const P = (u, v) => [x + dir * (u + lean * v / 80) * k, y - (v + bob) * k]
-    ctx.strokeStyle = lifeRgb(o.dark); ctx.lineCap = "round"; ctx.lineWidth = 4 * k
-    for (const s of [1, -1]) {
-        const a = P(0, 30), fx = x + dir * 12 * s * sw * k, lift = Math.max(0, s * Math.cos(2 * Math.PI * phase)) * 4 * k
-        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(fx, o.ground(fx) - lift - 1.5 * k); ctx.stroke()
-    }
-    ctx.fillStyle = lifeRgb(o.dark)
-    const hem = 3.5 * sw, blow = -0.12 * o.wind * (1 + 0.4 * Math.sin(o.t * 4))
-    lifePath(ctx, P, [[-6, 66], [-8, 48, -11, 30, -12 + hem + blow, 13], [-4, 10, 5, 10, 10 + hem, 13], [9, 32, 8, 50, 6, 66], [3, 71, -3, 71, -6, 66]])
-    const h = P(0.5, 75); ctx.beginPath(); ctx.arc(h[0], h[1], 5.6 * k, 0, 6.3); ctx.fill()
-    ctx.fillStyle = lifeRgb(o.trim)
-    lifePath(ctx, P, [[-6, 75], [-6, 84, 7, 84, 7, 77], [3, 79, -2, 77, -6, 75]])
-    // staff, planted with every other step
-    const st = 9 * Math.cos(Math.PI * phase), hand = P(11, 50), tip = P(15 - st, 0), top = P(10 + st * 0.6, 88)
-    ctx.lineWidth = 3.4 * k; const sh = P(2, 60)
-    ctx.beginPath(); ctx.moveTo(sh[0], sh[1]); ctx.lineTo(hand[0], hand[1]); ctx.stroke()
-    ctx.lineWidth = 1.5 * k
-    ctx.beginPath(); ctx.moveTo(tip[0], tip[1]); ctx.lineTo(top[0], top[1]); ctx.stroke()
-    return P(-5, 46)
-}
-
-
 // ======== the people and animals of the caravans ========
 const SALT = [214, 206, 192], CLAY = [158, 88, 56], INDIGO = [52, 58, 88], CREAM = [226, 208, 176], RUST = [146, 62, 40], OCHRE = [190, 128, 58], OLIVE = [96, 92, 60]
 // a colour of the caravan in the light of the hour
+// how far a motion of w radians per second has gone; on a sheet of poses (o.loop: 0..1 of o.secs) it makes whole turns, so that the last pose meets the first
+function turn(o, w) { return o.loop === undefined ? o.t * w : 2 * Math.PI * o.loop * Math.max(1, Math.round(w * o.secs / (2 * Math.PI))) }
 function tint(o, c) { return lifeMix(c, o.dark, o.dim) }
 function stroke(ctx, P, pts, w, col) {
     ctx.strokeStyle = lifeRgb(col); ctx.lineWidth = w; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath()
@@ -166,13 +117,13 @@ function stroke(ctx, P, pts, w, col) {
 function disc(ctx, P, u, v, r, col) { const q = P(u, v); ctx.fillStyle = lifeRgb(col); ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 6.3); ctx.fill() }
 // cloth flying from a pole top at (u, v): length l, height h, blown backwards
 function flag(ctx, P, o, u, v, l, h, col, point) {
-    const w = i => (1.5 + 0.12 * o.wind) * l / 44 * Math.sin(o.t * 5 - i * 1.5) * i * 0.45, top = [], low = []
+    const w = i => (1.5 + 0.12 * o.wind) * l / 44 * Math.sin(turn(o, 5) - i * 1.5) * i * 0.45, top = [], low = []
     for (let i = 0; i <= 6; i++) { const f = i / 6, d = -l * f * 0.22 * Math.max(0, 1 - o.wind / 40); top.push([u - l * f, v + w(i) + d]); low.push([u - l * f, v - h * (point ? 1 - f : 1) + w(i) + d]) }
     ctx.fillStyle = lifeRgb(col); ctx.beginPath()
     top.concat(low.reverse()).forEach((p, i) => { const q = P(p[0], p[1]); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]) }); ctx.closePath(); ctx.fill()
 }
 function lamp(ctx, P, o, u, v) {
-    const q = P(u, v), f = 0.85 + 0.15 * Math.sin(o.t * 7 + u * 3 + q[0] * 0.01), r = 46 * o.k
+    const q = P(u, v), f = 0.85 + 0.15 * Math.sin(turn(o, 7) + u * 3 + q[0] * 0.01), r = 46 * o.k
     const g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], r)
     g.addColorStop(0, "rgba(255,190,104," + 0.62 * f * o.glow + ")"); g.addColorStop(0.3, "rgba(240,140,60," + 0.24 * f * o.glow + ")"); g.addColorStop(1, "rgba(220,110,40,0)")
     ctx.fillStyle = g; ctx.fillRect(q[0] - r, q[1] - r, 2 * r, 2 * r)
@@ -190,11 +141,11 @@ function rider(c, u, v, e) {
     if (e.crown) { ctx.fillStyle = lifeRgb(lifeMix([236, 186, 92], o.dark, 0.25 * o.dim)); lifePath(ctx, Q, [[-6.5, 45], [-8, 56], [-3.6, 51], [0.6, 59], [4.6, 51], [9, 56], [7.5, 45]]) }
     if (e.gift) { ctx.fillStyle = lifeRgb(lifeMix([226, 170, 78], o.dark, 0.3 * o.dim)); lifePath(ctx, Q, [[13, 8], [13, 17], [25, 17], [25, 8]]); disc(ctx, Q, 19, 18.5, 2.6 * k, tint(o, e.gift)) }
     if (e.veil) lifePath(ctx, Q, [[-6, 42], [-9, 36, -8, 32, -5, 30], [0, 33, 5, 33, 7, 37], [4, 39, -1, 40, -6, 42]])
-    const fl = (4 + 0.2 * o.wind) * Math.sin(o.t * 5 + u)
+    const fl = (4 + 0.2 * o.wind) * Math.sin(turn(o, 5) + u)
     lifePath(ctx, Q, [[-5, 44], [-12, 43 + fl * 0.4, -16, 38, -19, 37 + fl], [-15, 35, -10, 38, -5, 40]])
     if (e.lance) { stroke(ctx, Q, [[20, -26], [12, 78]], 1.5 * k, o.dark); ctx.fillStyle = lifeRgb(o.dark); lifePath(ctx, Q, [[10.4, 77], [11.4, 88], [13.6, 77.3]]); flag(ctx, Q, o, 12.4, 74, 24, 10, tint(o, e.lance), true) }
     if (e.banner) { stroke(ctx, Q, [[19, -14], [13, 98]], 1.8 * k, o.dark); disc(ctx, Q, 13, 99, 2.4 * k, tint(o, OCHRE)); flag(ctx, Q, o, 13.2, 95, 44, 26, tint(o, e.banner), false) }
-    if (e.falcon) { const f = Math.max(0, Math.sin(o.t * 0.7)) > 0.93 ? 6 * Math.abs(Math.sin(o.t * 14)) : 0
+    if (e.falcon) { const f = Math.max(0, Math.sin(turn(o, 0.7))) > 0.93 ? 6 * Math.abs(Math.sin(turn(o, 14))) : 0
         ctx.fillStyle = lifeRgb(tint(o, [112, 90, 74])); lifePath(ctx, Q, [[15, 11], [13, 18, 14, 25, 18, 27], [22, 28, 23, 24, 22, 21], [22, 16, 19, 10, 12, 3], [13, 7, 14, 9, 15, 11]])
         if (f) lifePath(ctx, Q, [[16, 20], [10, 24 + f, 6, 28 + f, 2, 28 + f * 1.6], [8, 20, 12, 16, 17, 14]]) }
     if (e.shield) { disc(ctx, Q, -5, 10, 10.5 * k, tint(o, e.shield)); disc(ctx, Q, -5, 10, 7.5 * k, tint(o, lifeMix(e.shield, [30, 20, 16], 0.25))); disc(ctx, Q, -5, 10, 2 * k, tint(o, OCHRE)) }
@@ -230,7 +181,7 @@ const LOADS = {
     },
     drums: c => {                                       // kettledrums and their player
         const { ctx, P, o, k } = c; rider(c, 0, 97, { robe: RUST, scarf: CREAM })
-        const b = Math.sin(o.t * 9) * 7
+        const b = Math.sin(turn(o, 9)) * 7
         ctx.fillStyle = lifeRgb(tint(o, OCHRE)); lifePath(ctx, P, [[14, 104], [13, 90, 20, 82, 27, 82], [35, 82, 41, 90, 40, 104]])
         ctx.fillStyle = lifeRgb(tint(o, CREAM)); lifePath(ctx, P, [[14, 104], [20, 107, 34, 107, 40, 104], [34, 101, 20, 101, 14, 104]])
         stroke(ctx, P, [[15, 116], [28, 109 + Math.max(0, b)]], 1.8 * k, o.dark); stroke(ctx, P, [[10, 118], [22, 109 + Math.max(0, -b)]], 1.8 * k, o.dark)
@@ -265,7 +216,7 @@ function paintSaluki(ctx, P, o, k, col, tw, x, run) {
     if (o.rimK > 0.05) stroke(ctx, P, (o.lightX - x) * o.dir > 0 ? [[46, 97], [55, 94.5], [67, 88]] : [[-32, 64], [-26, 71], [-12, 71]], 1.4 * k, lifeMix(col, o.rim, 0.8 * o.rimK))
 }
 function paintFennec(ctx, P, o, k, col, tw, x, run, seed) {
-    const cream = tint(o, [246, 228, 196]), rust = tint(o, [176, 112, 66]), tip = lifeMix(rust, o.dark, 0.75), tick = Math.sin(o.t * 0.9 + seed * 20) > 0.96 ? 5 : 0, up = run * 26
+    const cream = tint(o, [246, 228, 196]), rust = tint(o, [176, 112, 66]), tip = lifeMix(rust, o.dark, 0.75), tick = Math.sin(turn(o, 0.9) + seed * 20) > 0.96 ? 5 : 0, up = run * 26
     const T = (u, v) => P(u, v + (-u - 26) / 50 * up)
     ctx.fillStyle = lifeRgb(rust); lifePath(ctx, T, [[-24, 51], [-38, 55, -56, 45 + tw, -74, 24 + tw], [-80, 16 + tw, -74, 10 + tw, -66, 12 + tw], [-50, 16, -36, 30, -24, 39]])
     ctx.fillStyle = lifeRgb(tip); lifePath(ctx, T, [[-66, 32 + tw], [-74, 24 + tw, -84, 12 + tw, -76, 9 + tw], [-70, 8 + tw, -63, 10 + tw, -58, 15 + tw]])
@@ -308,7 +259,7 @@ function paintBeast(ctx, x, o, walked, e, top, seed) {
     ctx.fillStyle = lifeRgb(far); const hh = b.hip || [50, 49], bl = b.bone || [27, 26], R = (a, z) => a + (z - a) * run
     leg(-24, hh[0], bl[0], bl[0], -1, 7, R(0.5, 0.1)); leg(30, hh[1], bl[1], bl[1], 1, 5, R(0.75, 0.62))
     ctx.fillStyle = lifeRgb(legCol); leg(-26, hh[0], bl[0], bl[0], -1, 8.5, 0); leg(28, hh[1], bl[1], bl[1], 1, 5.5, R(0.25, 0.5))
-    const tw = 3 * Math.sin(2 * Math.PI * phase * 0.5 + seed * 9), blow = -0.15 * o.wind
+    const tw = 3 * Math.sin(2 * Math.PI * phase + seed * 9), blow = -0.15 * o.wind
     if (b.paint) { b.paint(ctx, P, o, k, col, tw, x, run, seed); return }
     const dk = lifeMix(col, o.dark, 0.6)
     if (b.tail === "long") { ctx.fillStyle = lifeRgb(dk); lifePath(ctx, P, [[-32, 65], [-42 + blow, 64, -46 + blow, 48, -43 + tw + blow, 28], [-38 + tw, 34, -35, 46, -32, 56]]) }
@@ -345,15 +296,15 @@ function paintElephant(ctx, x, o, walked, e, seed) {
         ctx.beginPath(); ctx.moveTo(h[0] - w[0], h[1]); ctx.quadraticCurveTo(kx - w[1], ky, fx - w[2], fy - 7 * k); ctx.lineTo(fx - w[3], fy); ctx.lineTo(fx + w[3], fy); ctx.lineTo(fx + w[2], fy - 7 * k); ctx.quadraticCurveTo(kx + w[1], ky, h[0] + w[0], h[1]); ctx.closePath(); ctx.fill()
     }
     ctx.fillStyle = lifeRgb(far); leg(-38, 66, 0.5); leg(24, 66, 0.75)
-    stroke(ctx, P, [[-60, 104], [-66, 84], [-64 + 4 * Math.sin(o.t * 1.3 + seed), 62]], 2.4 * k, col)
+    stroke(ctx, P, [[-60, 104], [-66, 84], [-64 + 4 * Math.sin(turn(o, 1.3) + seed), 62]], 2.4 * k, col)
     ctx.fillStyle = lifeRgb(col)
     lifePath(ctx, P, [[-60, 74], [-66, 102, -50, 124, -22, 126], [-4, 127, 10, 117, 26, 122], [36, 130, 52, 128, 59, 116], [65, 106, 66, 96, 64, 86], [58, 76, 50, 74, 42, 78], [36, 62, 26, 56, 12, 54], [-12, 49, -32, 52, -46, 56], [-56, 60, -60, 66, -60, 74]])
     leg(-42, 66, 0); leg(20, 66, 0.25)
-    const sw = 7 * Math.sin(o.t * 1.1 + seed * 9) + 4 * Math.sin(2 * Math.PI * phase) * go, tr = []
+    const sw = 7 * Math.sin(turn(o, 1.1) + seed * 9) + 4 * Math.sin(2 * Math.PI * phase) * go, tr = []
     for (let i = 0; i <= 9; i++) { const f = i / 9; tr.push([60 + 9 * Math.sin(f * 2.2) + sw * f * f, 96 - 82 * f + 6 * f * f * f]) }
     for (let i = 0; i < 9; i++) stroke(ctx, P, [tr[i], tr[i + 1]], (15 - 10.5 * i / 9) * k, col)
     if (!e.young) stroke(ctx, P, [[58, 80], [68, 71], [80, 71], [87, 76]], 3 * k, tint(o, [236, 224, 200]))
-    const fan = 5 * Math.sin(o.t * 1.6 + seed * 5)
+    const fan = 5 * Math.sin(turn(o, 1.6) + seed * 5)
     ctx.fillStyle = lifeRgb(lifeMix(col, o.dark, 0.22)); lifePath(ctx, P, [[38, 118], [24, 124, 8 - fan, 116, 8 - fan, 98], [8 - fan, 82, 18 - fan, 70, 28, 72], [36, 80, 40, 96, 38, 118]])
     disc(ctx, P, 53, 108, 1.7 * k, o.dark)
     if (o.rimK > 0.05) stroke(ctx, P, (o.lightX - x) * dir > 0 ? [[46, 127], [56, 121], [62, 110]] : [[-62, 86], [-58, 108], [-44, 121], [-24, 126]], 1.8 * k, lifeMix(col, o.rim, 0.75 * o.rimK))
@@ -371,7 +322,7 @@ function paintOstrich(ctx, x, o, walked, e, seed) {
     const leg = ph => { const p = phase + ph, q = p - Math.floor(p), st = q < 0.5, m = (q - 0.5) * 2, off = (st ? R - 4 * R * q : -R + 2 * R * m * m * (3 - 2 * m)) * go, fx = x + dir * (off + 2) * k
         lifeLeg(ctx, P(-1, 54), [fx, g(fx) - (st ? 0 : 17 * Math.sin(Math.PI * m) * go) * k], 29 * k, 31 * k, -dir, 5, k) }
     ctx.fillStyle = lifeRgb(lifeMix(skin, o.dark, 0.4)); leg(0.5); ctx.fillStyle = lifeRgb(skin); leg(0)
-    const nk = 3 * Math.sin(4 * Math.PI * phase + 1) * go, look = 3 * Math.sin(o.t * 0.8 + seed * 9)
+    const nk = 3 * Math.sin(4 * Math.PI * phase + 1) * go, look = 3 * Math.sin(turn(o, 0.8) + seed * 9)
     const N = [[17, 68], [27, 76], [28 + nk * 0.5, 92], [26 + nk + look * 0.4, 108], [29 + nk + look, 116]]
     for (let i = 0; i < 4; i++) stroke(ctx, P, [N[i], N[i + 1]], (6 - i * 0.9) * k, skin)
     disc(ctx, P, 30 + nk + look, 117, 3.4 * k, skin); stroke(ctx, P, [[31 + nk + look, 116.6], [39 + nk + look, 114.6]], 2 * k, tint(o, OCHRE))
@@ -381,7 +332,7 @@ function paintOstrich(ctx, x, o, walked, e, seed) {
 }
 // ---- light war chariot of the Garamantes, drawn by the horse ahead of it ----
 function paintCart(ctx, x, o, walked, e) {
-    const k = o.k, dir = o.dir, y = o.ground(x), a = walked / (25 * k), P = (u, v) => [x + dir * u * k, y - (v + 0.8 * Math.sin(a * 2.3)) * k], wood = tint(o, [116, 72, 42])
+    const k = o.k, dir = o.dir, y = o.ground(x), a = walked / (25 * k), P = (u, v) => [x + dir * u * k, y - (v + 0.8 * Math.sin(a * 2)) * k], wood = tint(o, [116, 72, 42])
     stroke(ctx, P, [[4, 30], [56, 52], [96, 58]], 2.6 * k, wood)
     rider({ ctx: ctx, P: P, o: o, k: k, sway: 1.5 * Math.sin(a) }, -4, 58, e)
     stroke(ctx, P, [[-1, 36], [-3, 20]], 0.1, wood)
@@ -397,7 +348,7 @@ const bundle = c => { c.ctx.fillStyle = lifeRgb(tint(c.o, CREAM)); lifePath(c.ct
 // ---- a person on foot. e = {robe, scarf, size, staff, lamp, jar, banner, parasol, pack, veil, flute} ----
 function paintPerson(ctx, x, o, walked, e, seed) {
     const go = o.go === undefined ? 1 : o.go, z = e.size || 1, k = o.k * z, dir = o.dir, y = o.ground(x), phase = walked / (46 * k) + seed, sw = Math.sin(2 * Math.PI * phase)
-    const lean = e.pack ? 8 : 3 * go, bob = 0.8 * Math.cos(4 * Math.PI * phase) * go + (e.dance ? 5 * Math.abs(Math.sin(o.t * 5 + seed * 6)) : 0), kneel = o.kneel || 0, bow = o.bow || 0, lie = o.lie || 0, lc = Math.cos(1.5 * lie), ls = Math.sin(1.5 * lie)
+    const lean = e.pack ? 8 : 3 * go, bob = 0.8 * Math.cos(4 * Math.PI * phase) * go + (e.dance ? 5 * Math.abs(Math.sin(turn(o, 5) + seed * 6)) : 0), kneel = o.kneel || 0, bow = o.bow || 0, lie = o.lie || 0, lc = Math.cos(1.5 * lie), ls = Math.sin(1.5 * lie)
     const P = (u, v) => {
         const q = Math.max(kneel || lie ? 1 : -9, v - 25 * kneel), h = Math.max(0, q - 28)
         const a = u + lean * q / 80 + bow * h * 0.75, c = q - bow * h * 0.32
@@ -405,7 +356,7 @@ function paintPerson(ctx, x, o, walked, e, seed) {
     }
     const robe = tint(o, e.robe), scarf = tint(o, e.scarf), arm = lifeMix(robe, o.dark, 0.3)
     if (lie > 0.8) {      // face down on the sand, one arm stretched ahead, the cloth stirring in the wind
-        const Q = (u, v) => [x + dir * u * k, o.ground(x + dir * u * k) - v * k], w = (1 + 0.05 * o.wind) * Math.sin(o.t * 3 + seed * 7)
+        const Q = (u, v) => [x + dir * u * k, o.ground(x + dir * u * k) - v * k], w = (1 + 0.05 * o.wind) * Math.sin(turn(o, 3) + seed * 7)
         stroke(ctx, Q, [[10, 3], [-3, 2], [-7, 4]], 3.8 * k, o.dark); stroke(ctx, Q, [[62, 6], [74, 2.5], [87, 1.8]], 3.6 * k, arm)
         ctx.fillStyle = lifeRgb(robe); lifePath(ctx, Q, [[3, 0], [2, 5 + w, 8, 9 + w, 18, 9], [28, 9, 34, 14, 44, 14.5], [54, 15, 62, 13, 66, 8], [68, 4, 67, 1, 66, 0]])
         ctx.fillStyle = lifeRgb(arm); lifePath(ctx, Q, [[8, 0], [22, 5, 38, 6, 54, 3], [58, 2, 60, 1, 62, 0]])
@@ -419,7 +370,7 @@ function paintPerson(ctx, x, o, walked, e, seed) {
         ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(fx, o.ground(fx) - lift - 1.5 * k); ctx.stroke()
     }
     if (e.pack) { ctx.fillStyle = lifeRgb(tint(o, OLIVE)); lifePath(ctx, P, [[-4, 66], [-14, 68, -20, 58, -17, 46], [-14, 40, -8, 40, -5, 44]]) }
-    const hem = 3.5 * sw * go, blow = -0.12 * o.wind * (1 + 0.4 * Math.sin(o.t * 4 + seed * 7))
+    const hem = 3.5 * sw * go, blow = -0.12 * o.wind * (1 + 0.4 * Math.sin(turn(o, 4) + seed * 7))
     ctx.fillStyle = lifeRgb(robe)
     lifePath(ctx, P, [[-6, 66], [-8, 48, -11, 30, -12 + hem + blow, 13], [-4, 10, 5, 10, 10 + hem, 13], [9, 32, 8, 50, 6, 66], [3, 71, -3, 71, -6, 66]])
     disc(ctx, P, 0.5, 75, 5.6 * k, o.dark)
@@ -433,11 +384,11 @@ function paintPerson(ctx, x, o, walked, e, seed) {
     if (e.jar) { hand(4, 82); ctx.fillStyle = lifeRgb(tint(o, CLAY)); lifePath(ctx, P, [[-3, 83], [-10, 86, -10, 98, -3, 100], [-3, 104], [4, 104], [4, 100], [11, 98, 11, 86, 4, 83]]) }
     if (e.banner) { hand(10, 54); stroke(ctx, P, [[12, 22], [8, 142]], 1.8 * k, o.dark); disc(ctx, P, 8, 144, 2.6 * k, tint(o, OCHRE)); flag(ctx, P, o, 8.3, 139, 42, 30, tint(o, e.banner), false) }
     if (e.parasol) { hand(10, 58); stroke(ctx, P, [[11, 40], [6, 134]], 1.6 * k, o.dark); ctx.fillStyle = lifeRgb(tint(o, e.parasol)); lifePath(ctx, P, [[-28, 126], [-22, 146, 32, 147, 40, 128], [28, 131, 18, 128, 6, 131], [-6, 127, -16, 130, -28, 126]]) }
-    if (o.wave) { const w = 4 * Math.sin(o.t * 8 + seed * 5); hand(10 + w, 98) }
-    else if (e.wave) hand(8 + 5 * Math.sin(o.t * 5 + seed), 96)
+    if (o.wave) { const w = 4 * Math.sin(turn(o, 8) + seed * 5); hand(10 + w, 98) }
+    else if (e.wave) hand(8 + 5 * Math.sin(turn(o, 5) + seed), 96)
     if (e.spear) { const st = 5 * Math.cos(2 * Math.PI * phase) * go; hand(12, 52); stroke(ctx, P, [[15 - st, 4], [11 + st * 0.3, 118]], 1.6 * k, o.dark); ctx.fillStyle = lifeRgb(tint(o, SALT)); lifePath(ctx, P, [[9.4 + st * 0.3, 117], [11 + st * 0.35, 129], [13 + st * 0.3, 117.4]]) }
     if (e.shield) { ctx.fillStyle = lifeRgb(tint(o, e.shield)); lifePath(ctx, P, [[-5, 60], [6, 62, 10, 54, 9.5, 44], [9, 32, 5, 25, 1, 21], [-6, 26, -9, 36, -8.5, 46], [-8, 54, -7, 58, -5, 60]]); disc(ctx, P, 0.6, 43, 2.2 * k, tint(o, OCHRE)) }
-    if (e.tambourine) { const b = Math.sin(o.t * 9 + seed * 4); hand(11, 78 + 2 * b); disc(ctx, P, 13, 86 + 2 * b, 8 * k, tint(o, CREAM)); disc(ctx, P, 13, 86 + 2 * b, 6 * k, tint(o, [198, 160, 112])) }
+    if (e.tambourine) { const b = Math.sin(turn(o, 9) + seed * 4); hand(11, 78 + 2 * b); disc(ctx, P, 13, 86 + 2 * b, 8 * k, tint(o, CREAM)); disc(ctx, P, 13, 86 + 2 * b, 6 * k, tint(o, [198, 160, 112])) }
     if (e.flute) { hand(14, 67); stroke(ctx, P, [[4, 73], [20, 64]], 1.6 * k, tint(o, OCHRE)) }
 }
 
@@ -471,18 +422,63 @@ const CARAVANS = [
     { id: "fennecs", name: "Fennecs", text: "A vixen and two cubs, only in the evening.", often: 2, speed: 0.8, dusk: true, units: [beast(0, "fennec"), beast(46, "fennec"), beast(34, "fennec")] }
 ]
 function caravanUnits(c) { return c.units.reduce((a, u) => a + u.gap, 0) + 60 }
+function unitSeed(u, i) { return u.seed === undefined ? (i * 0.37) % 1 : u.seed }
+// one member; returns where its rope is tied
+function paintUnit(ctx, x, o, u, seed) {
+    if (u.t === "camel") { const z = u.size || 1; return paintCamel(ctx, x, z === 1 ? o : Object.assign({}, o, { k: o.k * z, cloth: u.load === LOADS.bare ? o.dark : o.cloth }), o.walked / (STRIDE * o.k * z) + seed, u.load, seed) }
+    if (u.t === "elephant") paintElephant(ctx, x, o, o.walked, u.e, seed)
+    else if (u.t === "ostrich") paintOstrich(ctx, x, o, o.walked, u.e, seed)
+    else if (u.t === "cart") paintCart(ctx, x, o, o.walked, u.e)
+    else if (u.t === "beast") paintBeast(ctx, x, o, o.walked, u.kind, u.top, seed)
+    else { paintPerson(ctx, x, o, o.walked, u.e, seed); return { back: [x - o.dir * 4 * o.k, o.ground(x) - 46 * o.k] } }
+}
+// ---- sheets: every pose of a member painted once, for the graphics chip to move ----
+// size of a cell and where the feet stand in it, length of a stride (all in units), half the distance between the feet if the body leans with the ground
+function unitSpec(u, run) {
+    const z = u.t === "beast" ? BEASTS[u.kind].s : (u.t === "camel" ? u.size : u.e.size) || 1, big = { w: 232 * z, h: 228 * z, fx: 118 * z, fy: 212 * z, lean: 28 * z }
+    if (u.t === "person") return { w: 128 * z, h: 168 * z, fx: 62 * z, fy: 156 * z, lean: 0, len: 46 * z }
+    if (u.t === "camel") return Object.assign(big, { len: STRIDE * z })
+    if (u.t === "beast") return Object.assign(big, { len: 2 * BEASTS[u.kind].reach / STANCE * z * (1 + run * 0.55) * STANCE / (STANCE - 0.27 * run) })
+    if (u.t === "elephant") return Object.assign(big, { w: 250 * z, len: 30 / STANCE * z })
+    return Object.assign(big, { lean: 0, len: (u.t === "ostrich" ? 80 : 50 * Math.PI) * z })
+}
+// who is in a group, without painting twins twice: { sheets: [{u, frames, cols, loops, ...unitSpec}], units: [{sheet, off, seed, rope}] }; pace: units per second
+function cast(c, pace) {
+    const run = c.run || 0, sheets = [], fns = [], keys = []; let off = 0
+    const id = f => typeof f !== "function" ? f : (fns.includes(f) || fns.push(f), "f" + fns.indexOf(f))
+    const units = c.units.map((u, i) => {
+        off += u.gap
+        const key = JSON.stringify([u.t, u.kind, u.size, id(u.load), id(u.top), u.e], (k, v) => id(v)); let s = keys.indexOf(key)
+        if (s < 0) {
+            const spec = unitSpec(u, run), once = spec.len / pace, loops = Math.max(1, Math.min(4, Math.round(1.3 / once)))      // short strides: several on a sheet, or flags and arms would move too fast
+            s = keys.push(key) - 1; sheets.push(Object.assign(spec, { u: u, run: run, loops: loops, secs: loops * once, cols: 8, frames: Math.max(8, Math.min(48, Math.ceil(loops * once * 17 / 8) * 8)) }))
+        }
+        return { sheet: s, off: off, seed: unitSeed(u, i), rope: u.t === "camel" && u.rope && i > 0 && ["camel", "person"].includes(c.units[i - 1].t) }
+    })
+    return { sheets: sheets, units: units }
+}
+function paintSheet(ctx, o, s) {
+    for (let f = 0; f < s.frames; f++) {
+        const u = f / s.frames, x = (f % s.cols * s.w + s.fx) * o.k, y = (Math.floor(f / s.cols) * s.h + s.fy) * o.k
+        paintUnit(ctx, x, Object.assign({}, o, { dir: 1, run: s.run, ground: () => y, lightX: x + o.sun * 1e5, loop: u, secs: s.secs, walked: u * s.loops * s.len * o.k }), s.u, 0)
+    }
+}
+function sheetFrame(s, seed, walked, k) { const p = (walked / (s.len * k) + seed) / s.loops; return Math.floor((p - Math.floor(p)) * s.frames) }
+// where the rope is tied in a pose, in units from the feet: muzzle, then saddle (or the guide's hand)
+function sheetTies(s, frame) {
+    if (s.u.t === "person") return [0, 0, -4, 46]
+    const z = s.u.size || 1, a = 4 * Math.PI * frame / s.frames * s.loops, bob = 1.3 * Math.sin(a), nod = 0.85 * 3 * Math.sin(a + 0.9)
+    return [(76 + 0.6 * nod) * z, (89 + bob + nod) * z, -20 * z, (80 + bob) * z]
+}
+// the merchants have as many camels as the screen has room for
+function merchants(n) { const m = CARAVANS[0].units; return Object.assign({}, CARAVANS[0], { units: m.slice(0, 2).concat(Array.from({ length: n - 1 }, (_, i) => m[2 + i % 3])) }) }
 // o = {x (leader), dir, k, walked, ground, dark, dim, cloth, trim, haze, rim, rimK, lightX, wind, t, glow}
 function paintTroop(ctx, o, c, hide) {
     let at = o.x, ahead = null; const pos = c.units.map(u => (at -= o.dir * u.gap * o.k)), ties = []
     for (let i = c.units.length - 1; i >= 0; i--) {
-        const u = c.units[i], x = pos[i], seed = u.seed === undefined ? (i * 0.37) % 1 : u.seed, q = o.pose ? Object.assign({}, o, o.pose(i, u)) : o
+        const u = c.units[i], q = o.pose ? Object.assign({}, o, o.pose(i, u)) : o
         if (hide && hide(i)) continue
-        if (u.t === "camel") { const z = u.size || 1; ties[i] = paintCamel(ctx, x, z === 1 ? q : Object.assign({}, q, { k: o.k * z, cloth: u.load === LOADS.bare ? o.dark : o.cloth }), o.walked / (STRIDE * o.k * z) + seed, u.load, seed) }
-        else if (u.t === "elephant") paintElephant(ctx, x, q, o.walked, u.e, seed)
-        else if (u.t === "ostrich") paintOstrich(ctx, x, q, o.walked, u.e, seed)
-        else if (u.t === "cart") paintCart(ctx, x, o, o.walked, u.e)
-        else if (u.t === "beast") paintBeast(ctx, x, q, o.walked, u.kind, u.top, seed)
-        else { paintPerson(ctx, x, q.wave && i && !o.pose ? Object.assign({}, q, { wave: false }) : q, o.walked, u.e, seed); ties[i] = { back: [x - o.dir * 4 * o.k, o.ground(x) - 46 * o.k] } }
+        ties[i] = paintUnit(ctx, pos[i], q.wave && i && !o.pose ? Object.assign({}, q, { wave: false }) : q, u, unitSeed(u, i))
     }
     ctx.strokeStyle = lifeRgb(o.dark, 0.85); ctx.lineWidth = Math.max(0.6, 1.1 * o.k)
     c.units.forEach((u, i) => {
@@ -611,7 +607,7 @@ function sip(s, i) { const q = Math.sin(s * 0.55 + i * 2.1); return lifeStep(s, 
 // ---- plants ----
 function paintTuft(ctx, x, y, k, h, n, o, col, seed) {
     ctx.strokeStyle = lifeRgb(col); ctx.lineCap = "round"; ctx.lineWidth = Math.max(0.7, 1.7 * k); ctx.beginPath()
-    for (let i = 0; i < n; i++) { const a = (i / (n - 1) - 0.5) * 1.5, l = h * (0.65 + 0.35 * Math.sin(seed * 9 + i * 4)), w = (0.06 + 0.004 * o.wind) * Math.sin(o.t * 2.4 + seed * 7 + i * 0.6) - 0.004 * o.wind
+    for (let i = 0; i < n; i++) { const a = (i / (n - 1) - 0.5) * 1.5, l = h * (0.65 + 0.35 * Math.sin(seed * 9 + i * 4)), w = (0.06 + 0.004 * o.wind) * Math.sin(turn(o, 2.4) + seed * 7 + i * 0.6) - 0.004 * o.wind
         ctx.moveTo(x + a * 6 * k, y); ctx.quadraticCurveTo(x + a * 9 * k, y - l * 0.6 * k, x + (Math.sin(a * 0.9 + w) * l) * k, y - Math.cos(a * 0.9 + w) * l * k) }
     ctx.stroke()
 }
@@ -624,7 +620,7 @@ function paintPalm(ctx, P, k, o, grow, dry, leaf, trunk, seed) {
     L.concat(Rr.reverse()).forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.fill()
     const top = T(1), n = 11
     for (let i = 0; i < n; i++) {
-        const a = Math.PI * (-0.12 + 1.24 * i / (n - 1)), sw = (0.03 + 0.0025 * o.wind) * Math.sin(o.t * 1.7 + i * 0.9 + seed * 9), r = R * (0.85 + 0.2 * Math.sin(i * 5 + seed * 8)), up = Math.sin(a), droop = 0.55 + 0.75 * dry
+        const a = Math.PI * (-0.12 + 1.24 * i / (n - 1)), sw = (0.03 + 0.0025 * o.wind) * Math.sin(turn(o, 1.7) + i * 0.9 + seed * 9), r = R * (0.85 + 0.2 * Math.sin(i * 5 + seed * 8)), up = Math.sin(a), droop = 0.55 + 0.75 * dry
         const at = f => [top[0] + Math.cos(a + sw) * r * f, top[1] + (up * 0.62 * f - droop * f * f * (0.95 - 0.25 * up)) * r + 4]
         ctx.fillStyle = lifeRgb(i % 2 ? leaf : lifeMix(leaf, o.dark, 0.25)); ctx.beginPath()
         const up1 = [], dn = []
@@ -663,7 +659,7 @@ function paintPool(ctx, p, o, sky, mirror) {
     ctx.save(); ctx.globalAlpha = 0.5; ctx.translate(0, 2 * ys - 2 * k); ctx.scale(1, -1); mirror(ctx); ctx.restore()
     // light lying on the ripples
     ctx.strokeStyle = lifeRgb(lifeMix(sky[1], [255, 246, 224], 0.6), 0.55); ctx.lineCap = "round"; ctx.lineWidth = Math.max(0.7, 1.3 * k); ctx.beginPath()
-    for (let i = 0; i < 26; i++) { const f = (i * 0.618) % 1, v = 0.12 + 0.8 * ((i * 0.37) % 1), q = Math.sin(o.t * (0.6 + 0.5 * f) + i * 2.4), l2 = (8 + 26 * v) * k * Math.max(0, q), cx = x + (f - 0.5) * 2 * r * 0.95 + 5 * k * Math.sin(o.t * 0.4 + i); if (q > 0) { ctx.moveTo(cx - l2, ys + v * d); ctx.lineTo(cx + l2, ys + v * d) } }
+    for (let i = 0; i < 26; i++) { const f = (i * 0.618) % 1, v = 0.12 + 0.8 * ((i * 0.37) % 1), q = Math.sin(o.t * (0.6 + 0.5 * f) + i * 2.4), l2 = (8 + 26 * v) * k * Math.max(0, q), cx = x + (f - 0.5) * 2 * r * 0.95 + 5 * k * Math.sin(turn(o, 0.4) + i); if (q > 0) { ctx.moveTo(cx - l2, ys + v * d); ctx.lineTo(cx + l2, ys + v * d) } }
     ctx.stroke(); ctx.restore()
     ctx.strokeStyle = lifeRgb([255, 244, 220], 0.35 * (1 - o.dim)); ctx.lineWidth = Math.max(0.7, 1.2 * k); bedPath(ctx, x, ys, r, d); ctx.stroke()
 }
@@ -671,14 +667,14 @@ function paintPool(ctx, p, o, sky, mirror) {
 function paintMirage(ctx, p, o, sky) {
     if (p.k < 0.01) return
     const k = o.k, x = p.x * k, y = o.ground(x) - 3 * k, R = 210 * k, pale = lifeMix(sky[1], [255, 250, 236], 0.45), sheen = lifeMix(sky[1], [186, 200, 198], 0.62)
-    const wob = v => (3.5 * Math.sin(v * 0.21 + o.t * 3.1) + 2.2 * Math.sin(v * 0.47 - o.t * 4.3)) * k
+    const wob = v => (3.5 * Math.sin(v * 0.21 + turn(o, 3.1)) + 2.2 * Math.sin(v * 0.47 - turn(o, 4.3))) * k
     ctx.save(); ctx.globalAlpha = 0.5 * p.k
     const ghost = Object.assign({}, o, { dark: lifeMix(pale, [110, 112, 96], 0.6), wind: 0 }), leaf = lifeMix(pale, [104, 116, 92], 0.62), tr = lifeMix(pale, [130, 104, 88], 0.6)
     for (const [dx, seed, z] of [[-90, 0.7, 0.62], [-52, 0.2, 0.5], [70, 0.45, 0.66]]) paintPalm(ctx, (u, v) => [x + (dx + u * z) * k + wob(v * z), y - (v * z + 13) * k], k * z, ghost, 1, 0, leaf, tr, seed)
     ctx.restore()
     for (let i = 0; i < 9; i++) {
-        const f = i / 8, yy = y - (22 - 24 * f) * k, half = R * (0.55 + 0.45 * Math.sin(Math.PI * (0.15 + 0.7 * f))) * (0.92 + 0.08 * Math.sin(o.t * 2.7 + i * 1.9)), cx = x + wob(i * 9) * 1.6
-        const g = ctx.createLinearGradient(cx - half, 0, cx + half, 0), a = p.k * (0.72 + 0.2 * Math.sin(o.t * 3.6 + i * 2.2)), tone = i % 3 === 1 ? pale : sheen; g.addColorStop(0, lifeRgb(tone, 0)); g.addColorStop(0.25, lifeRgb(tone, a)); g.addColorStop(0.75, lifeRgb(tone, a)); g.addColorStop(1, lifeRgb(tone, 0))
+        const f = i / 8, yy = y - (22 - 24 * f) * k, half = R * (0.55 + 0.45 * Math.sin(Math.PI * (0.15 + 0.7 * f))) * (0.92 + 0.08 * Math.sin(turn(o, 2.7) + i * 1.9)), cx = x + wob(i * 9) * 1.6
+        const g = ctx.createLinearGradient(cx - half, 0, cx + half, 0), a = p.k * (0.72 + 0.2 * Math.sin(turn(o, 3.6) + i * 2.2)), tone = i % 3 === 1 ? pale : sheen; g.addColorStop(0, lifeRgb(tone, 0)); g.addColorStop(0.25, lifeRgb(tone, a)); g.addColorStop(0.75, lifeRgb(tone, a)); g.addColorStop(1, lifeRgb(tone, 0))
         ctx.fillStyle = g; ctx.fillRect(cx - half, yy, 2 * half, 2.9 * k)
     }
 }
@@ -728,9 +724,9 @@ function paintSoarer(ctx, b, c) {
 function paintCircling(ctx, p, o) {
     const k = o.k, c = { dark: lifeMix(o.dark, o.haze, 0.06), light: tint(o, [226, 204, 172]) }, birds = []
     for (const [r, h, w, ph, z] of [[165, 138, 0.36, 0.4, 1.4], [115, 166, -0.43, 2.9, 1.12], [205, 186, 0.29, 4.6, 0.88]]) {
-        const a = o.t * w + ph, s = Math.sign(w), d = Math.sin(a), beat = Math.max(0, Math.sin(o.t * 0.31 + ph * 3) - 0.86) / 0.14, q = o.t * 6.4 + ph
-        birds.push([d, { x: (p.x + r * Math.cos(a)) * k, y: o.ground(p.x * k) - (h - r * 0.13 * d + 5 * Math.sin(o.t * 0.5 + ph)) * k, k: k * z * (1 + 0.1 * d), heading: a + s * Math.PI / 2, bank: -s * 0.42 + 0.07 * Math.sin(o.t * 1.3 + ph),
-            a1: 0.2 + 0.04 * Math.sin(o.t * 0.9 + ph) + 0.5 * beat * Math.sin(q), a2: 0.42 + 0.07 * Math.sin(o.t * 1.7 + ph) + 0.65 * beat * Math.sin(q - 0.8), fold: 0.08 + 0.5 * beat * Math.max(0, Math.cos(q)) }])
+        const a = o.t * w + ph, s = Math.sign(w), d = Math.sin(a), beat = Math.max(0, Math.sin(turn(o, 0.31) + ph * 3) - 0.86) / 0.14, q = turn(o, 6.4) + ph
+        birds.push([d, { x: (p.x + r * Math.cos(a)) * k, y: o.ground(p.x * k) - (h - r * 0.13 * d + 5 * Math.sin(turn(o, 0.5) + ph)) * k, k: k * z * (1 + 0.1 * d), heading: a + s * Math.PI / 2, bank: -s * 0.42 + 0.07 * Math.sin(turn(o, 1.3) + ph),
+            a1: 0.2 + 0.04 * Math.sin(turn(o, 0.9) + ph) + 0.5 * beat * Math.sin(q), a2: 0.42 + 0.07 * Math.sin(turn(o, 1.7) + ph) + 0.65 * beat * Math.sin(q - 0.8), fold: 0.08 + 0.5 * beat * Math.max(0, Math.cos(q)) }])
     }
     birds.sort((a, b) => a[0] - b[0]).forEach(b => paintSoarer(ctx, b[1], c))
 }
@@ -786,7 +782,7 @@ function paintBather(ctx, p, o) {
             ctx.fillStyle = lifeRgb(i % 2 ? white : red); lifePath(ctx, Q, [[0, up], [s0[0] * 0.55, up * 0.98, s0[0], s0[1] + up * 0.42, s0[0], 0], [(s0[0] + s1[0]) / 2, -5], [s1[0], 0], [s1[0], s1[1] + up * 0.42, s1[0] * 0.55, up * 0.98, 0, up]]) } }
     if (p.open > 0.02) {
         ctx.fillStyle = lifeRgb(o.dark, 0.22); const c = P(8, -6); ctx.beginPath(); oval(ctx, c[0], c[1], 74 * p.open * k, 6 * k, 0, 0, 6.3); ctx.fill()
-        stroke(ctx, P, [[-34, 0], [-22, 128]], 2.2 * k, wood); const w = 0.02 * Math.sin(o.t * 1.4)
+        stroke(ctx, P, [[-34, 0], [-22, 128]], 2.2 * k, wood); const w = 0.02 * Math.sin(turn(o, 1.4))
         canopy((u, v) => P(-22 + u + v * (-0.09 + w), 116 + v + u * (0.09 + w)), 12 + 60 * p.open, 34 - 8 * p.open); disc(ctx, P, -22.6, 151 - 8 * p.open, 2.4 * k, wood)
     }
     if (p.chair > 0.02) { const c = p.chair, F = (u, v) => P(4 + (u - 4) * c, v * c)
@@ -798,7 +794,7 @@ function paintBather(ctx, p, o) {
         ctx.fillStyle = lifeRgb(red); lifePath(ctx, P, [[-5, 32], [2, 36, 14, 36, 17, 32], [15, 25, 8, 16, -1, 17], [-5, 20, -8, 27, -5, 32]])
         disc(ctx, P, -28, 55, 6.4 * k, skin); stroke(ctx, P, [[-27, 57], [-21.5, 56]], 2.8 * k, o.dark)
         ctx.fillStyle = lifeRgb(tint(o, [222, 188, 122])); lifePath(ctx, P, [[-43, 56], [-38, 60, -36, 68, -29, 68], [-22, 67, -23, 62, -19, 62], [-26, 61, -34, 58, -43, 56]])
-        if (p.wave) { const w = 5 * Math.sin(o.t * 9); stroke(ctx, P, [[-16, 45], [-2, 58], [2 + w, 74]], 4 * k, skin2) } else stroke(ctx, P, [[-18, 45], [-30, 40], [-37, 52]], 4 * k, skin2)      // hand behind the head
+        if (p.wave) { const w = 5 * Math.sin(turn(o, 9)); stroke(ctx, P, [[-16, 45], [-2, 58], [2 + w, 74]], 4 * k, skin2) } else stroke(ctx, P, [[-18, 45], [-30, 40], [-37, 52]], 4 * k, skin2)      // hand behind the head
     } else {
         const go = p.go, a = p.walked / 46 / 1, sw = Math.sin(6.283 * a) * go
         for (const s of [-1, 1]) stroke(ctx, P, [[0, 38], [6 * s * sw + 2, 20], [12 * s * sw, 1.5 + Math.max(0, s * Math.cos(6.283 * a)) * 4 * go], [12 * s * sw + 5, 1.5]], 4.8 * k, s < 0 ? skin2 : skin)
@@ -817,13 +813,13 @@ function paintBather(ctx, p, o) {
 function paintCarpet(ctx, p, o) {
     if (p.a < 0.01) return
     o = Object.assign({}, o, { dim: Math.min(o.dim, 0.3) })      // moonlight finds them
-    const k = o.k * p.size, X = p.x * o.k, Y = (p.y + (o.y0 || 0)) * o.k, sq = p.turn, w = u => 4.2 * Math.sin(u * 0.055 - o.t * 4.2) * (0.5 + Math.abs(u) / 90) + u * p.pitch, P = (u, v) => [X + sq * u * k, Y - (v + w(u)) * k]
+    const k = o.k * p.size, X = p.x * o.k, Y = (p.y + (o.y0 || 0)) * o.k, sq = p.turn, w = u => 4.2 * Math.sin(u * 0.055 - turn(o, 4.2)) * (0.5 + Math.abs(u) / 90) + u * p.pitch, P = (u, v) => [X + sq * u * k, Y - (v + w(u)) * k]
     ctx.save(); ctx.globalAlpha *= p.a
     const band = (a, b, c0, c1, col) => { ctx.fillStyle = lifeRgb(col); ctx.beginPath(); for (let i = 0; i <= 16; i++) { const u = a + (b - a) * i / 16, q = P(u, c0); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]) } for (let i = 16; i >= 0; i--) { const u = a + (b - a) * i / 16 - 9, q = P(u, c1); ctx.lineTo(q[0], q[1]) } ctx.closePath(); ctx.fill() }
     const gold = tint(o, [226, 172, 84])
     band(-50, 56, -9, -11, tint(o, [70, 28, 34])); band(-50, 56, 5, -9, tint(o, PLUM)); band(-45, 51, 3.6, -7.4, gold); band(-42, 48, 2.6, -6.4, tint(o, RUST)); band(-14, 20, 1.6, -5, gold); band(-8, 14, 0.8, -4, tint(o, PLUM))
-    for (const u of [-59, 47]) for (let j = 0; j < 2; j++) { const v = j ? 5 : -10, U = u + (j ? 9 : 0), sw = 3 * Math.sin(o.t * 5 + u + j); stroke(ctx, P, [[U, v], [U + (u < 0 ? -7 : 5), v - 4 + sw * 0.4], [U + (u < 0 ? -11 : 7), v - 9 + sw]], 2.2 * k, gold) }
-    const skin = tint(o, SKIN), sk2 = lifeMix(skin, o.dark, 0.28), hair = lifeMix([24, 16, 20], o.dark, 0.3), blow = Math.sin(o.t * 4) * 3
+    for (const u of [-59, 47]) for (let j = 0; j < 2; j++) { const v = j ? 5 : -10, U = u + (j ? 9 : 0), sw = 3 * Math.sin(turn(o, 5) + u + j); stroke(ctx, P, [[U, v], [U + (u < 0 ? -7 : 5), v - 4 + sw * 0.4], [U + (u < 0 ? -11 : 7), v - 9 + sw]], 2.2 * k, gold) }
+    const skin = tint(o, SKIN), sk2 = lifeMix(skin, o.dark, 0.28), hair = lifeMix([24, 16, 20], o.dark, 0.3), blow = Math.sin(turn(o, 4)) * 3
     if (p.two) {      // she sits behind, hair and veil in the wind
         ctx.fillStyle = lifeRgb(hair); lifePath(ctx, P, [[-13, 47], [-24, 50, -30, 38, -42, 34 + blow], [-36, 26 + blow, -22, 26, -14, 34]])
         ctx.fillStyle = lifeRgb(tint(o, TEAL)); lifePath(ctx, P, [[-24, 2], [-26, 12, -18, 16, -10, 15], [2, 15, 10, 10, 12, 4], [8, 0, -14, -2, -24, 2]])
@@ -839,7 +835,7 @@ function paintCarpet(ctx, p, o) {
 }
 function paintNightSky(ctx, p, o) {
     const k = o.k, W = p.W
-    for (let i = 0; i < 90; i++) { const x = ((i * 0.6180) % 1) * W * k, h = 40 + 215 * ((i * 0.3719) % 1), y = o.ground(x) - h * k; ctx.fillStyle = "rgba(245,237,216," + (0.25 + 0.5 * ((i * 0.77) % 1)) * (0.8 + 0.2 * Math.sin(o.t * 2 + i * 5)) * Math.min(1, h / 110) + ")"; ctx.fillRect(x, y, (i % 7 ? 1.2 : 2) * k, (i % 7 ? 1.2 : 2) * k) }
+    for (let i = 0; i < 90; i++) { const x = ((i * 0.6180) % 1) * W * k, h = 40 + 215 * ((i * 0.3719) % 1), y = o.ground(x) - h * k; ctx.fillStyle = "rgba(245,237,216," + (0.25 + 0.5 * ((i * 0.77) % 1)) * (0.8 + 0.2 * Math.sin(turn(o, 2) + i * 5)) * Math.min(1, h / 110) + ")"; ctx.fillRect(x, y, (i % 7 ? 1.2 : 2) * k, (i % 7 ? 1.2 : 2) * k) }
     const x = p.x * k, y = p.y * k, r = 46 * k, g = ctx.createRadialGradient(x, y, r * 0.9, x, y, r * 3); g.addColorStop(0, "rgba(240,222,190,.22)"); g.addColorStop(1, "rgba(240,222,190,0)"); ctx.fillStyle = g; ctx.fillRect(x - 3 * r, y - 3 * r, 6 * r, 6 * r)
     ctx.fillStyle = "#EBD9BA"; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fill()
 }
@@ -867,7 +863,7 @@ function tigerFrame(i, o) {
 // part 0 = everything, part 1 = only what stands in front of whoever walks in
 function paintCave(ctx, p, o, part) {
     if (p.rise < 0.01) return      // the head itself is cave.frag; here only its glow on the sand and the dust
-    const k = o.k, q = TG.size * k, x = p.x * k, y = o.ground(x) + 5 * k, sink = (1 - p.rise) * TG.h * q, shake = p.shake ? p.shake * 1.5 * k * Math.sin(o.t * 47) : 0, hot = p.glow * (0.86 + 0.14 * Math.sin(o.t * 5) * Math.sin(o.t * 3.1)), X = x - TG.ox * q + shake, Y = y - TG.h * q + sink
+    const k = o.k, q = TG.size * k, x = p.x * k, y = o.ground(x) + 5 * k, sink = (1 - p.rise) * TG.h * q, shake = p.shake ? p.shake * 1.5 * k * Math.sin(turn(o, 47)) : 0, hot = p.glow * (0.86 + 0.14 * Math.sin(turn(o, 5)) * Math.sin(turn(o, 3.1))), X = x - TG.ox * q + shake, Y = y - TG.h * q + sink
     const n = TG.ops.length - 1; let i = 0; while (i < n && TG.ops[i + 1] <= p.open + 0.001) i++
     const f = i < n ? (p.open - TG.ops[i]) / (TG.ops[i + 1] - TG.ops[i]) : 0
     ctx.save(); ctx.beginPath(); ctx.moveTo(x - 500 * k, y - 600 * k); for (let u = -500; u <= 640; u += 20) ctx.lineTo(x + u * k, o.ground(x + u * k) + 5 * k); ctx.lineTo(x + 640 * k, y - 600 * k); ctx.clip()
@@ -885,7 +881,7 @@ function paintCave(ctx, p, o, part) {
         ctx.strokeStyle = lifeRgb(lifeMix(o.sand, [255, 240, 210], 0.45), 0.36 * p.pour); ctx.lineWidth = 1.4 * k; ctx.beginPath()
         for (let j = 0; j < 60; j++) { const u = -135 + j * 4.6, crown = 312 - Math.pow(Math.abs(u + 10) / 165, 3) * 130, g = (o.t * (0.8 + (j * 0.37) % 0.6) + j * 0.618) % 1, a = X + (TG.ox + u) * q, b = Y + (TG.h - crown * (1 - g)) * q; ctx.moveTo(a, b); ctx.lineTo(a, b + (10 + 16 * ((j * 0.71) % 1)) * k) } ctx.stroke() }
     ctx.restore()
-    if (part && p.pour > 0.01) for (let j = 0; j < 14; j++) { const u = -300 + j * 50, cx = x + u * k, cy = o.ground(cx), r = (34 + 16 * Math.sin(j * 5 + o.t * 2)) * k, g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, lifeRgb(o.sand, 0.6 * p.pour)); g.addColorStop(1, lifeRgb(o.sand, 0)); ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r) }
+    if (part && p.pour > 0.01) for (let j = 0; j < 14; j++) { const u = -300 + j * 50, cx = x + u * k, cy = o.ground(cx), r = (34 + 16 * Math.sin(j * 5 + turn(o, 2))) * k, g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, lifeRgb(o.sand, 0.6 * p.pour)); g.addColorStop(1, lifeRgb(o.sand, 0)); ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r) }
     if (!part && hot > 0.01 && p.open > 0.05) { ctx.save(); ctx.translate(x - 90 * k, y); ctx.scale(1, 0.17); const r = 260 * k, g = ctx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, "rgba(255,96,36," + 0.55 * hot * p.open + ")"); g.addColorStop(1, "rgba(220,30,10,0)"); ctx.fillStyle = g; ctx.fillRect(-r, 0, 2 * r, r); ctx.restore() }
 }
 const paintCaveFront = (ctx, p, o) => paintCave(ctx, p.cave, o, 1), INSIDE = 40      // past this point whoever walks in is hidden by the near cheek
@@ -1019,7 +1015,7 @@ LOADS.cake = c => {                                     // three tiers, icing, a
         for (let i = 0, n = Math.round(w / 4); i < n; i++) { const a = w + 1 - i * 2 * (w + 1) / n, b = a - 2 * (w + 1) / n; path.push([a - 0.5, y + h - 10 - i % 2 * 2, b + 0.5, y + h - 10 - i % 2 * 2, b, y + h - 4]) }
         lifePath(ctx, Q, path)
     }
-    for (const x of [-9, -3, 3, 9]) { stroke(ctx, Q, [[x, 145], [x, 154]], 2.2 * k, tint(o, x % 2 ? PINK : TEAL)); lamp(ctx, Q, Object.assign({}, o, { k: k * 0.45 }), x, 157.5 + 0.5 * Math.sin(o.t * 9 + x)) }
+    for (const x of [-9, -3, 3, 9]) { stroke(ctx, Q, [[x, 145], [x, 154]], 2.2 * k, tint(o, x % 2 ? PINK : TEAL)); lamp(ctx, Q, Object.assign({}, o, { k: k * 0.45 }), x, 157.5 + 0.5 * Math.sin(turn(o, 9) + x)) }
 }
 LOADS.gifts = c => { LOADS.chests(c); const { ctx, P, o, k } = c; for (const [x, col] of [[-8, OCHRE], [5, PLUM]]) disc(ctx, P, x, 109, 5 * k, tint(o, col)) }
 const king = (robe, scarf, gift) => mounted({ robe: robe, scarf: scarf, crown: true, gift: gift })

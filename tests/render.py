@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Plays every caravan and every scene to the end, off screen, and fails at the first QML warning.
+
+    python3 tests/render.py        needs PySide6 and the Plasma 6 QML modules; about half a minute, opens no window
+"""
+import os, pathlib, subprocess, sys, tempfile
+
+UI = (pathlib.Path(__file__).resolve().parent.parent / "package/contents/ui").as_uri()
+QML = """
+import QtQuick
+import QtQuick.Window
+import "%(ui)s/lib/caravans.js" as T
+Window { id: w; width: %(w)d; height: %(h)d; visible: true
+    QtObject { id: wall; property color accentColor; property var configuration: ({ Latitude: 41.9, Longitude: 12.5, SimulatedHour: %(hour)s, WeatherOverride: "%(weather)s", SandMoved: 0, SandAge: 0 }) }
+    Loader { id: l; anchors.fill: parent; Component.onCompleted: setSource("%(ui)s/Scene.qml", { wall: wall }) }
+    function each(i, f) { f(i); for (const c of i.children) each(c, f) }
+    property var show; property var caravan; property int i: 0; property int g: 0
+    readonly property var groups: T.groups().concat(T.feast("birthday"))
+    Timer { interval: 1500; running: true; onTriggered: { each(l.item, x => { if (x.acts !== undefined && x.ask !== undefined) w.show = x; if (x.toEvent !== undefined) w.caravan = x }); go.start() } }
+    Timer { id: go; interval: 40; repeat: true; onTriggered: {
+        if (show.on) { const e = show.ev; for (let n = 0; n < 40 && show.t < e.long; n++) { show.t += 0.08; e.step(show.acts, show.t, 0.08, show.span) } if (show.t >= e.long) show.finish(); return }
+        const S = T.scenes(); if (i < S.length) { if (!show.play(S[i].id)) console.error("does not start:", S[i].id); i++; return }
+        if (g < groups.length) { interval = 250; caravan.depart(groups[g++]); caravan.walked = w.width * 0.6; return }
+        console.info("PLAYED", i, "scenes", g, "caravans"); Qt.quit() } }
+}
+"""
+
+
+def play(file):
+    from PySide6.QtCore import QTimer, qInstallMessageHandler
+    from PySide6.QtGui import QGuiApplication
+    from PySide6.QtQml import QQmlApplicationEngine
+    qInstallMessageHandler(lambda kind, where, text: print(text, flush=True))
+    app, engine = QGuiApplication([]), QQmlApplicationEngine()
+    for path in ("/usr/lib64/qt6/qml", "/usr/lib/qt6/qml", "/usr/lib/x86_64-linux-gnu/qt6/qml"):
+        engine.addImportPath(path)
+    engine.load(file)
+    QTimer.singleShot(60000, app.quit)       # never hang
+    sys.exit(app.exec() if engine.rootObjects() else 1)
+
+
+def main():
+    tmp = tempfile.TemporaryDirectory()
+    env = {**os.environ, "QT_QPA_PLATFORM": "offscreen", "QT_QUICK_BACKEND": "rhi", "QSG_RHI_BACKEND": "opengl", "XDG_CONFIG_HOME": tmp.name, "XDG_CACHE_HOME": tmp.name}      # default settings; the audio library hangs if it cannot write there
+    runs = [dict(ui=UI, w=1920, h=1080, hour=12.3, weather="20,8,270,0"), dict(ui=UI, w=2560, h=1440, hour=21, weather="60,30,90,1")]
+    bad, jobs = False, []
+    for i, run in enumerate(runs):
+        file = pathlib.Path(tmp.name, f"{i}.qml"); file.write_text(QML % run)
+        jobs.append(subprocess.Popen([sys.executable, __file__, str(file)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env))
+    for job, run in zip(jobs, runs):
+        lines = job.stdout.read().splitlines(); job.wait(timeout=10)
+        known = ("used before its declaration", "platform plugin", "dessert: ")       # the first is noise: the constants are read only when painting
+        odd = [x for x in lines if "PLAYED" not in x and not any(k in x for k in known)]
+        print(f"{run['w']}x{run['h']} at {run['hour']}:", next((x for x in lines if "PLAYED" in x), "did not finish"), *odd[:10], sep="\n  ")
+        bad |= bool(odd) or not any("PLAYED" in x for x in lines)
+    sys.exit(bad)
+
+
+play(sys.argv[1]) if sys.argv[1:] else main()
