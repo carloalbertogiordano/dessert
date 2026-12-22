@@ -166,15 +166,15 @@ CPU time of `plasmashell` (panels and widgets included), as a share of **one cor
 
 | On screen | One core | Whole processor |
 |---|---:|---:|
-| Both screens covered: the wallpaper rests | 2% | 0.1% |
-| A caravan: the merchants, or the royal procession | 16% | 1% |
-| Two caravans meeting | 39% | 2.4% |
-| The forty thieves, for under a minute | 90% | 5.6% |
+| Both screens covered: only the caravan goes on, one step a second | 2% | 0.1% |
+| A caravan, whichever it is | 21% | 1.3% |
+| Two caravans meeting | 24% | 1.5% |
+| The forty thieves, for under a minute | 34–53% | 2–3% |
 
 What the compositor and the graphics chip spend is not in the table. To use less:
 
-- `rest: when_covered` is on: nothing moves under a maximised or full screen window.
-- Every caravan is painted once, in all its poses, and then moved by the graphics chip: a rich one costs as much as a plain one. Encounters and rare scenes are still painted frame by frame: a higher `encounter_every` lowers the average.
+- `rest: when_covered` is on: under a maximised or full screen window everything rests. Only the caravan goes on, one step a second and with its legs still, so that it is where it should be when you uncover it.
+- Every caravan is painted once, in all its poses, and then moved by the graphics chip: a rich one costs as much as a plain one. Encounters work the same way; whoever stops or makes a gesture is painted again on a small canvas, only when the pose changes.
 
 ### On battery
 
@@ -197,6 +197,6 @@ The three kings and your birthday are kept in `slow` and `saver`.
 
 ## Development
 
-`node tests/test.mjs` checks the settings, the calendar, the eclipses, that every animal exists and that no actor ever jumps. `python3 tests/render.py` (needs PySide6) plays every scene and every caravan off screen, by day and by night, and fails at the first QML warning. After changing a shader: `qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o X.frag.qsb X.frag`. The cave is sculpted in `tools/cave` (PyTorch) and drawn from `images/cave.png`.
+`node tests/test.mjs` checks the settings, the calendar, the eclipses, that every animal exists and that no actor ever jumps. `python3 tests/render.py` (needs PySide6) plays every scene and every caravan off screen, by day and by night, and fails at the first QML warning. `Scene.qml` holds the settings, the weather and the clock, `parts/` what is seen, `lib/` how it is painted. After changing a shader: `qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o X.frag.qsb X.frag`. The cave is sculpted in `tools/cave` (PyTorch) and drawn from `images/cave.png`.
 
 GPL-3.0-or-later. Weather by [Open-Meteo](https://open-meteo.com) (CC BY 4.0).

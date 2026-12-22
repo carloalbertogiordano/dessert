@@ -23,8 +23,8 @@ rm -rf "$DATA/.$ID.new"; cp -r package "$DATA/.$ID.new"
 # Plasma keeps scripts and shaders it has already read: folders named after this version make it read the new ones
 V=$(find package/contents/ui -type f -exec cksum {} + | sort | cksum | cut -d' ' -f1)
 U="$DATA/.$ID.new/contents/ui"
-for d in lib shaders watch; do mv "$U/$d" "$U/$d-$V"; done
-sed -i "s#\"lib/#\"lib-$V/#g; s#\"shaders/#\"shaders-$V/#g; s#\"watch/#\"watch-$V/#g" "$U/Scene.qml"
+for d in lib parts shaders watch; do mv "$U/$d" "$U/$d-$V"; done
+sed -i "s#\"\(\.\./\)\?\(lib\|shaders\|watch\)/#\"\1\2-$V/#g; s#import \"parts\"#import \"parts-$V\"#" "$U/Scene.qml" "$U"/parts-*/*.qml
 ln -s "lib-$V" "$U/lib"
 rm -rf "${DATA:?}/$ID"; mv "$DATA/.$ID.new" "$DATA/$ID"
 

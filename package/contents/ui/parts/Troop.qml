@@ -1,0 +1,174 @@
+import QtQuick
+import "../lib/caravans.js" as Tales
+import "../lib/life.js" as Life
+
+// A group on the move: a caravan, or an actor of a scene. Every member is painted once in all its poses, on a sheet
+// shared by its twins; from then on the graphics chip moves it. In a scene, whoever stands still, changes pace or makes
+// a gesture has a small canvas of its own, painted again only when the pose changes.
+Item {
+    id: troop
+    property var crew: null                        // { units } as in lib/caravans.js
+    property real k: root.lifeK
+    property real lead: 0                          // x of the leader
+    property real walked: 0
+    property int dir: 1
+    property real lift: 0
+    property real wind: root.wind
+    property real edge: 1e9                        // nobody is seen past this x
+    property var ground: x => root.skyline(x)
+    property var act: null                         // the actor to follow; without it: the caravan, always walking
+    property var pace: ({ v: 1, run: undefined })  // what the sheets are painted for: units per second, share of a gallop
+    property bool sheeted: true
+    property bool steady: true
+    property int tick: 0
+    signal stir(real dt)
+    readonly property var layout: crew ? Tales.cast(crew, 1).units : []
+    readonly property var cast: crew ? Tales.cast(crew, pace.v, pace.run) : { sheets: [], units: [] }
+    readonly property var look: Object.assign(Tales.hourLight(root.elev), root.lifeC)
+    readonly property int sun: look.lightX > root.width / 2 ? 1 : -1
+    readonly property string light: JSON.stringify([look.dark, look.cloth, look.trim, look.rim, Math.round(look.rimK * 10), look.dim.toFixed(2), look.glow.toFixed(1), sun])
+
+    function follow(a, at, dt) {
+        act = a; visible = !a.hide; if (a.hide) return
+        opacity = a.fade === undefined ? 1 : a.fade; dir = a.face ? a.dir * a.face : a.dir; lift = a.lift || 0
+        lead = at + a.x * k; edge = a.until === undefined ? 1e9 : at + a.until * k
+        const run = a.run || 0, even = a.go > 0.97 && Math.abs((a.r === undefined ? run : a.r) - run) < 0.06
+        if (even && (!sheeted || Math.abs(run - pace.run) > 0.06)) { pace = { v: Math.max(5, a.v), run: run }; sheeted = true }
+        steady = even; tick++; stir(dt)
+    }
+
+    Repeater {
+        id: sheets
+        model: troop.sheeted ? troop.cast.sheets : []
+        Item {
+            id: page
+            required property var modelData
+            required property int index
+            readonly property alias texture: tex
+            property bool ready: false
+            Canvas {
+                id: sheet
+                property bool drawn: false
+                readonly property real q: troop.k * 1.5
+                readonly property string key: q + troop.light + troop.dir
+                width: Math.ceil(page.modelData.cols * page.modelData.w * q); height: Math.ceil(page.modelData.frames / page.modelData.cols * page.modelData.h * q)
+                onKeyChanged: turn.restart()
+                Timer { id: turn; interval: 1 + 60 * page.index; running: true; onTriggered: sheet.requestPaint() }      // one at a time: no hiccup
+                onPaint: {
+                    if (turn.running) return
+                    const ctx = getContext("2d"); ctx.reset(); drawn = true
+                    Tales.paintSheet(ctx, Object.assign({}, troop.look, { k: q, wind: root.wind, t: 0, sun: troop.sun * troop.dir }), page.modelData)
+                }
+                onPainted: if (drawn) page.ready = true
+            }
+            ShaderEffectSource { id: tex; sourceItem: sheet; hideSource: true; visible: false; smooth: true; width: sheet.width; height: sheet.height }
+        }
+    }
+    ShaderEffectSource { id: blank; width: 1; height: 1; visible: false }      // a shader wants a texture even while it is not seen
+    Repeater {
+        id: walkers
+        model: troop.layout
+        Item {
+            id: walker
+            required property var modelData
+            required property int index
+            readonly property real k: troop.k
+            readonly property var u: troop.crew?.units[index] ?? s.u
+            readonly property int page: troop.cast.units[index]?.sheet ?? -1
+            readonly property var s: troop.cast.sheets[page] ?? Tales.nobody()
+            readonly property var pose: { troop.tick; return troop.act ? Tales.poseOf(troop.act, index, u) : null }
+            readonly property var paper: { sheets.count; const p = sheets.itemAt(page); return p && p.ready ? p.texture : null }      // count: look again once the sheets are there
+            readonly property bool alive: troop.act !== null && (!troop.steady || pose !== null || paper === null)
+            readonly property bool drawn: alive && hand.item !== null && hand.item.done      // until then the sheet stays: no blink
+            // the ground under it: a beast leans with the slope, a person only when lying down
+            readonly property real cx: troop.lead - troop.dir * modelData.off * k
+            readonly property real leaning: s.lean > 0 ? 1 : pose?.lie ?? 0
+            readonly property real half: (s.lean || 35) * k
+            readonly property real gl: troop.ground(leaning > 0 ? cx - half : cx)
+            readonly property real gr: leaning > 0 ? troop.ground(cx + half) : gl
+            readonly property real tilt: leaning > 0 ? Math.atan2(gr - gl, 2 * half) * leaning : 0
+            readonly property var ties: drawn ? hand.item.ties : Tales.sheetTies(s, sprite.frame)
+            readonly property int side: pose?.dir ?? troop.dir
+            function tie(u, v) {                      // body units -> screen
+                const c = Math.cos(tilt), n = Math.sin(tilt); u *= side
+                return Qt.point(x + (u * c + v * n) * k, y + (u * n - v * c) * k)
+            }
+            readonly property point muzzle: tie(ties[0], ties[1])
+            readonly property point saddle: tie(ties[2], ties[3])
+            x: cx; y: (gl + gr) / 2 - (troop.lift + (u.up || 0)) * k; z: -index
+            visible: cx > -130 * k && cx < root.width + 130 * k && cx < troop.edge
+            rotation: tilt * 180 / Math.PI; transformOrigin: Item.TopLeft
+            ShaderEffect {
+                id: sprite
+                readonly property var s: walker.s
+                readonly property int frame: { troop.tick; return Tales.sheetFrame(s, walker.modelData.seed, troop.act ? Tales.sheetWalk(troop.act, walker.u, troop.pace.run) * walker.k : troop.walked, walker.k) }
+                property var src: walker.paper ?? blank
+                property vector4d cell: { const w = 1 / s.cols, h = s.cols / s.frames, c = frame % s.cols, r = Math.floor(frame / s.cols); return troop.dir > 0 ? Qt.vector4d(c * w, r * h, w, h) : Qt.vector4d((c + 1) * w, r * h, -w, h) }
+                visible: walker.paper !== null && !walker.drawn
+                width: s.w * walker.k; height: s.h * walker.k
+                x: -(troop.dir > 0 ? s.fx : s.w - s.fx) * walker.k; y: -s.fy * walker.k
+                fragmentShader: "../shaders/sprite.frag.qsb"
+            }
+            Loader {
+                id: hand
+                active: walker.alive && walker.visible && troop.visible
+                sourceComponent: Canvas {
+                    id: still
+                    readonly property real q: walker.k * 1.5
+                    readonly property real half: Math.max(walker.s.fx, walker.s.w - walker.s.fx, 100) + 10      // room for whoever lies down
+                    property bool begun: false
+                    property bool done: false
+                    property string key: ""
+                    property real age: 0
+                    property var ties: [0, 0, 0, 0]
+                    width: Math.ceil(2 * half * q); height: Math.ceil((walker.s.fy + 24) * q)
+                    x: -half * walker.k; y: -walker.s.fy * walker.k
+                    scale: 1 / 1.5; transformOrigin: Item.TopLeft
+                    function stir(dt) {
+                        const a = troop.act, now = [a.walked.toFixed(1), (a.gait || 0).toFixed(1), a.go.toFixed(2), (a.r || 0).toFixed(2), walker.side, JSON.stringify(walker.pose, (n, v) => typeof v === "number" ? Math.round(v * 200) : v)].join()
+                        age += dt; if (now === key ? age < 0.25 && !walker.pose?.wave : age < 0.09 && troop.layout.length > 12) return      // standing, only the cloth stirs; in a crowd every other beat is enough
+                        key = now; age = 0; requestPaint()
+                    }
+                    Component.onCompleted: age = 0.25 * ((walker.index * 0.37) % 1)
+                    Connections { target: troop; function onStir(dt) { still.stir(dt) } }
+                    onPaint: {
+                        const ctx = getContext("2d"); ctx.reset(); if (!troop.act) return
+                        const o = Object.assign({}, troop.look, { k: q, wind: troop.wind, t: root.clock, sun: troop.sun, dir: walker.side }, walker.pose || {})
+                        ties = Tales.paintPose(ctx, o, troop.act, walker.u, walker.modelData.seed, half * q, walker.s.fy * q); begun = true
+                    }
+                    onPainted: if (begun) done = true
+                }
+            }
+        }
+    }
+    // lead ropes: a slack curve painted once, stretched from each muzzle to the walker ahead
+    Repeater {
+        model: troop.layout
+        Canvas {
+            required property var modelData
+            required property int index
+            readonly property var from: { walkers.count; return modelData.rope ? walkers.itemAt(index) : null }
+            readonly property var ahead: { walkers.count; return modelData.rope ? walkers.itemAt(index - 1) : null }
+            readonly property point m: from ? from.muzzle : Qt.point(0, 0)
+            readonly property point n: ahead ? ahead.saddle : Qt.point(1, 0)
+            readonly property point a: m.x < n.x ? m : n      // left end first, or it would sag upwards
+            readonly property point b: m.x < n.x ? n : m
+            readonly property string ink: JSON.stringify(root.lifeC.dark)
+            onInkChanged: requestPaint()
+            onWidthChanged: requestPaint()
+            visible: from !== null && ahead !== null && from.visible && ahead.visible
+            antialiasing: true
+            width: Math.ceil(62 * troop.k); height: Math.ceil(16 * troop.k)
+            x: a.x; y: a.y - 2
+            transform: [
+                Scale { xScale: Math.hypot(b.x - a.x, b.y - a.y) / width },
+                Rotation { origin.y: 2; angle: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI }
+            ]
+            onPaint: {
+                const ctx = getContext("2d"); ctx.reset()
+                ctx.strokeStyle = Life.lifeRgb(root.lifeC.dark, 0.85); ctx.lineWidth = Math.max(0.6, 1.1 * troop.k)
+                ctx.beginPath(); ctx.moveTo(0, 2); ctx.quadraticCurveTo(width / 2, 2 + 20 * troop.k, width, 2); ctx.stroke()
+            }
+        }
+    }
+}

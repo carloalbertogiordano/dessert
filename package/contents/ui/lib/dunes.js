@@ -191,17 +191,51 @@ function paintDunes(ctx, W, H, field, o, from, to) {
     }
 }
 
+// the two curves that close a slip face under its crest: along the foot to the horn, then up the knife edge
+function slipFoot(L, d) {
+    const end = d.x1, b = d.brinkX, h = d.h, top = L.crestAt(b), foot = L.crestAt(end)
+    const hx = b - h * (1.5 + 0.9 * duneNoise(d.id * 3.7, L.i + 90)), hy = d.base + h * (0.75 + 0.2 * duneNoise(d.id * 5.1, L.i + 91))
+    return [[[end - (end - b) * 0.35, foot + h * 0.22], [b + h * 0.35, hy - h * 0.12], [hx, hy]], [[hx + h * 0.95, hy - h * 0.3], [b - h * 0.42, top + h * 0.62], [b, top]]]
+}
+function slipOutline(L, d) {
+    const out = []; for (let x = d.brinkX; x < d.x1; x += 8) out.push([x, L.crestAt(x)])
+    let p = [d.x1, L.crestAt(d.x1)]
+    for (const [a, b, c] of slipFoot(L, d)) { for (let i = 0; i < 14; i++) { const t = i / 14, u = 1 - t; out.push([0, 1].map(n => u * u * u * p[n] + 3 * u * u * t * a[n] + 3 * u * t * t * b[n] + t * t * t * c[n])) } p = c }
+    return out
+}
+function within(P, x, y) { let odd = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i][1] > y !== P[j][1] > y && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) odd = !odd; return odd }
+// Where can water lie? On one face of one dune, with sand behind it all the way: never across an edge or against the sky.
+// k = px per unit; near = where it was before (it stays there while the dunes let it), or null. Returns {x, y of the far shore, r in units}
+function findBasin(W, field, k, near) {
+    const slips = field.layers.slice(0, 4).map(L => L.dunes.map(d => slipOutline(L, d)))
+    const face = (x, y) => { let j = field.layers.length - 1; while (j >= 0 && field.layers[j].crestAt(x) > y) j--; return j < 0 ? -1 : j > 3 ? 900 : j * 100 + 1 + slips[j].findIndex(P => within(P, x, y)) }
+    const crest = x => Math.min(field.layers[2].crestAt(x), field.layers[3].crestAt(x))
+    let best = null, most = -1e9
+    for (let x = W * 0.16; x < W * 0.86; x += 8) for (let r = 370; r >= 150; r -= 20) {
+        const R = r * k; let low = 0, high = 1e9
+        for (let i = -12; i <= 12; i++) { const y = crest(x + i / 12 * R * 1.12); low = Math.max(low, y); high = Math.min(high, y) }
+        const score = Math.min(r, 340) - 0.9 * (low - high) / k - (near === null ? 0.12 * Math.abs(x - W * 0.5) / k : 1.5 * Math.abs(x - near) / k)
+        if (score <= most) continue
+        for (const down of [9, 20, 34]) {
+            const y = low + down * k, f = face(x, y + 0.06 * R); let one = f >= 0 && f < 900
+            for (let i = 0; one && i <= 16; i++) { const a = i / 16 * 6.2832; one = face(x + Math.cos(a) * R * 1.12, y + 0.07 * R + Math.sin(a) * 0.12 * R) === f }
+            if (one) { best = { x: x, y: y, r: r }; most = score; break }
+        }
+    }
+    return best
+}
+
 // the slip face of a dune in a chain: a sickle hung from the brink. Its knife edge swings down and back towards the
 // viewer, its foot curls round to meet it in a horn, so the face always closes on the sand
 function paintSlip(ctx, W, H, L, d, st, litC, shadeC, s) {
     if (d.x1 < -20 || d.left > W + 20) return
-    const end = d.x1, b = d.brinkX, h = d.h, top = L.crestAt(b), foot = L.crestAt(end)
+    const end = d.x1, b = d.brinkX, h = d.h, top = L.crestAt(b)
     const w = st.map ? 0 : Math.max(0, Math.min(1, 0.5 + (st.lightX - b) / (W * 0.24)))      // 1 = the sun looks into the face
-    const hx = b - h * (1.5 + 0.9 * duneNoise(d.id * 3.7, L.i + 90)), hy = d.base + h * (0.75 + 0.2 * duneNoise(d.id * 5.1, L.i + 91))
+    const [[c1, c2, horn], [c3, c4]] = slipFoot(L, d)
     ctx.fillStyle = duneRgba(duneMix(shadeC, litC, w))
     ctx.beginPath(); ctx.moveTo(b, top); tracePolyDir(ctx, L, b, end)
-    ctx.bezierCurveTo(end - (end - b) * 0.35, foot + h * 0.22, b + h * 0.35, hy - h * 0.12, hx, hy)
-    ctx.bezierCurveTo(hx + h * 0.95, hy - h * 0.3, b - h * 0.42, top + h * 0.62, b, top)
+    ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], horn[0], horn[1])
+    ctx.bezierCurveTo(c3[0], c3[1], c4[0], c4[1], b, top)
     ctx.closePath(); ctx.fill()
     if (st.rimK > 0.05 && L.t > 0.2) {      // rim of light along the brink, nearer dunes only
         ctx.strokeStyle = duneRgba(st.rim, 0.6 * st.rimK); ctx.lineWidth = (0.8 + 1.6 * L.t) * s; ctx.lineCap = "round"

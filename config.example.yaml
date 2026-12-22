@@ -5,7 +5,7 @@ place: auto             # auto (found from nearby WiFi), a town ("Lucca"), or "4
                         # sun, moon, stars, wind, rain and local time are those of this place
 
 rest:
-  when_covered: true    # still while a maximised window covers the screen
+  when_covered: true    # under a maximised window only the caravan goes on, one step a second
   on_battery: saver     # what to do without the charger:
                         #   full   nothing changes
                         #   slow   everything, at half the frames

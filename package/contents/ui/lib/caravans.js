@@ -443,8 +443,8 @@ function unitSpec(u, run) {
     return Object.assign(big, { lean: 0, len: (u.t === "ostrich" ? 80 : 50 * Math.PI) * z })
 }
 // who is in a group, without painting twins twice: { sheets: [{u, frames, cols, loops, ...unitSpec}], units: [{sheet, off, seed, rope}] }; pace: units per second
-function cast(c, pace) {
-    const run = c.run || 0, sheets = [], fns = [], keys = []; let off = 0
+function cast(c, pace, gallop) {
+    const run = gallop === undefined ? c.run || 0 : gallop, sheets = [], fns = [], keys = []; let off = 0
     const id = f => typeof f !== "function" ? f : (fns.includes(f) || fns.push(f), "f" + fns.indexOf(f))
     const units = c.units.map((u, i) => {
         off += u.gap
@@ -464,6 +464,23 @@ function paintSheet(ctx, o, s) {
     }
 }
 function sheetFrame(s, seed, walked, k) { const p = (walked / (s.len * k) + seed) / s.loops; return Math.floor((p - Math.floor(p)) * s.frames) }
+// how far a member of an actor has walked, as its sheet counts it
+function sheetWalk(a, u, run) { return u.t === "beast" && a.gait !== undefined ? a.gait / gaitStep(1, run) : a.walked }
+const NOBODY = { w: 1, h: 1, fx: 0, fy: 0, lean: 0, len: 1, loops: 1, secs: 1, cols: 1, frames: 1, u: { t: "" } }
+function nobody() { return NOBODY }
+// what a member of an actor is doing besides walking: { kneel, neck, wave, dir... }, or null
+function poseOf(a, i, u) {
+    const p = a.pose ? a.pose(i, u) : a.all || {}, out = {}; let any = false
+    if (a.wave && (i === 0 || a.pose || a.all)) out.wave = any = true
+    for (const n in p) if (n === "dir" ? p.dir !== a.dir : p[n] === true || Math.abs(p[n]) > 0.004) { out[n] = p[n]; any = true }
+    return any ? out : null
+}
+// one member as it stands now, its feet at x, y of a small canvas; returns its rope points in units from the feet: muzzle, then saddle
+function paintPose(ctx, o, a, u, seed, x, y) {
+    const k = o.k, r = paintUnit(ctx, x, Object.assign(o, { walked: a.walked * k, run: a.r === undefined ? a.run || 0 : a.r, go: a.go, ground: () => y, lightX: x + o.sun * 1e5 }, a.gait === undefined ? {} : { gait: a.gait * k }), u, seed)
+    const at = c => c ? [(c[0] - x) / k * o.dir, (y - c[1]) / k] : [0, 0]
+    return r ? at(r.head).concat(at(r.back)) : [0, 0, 0, 0]
+}
 // where the rope is tied in a pose, in units from the feet: muzzle, then saddle (or the guide's hand)
 function sheetTies(s, frame) {
     if (s.u.t === "person") return [0, 0, -4, 46]
@@ -477,12 +494,12 @@ function paintTroop(ctx, o, c, hide) {
     let at = o.x, ahead = null; const pos = c.units.map(u => (at -= o.dir * u.gap * o.k)), ties = []
     for (let i = c.units.length - 1; i >= 0; i--) {
         const u = c.units[i], q = o.pose ? Object.assign({}, o, o.pose(i, u)) : o
-        if (hide && hide(i)) continue
+        if (hide && hide(i, pos[i])) continue
         ties[i] = paintUnit(ctx, pos[i], q.wave && i && !o.pose ? Object.assign({}, q, { wave: false }) : q, u, unitSeed(u, i))
     }
     ctx.strokeStyle = lifeRgb(o.dark, 0.85); ctx.lineWidth = Math.max(0.6, 1.1 * o.k)
     c.units.forEach((u, i) => {
-        if (u.t !== "camel" || !u.rope || !i || !ties[i - 1]) return
+        if (u.t !== "camel" || !u.rope || !i || !ties[i] || !ties[i - 1]) return
         const a = ties[i].head, b = ties[i - 1].back
         ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo((a[0] + b[0]) / 2, Math.max(a[1], b[1]) + 9 * o.k, b[0], b[1]); ctx.stroke()
     })
@@ -496,6 +513,7 @@ const gaitStep = (d, run) => d * (STANCE - 0.27 * run) / (STANCE * (1 + 0.55 * r
 // moves an actor towards the speed v (units/s), with the weight of a body: legs settle when it stops
 function actor(a, v, dt) { a.v += (v - a.v) * Math.min(1, dt * (a.quick || 1.8)); a.x += a.dir * a.v * dt; a.walked += a.v * dt; a.r = a.r === undefined ? a.run || 0 : a.r + ((a.run || 0) - a.r) * Math.min(1, dt * 5); a.gait = (a.gait === undefined ? a.walked : a.gait) + gaitStep(a.v * dt, a.r); a.go = Math.min(1, a.v / (PACE * 0.6)); return a }
 const newActor = (c, x, dir, more) => Object.assign({ c: c, x: x, dir: dir, walked: 900, v: 0, go: 1 }, more)
+const LANCER = seated({ robe: [58, 40, 36], scarf: [84, 40, 32], lance: RUST, veil: true })
 const ENCOUNTERS = [
     { id: "greeting", name: "Two caravans meet", text: "They stop, the guides greet each other, then each goes its own way.", long: 58,
       start: W => [newActor(byId("wayfarer"), W * 0.5 + 470, -1, { lift: 9, v: PACE }), newActor(byId("merchants"), W * 0.5 - 470, 1, { v: PACE })],
@@ -553,7 +571,7 @@ const ENCOUNTERS = [
           m.all = { sit: lifeStep(t, 4.5, 7) * (1 - lifeStep(t, 15, 18)), neck: 0.62 * lifeStep(t, 19, 21) * (1 - lifeStep(t, 28, 31)) }
           c.all = { sit: 1 - Math.max(0.55 * try1, up), neck: 0.3 * (1 - up) }; h.pose = i => ({ sit: i ? lifeStep(t, 6, 9) * (1 - lifeStep(t, 16, 19)) : 0 }) } },
     { id: "raiders", name: "The raiders think again", text: "Three riders cut across the merchants' path, then see the escort coming.", long: 46,
-      start: W => [newActor(group("m", byId("camel_riders").units.slice(0, 4)), W * 0.5 - 1560, 1, { v: PACE * 2.4, lift: 10 }), newActor(byId("merchants"), W * 0.5 - 150, 1, { v: PACE }), newActor(group("p", [0, 104, 108].map(g => beast(g, "horse", seated({ robe: [58, 40, 36], scarf: [84, 40, 32], lance: RUST, veil: true })))), W * 0.5 + 760, -1, { v: PACE * 3 })],
+      start: W => [newActor(group("m", byId("camel_riders").units.slice(0, 4)), W * 0.5 - 1560, 1, { v: PACE * 2.4, lift: 10 }), newActor(byId("merchants"), W * 0.5 - 150, 1, { v: PACE }), newActor(group("p", [0, 104, 108].map(g => beast(g, "horse", LANCER))), W * 0.5 + 760, -1, { v: PACE * 3 })],
       step: (A, t, dt) => { const [g, m, p] = A; if (!A.flee && g.x > m.x - 540) { A.flee = t; p.x += 212; p.dir = 1; p.v = 0 }
           const d = Math.abs(p.x - m.x), fear = !A.flee && d < 520 || A.flee && t - A.flee < 3
           actor(p, A.flee ? PACE * 5 : d < 250 ? 0 : PACE * 3, dt); p.run = A.flee ? 0.9 : p.go > 0.9 ? 0.4 : 0; actor(m, fear ? 0 : PACE, dt)
@@ -639,12 +657,21 @@ function paintPlants(ctx, p, o) {
         else if (l.green > 0.02) paintTuft(ctx, x, y, k, 34 * l.green * (0.7 + 0.6 * seed), 9, o, leaf, seed) }
 }
 // The bed lies on the viewer's side of the crest line: y0 = far shore, R and D = half width and depth on screen
-function bedPath(ctx, x, y0, R, D) { ctx.beginPath(); ctx.moveTo(x - R, y0); ctx.quadraticCurveTo(x - R * 0.5, y0 - D * 0.05, x, y0); ctx.quadraticCurveTo(x + R * 0.5, y0 + D * 0.05, x + R, y0)
-    ctx.bezierCurveTo(x + R * 0.9, y0 + D * 0.75, x + R * 0.35, y0 + D * 1.05, x - R * 0.05, y0 + D); ctx.bezierCurveTo(x - R * 0.5, y0 + D * 0.95, x - R * 0.88, y0 + D * 0.6, x - R, y0); ctx.closePath() }
+// an uneven shore, always the same for the same pool: the far side is seen edge on and is nearly straight, the near side has bays
+function bedPath(ctx, x, y0, R, D) {
+    ctx.beginPath()
+    for (let i = 0; i <= 72; i++) {
+        const a = Math.PI * (1 + i / 36), s = Math.sin(a), c = Math.cos(a), near = Math.max(0, s), w = 1 + 0.16 * Math.sin(3 * a + 0.7) + 0.07 * Math.sin(7 * a + 2.1)
+        const X = x + R * c * (1 + 0.035 * near * Math.sin(5 * a)), Y = y0 + (s > 0 ? D * Math.pow(s, 1.45) * w : D * s * (0.1 + 0.04 * Math.sin(5 * a)))
+        if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y)
+    }
+    ctx.closePath()
+}
 // mirror(ctx) paints everything that stands on the far shore; it is called upside down inside the water
 function paintPool(ctx, p, o, sky, mirror) {
-    const k = o.k, l = p.life, x = p.x * k, y0 = o.ground(x) + 2 * k, R = p.r * k, D = p.r * 0.18 * k, w = l.water, damp = Math.max(w, 0.9 * l.mud, w > 0.02 ? 0.4 : 0)
-    if (damp > 0.02) { ctx.fillStyle = lifeRgb(lifeMix(o.sand, o.dark, 0.34), 0.75 * Math.min(1, damp * 1.4)); bedPath(ctx, x, y0 - 1.5 * k, R * 1.06, D * 1.16); ctx.fill() }      // damp shore
+    const k = o.k, l = p.life, x = p.x * k, y0 = o.ground(x) + 2 * k, R = p.r * k, D = p.r * 0.15 * k, w = l.water, damp = Math.max(w, 0.9 * l.mud, w > 0.02 ? 0.4 : 0)
+    // damp sand, darker towards the water, with no edge of its own
+    if (damp > 0.02) for (const [f, g] of [[1.1, 1.3], [1.07, 1.2], [1.045, 1.12], [1.02, 1.05]]) { ctx.fillStyle = lifeRgb(lifeMix(o.sand, o.dark, 0.36), 0.15 * Math.min(1, damp * 1.4)); bedPath(ctx, x, y0 - 1.2 * k * (g - 1), R * f, D * g); ctx.fill() }
     if (l.mud > 0.05) {           // the bed cracks as the water draws back
         ctx.save(); bedPath(ctx, x, y0, R, D); ctx.clip(); ctx.fillStyle = lifeRgb(lifeMix(o.sand, [150, 118, 92], 0.5), 0.8 * l.mud); ctx.fillRect(x - R, y0 - D, 2 * R, 3 * D)
         ctx.strokeStyle = lifeRgb(lifeMix(o.sand, o.dark, 0.6), 0.6 * l.mud); ctx.lineWidth = Math.max(0.6, 1.1 * k); ctx.beginPath()
@@ -655,7 +682,7 @@ function paintPool(ctx, p, o, sky, mirror) {
     if (w < 0.02) return
     const r = R * Math.sqrt(w), d = D * Math.pow(w, 0.7), ys = y0 + (D - d) * 0.35
     ctx.save(); bedPath(ctx, x, ys, r, d); ctx.clip()
-    const g = ctx.createLinearGradient(0, ys, 0, ys + d); g.addColorStop(0, lifeRgb(lifeMix(sky[1], [120, 130, 128], 0.22))); g.addColorStop(1, lifeRgb(lifeMix(sky[0], [40, 66, 74], 0.45))); ctx.fillStyle = g; ctx.fillRect(x - r, ys - d, 2 * r, 3 * d)
+    const g = ctx.createLinearGradient(0, ys, 0, ys + d); g.addColorStop(0, lifeRgb(lifeMix(sky[1], [120, 130, 128], 0.22))); g.addColorStop(1, lifeRgb(lifeMix(lifeMix(sky[0], sky[1], 0.35), [52, 84, 92], 0.4))); ctx.fillStyle = g; ctx.fillRect(x - r, ys - d, 2 * r, 3 * d)
     ctx.save(); ctx.globalAlpha = 0.5; ctx.translate(0, 2 * ys - 2 * k); ctx.scale(1, -1); mirror(ctx); ctx.restore()
     // light lying on the ripples
     ctx.strokeStyle = lifeRgb(lifeMix(sky[1], [255, 246, 224], 0.6), 0.55); ctx.lineCap = "round"; ctx.lineWidth = Math.max(0.7, 1.3 * k); ctx.beginPath()
@@ -747,19 +774,33 @@ function paintRain(ctx, W, H, o, s) {
 }
 // ---- one frame of a scene ----
 // A = actors and props; o = light and scale; sky = [top, horizon]
-function paintScene(ctx, W, H, A, o, sky) {
-    const k = o.k, troop = c => { for (const a of A) { if (a.prop || a.hide) continue
+// layer: "back" or "front" of the actors, which the graphics chip moves (parts/Troop.qml); here only their reflections. Without it: everything
+function paintScene(ctx, W, H, A, o, sky, layer) {
+    const k = o.k, pools = layer === "front" ? [] : A.filter(a => a.prop === "pool"), away = p => (i, x) => Math.abs(x - p.x * k) > (p.r + 160) * k
+    const troop = (c, hide) => { for (const a of A) { if (a.prop || a.hide) continue
         c.save(); if (a.fade !== undefined) c.globalAlpha *= a.fade
-        paintTroop(c, Object.assign({}, o, { x: a.x * k, dir: a.face ? a.dir * a.face : a.dir, walked: a.walked * k, go: a.go, gait: a.gait === undefined ? undefined : a.gait * k, run: a.r === undefined ? a.run || 0 : a.r, wave: a.wave, pose: a.pose || (a.all ? () => a.all : undefined), ground: X => o.ground(X) - (a.lift || 0) * k }), a.c); c.restore() } }
-    const pools = A.filter(a => a.prop === "pool"), shore = c => { for (const p of pools) paintPlants(c, p, o); troop(c) }
-    for (const p of pools) paintPool(ctx, p, o, sky, shore)
+        paintTroop(c, Object.assign({}, o, { x: a.x * k, dir: a.face ? a.dir * a.face : a.dir, walked: a.walked * k, go: a.go, gait: a.gait === undefined ? undefined : a.gait * k, run: a.r === undefined ? a.run || 0 : a.r, wave: a.wave, pose: a.pose || (a.all ? () => a.all : undefined), ground: X => o.ground(X) - (a.lift || 0) * k }), a.c, hide); c.restore() } }
+    const plants = c => { for (const p of pools) paintPlants(c, p, o) }
+    for (const p of pools) paintPool(ctx, p, o, sky, c => { plants(c); troop(c, away(p)) })
     const drawn = (a, on) => a.prop === "draw" && !a.hide && !!a.front === on && a.draw(ctx, a, o)
-    for (const a of A.slice().sort((a, b) => (a.after ? 1 : 0) - (b.after ? 1 : 0))) drawn(a, false)
-    for (const a of A) if (!a.hide) { if (a.prop === "mirage") paintMirage(ctx, a, o, sky); if (a.prop === "bones") paintBones(ctx, a, o); if (a.prop === "cairn") paintCairn(ctx, a, o); if (a.prop === "vulture") paintCircling(ctx, a, o) }
-    shore(ctx)
-    for (const a of A) drawn(a, true)
+    if (layer !== "front") {
+        for (const a of A.slice().sort((a, b) => (a.after ? 1 : 0) - (b.after ? 1 : 0))) drawn(a, false)
+        for (const a of A) if (!a.hide) { if (a.prop === "mirage") paintMirage(ctx, a, o, sky); if (a.prop === "bones") paintBones(ctx, a, o); if (a.prop === "cairn") paintCairn(ctx, a, o); if (a.prop === "vulture") paintCircling(ctx, a, o) }
+        plants(ctx); if (!layer) troop(ctx)
+    }
+    if (layer !== "back") for (const a of A) drawn(a, true)
     paintStorm(ctx, W, H, o, A.storm || 0); if (pools[0]) paintRain(ctx, W, H, o, pools[0].life.rain || 0)
     if (A.veil > 0.01) { ctx.fillStyle = lifeRgb(lifeMix(o.dark, [16, 10, 10], 0.5), A.veil); ctx.fillRect(0, 0, W, H) }
+}
+
+// is there anything to paint on that layer now?
+function onStage(A, layer) { return A.some(a => a.prop && !a.hide && (!layer || (layer === "front") === !!a.front)) }
+// from where to where the props of a scene go, in units: it is played once, unseen
+function reach(e, W) {
+    const A = e.start(W); let lo = W, hi = 0
+    for (let t = 0; t < e.long; t += 0.1) { e.step(A, t, 0.1, W)
+        for (const a of A) if (a.prop && !a.hide) { const m = a.rise !== undefined ? 660 : a.prop === "pool" ? Math.max(a.r, 370) + 160 : a.W || 330; lo = Math.min(lo, a.x - m); hi = Math.max(hi, a.x + m) } }
+    return [lo, hi]
 }
 
 // ======== tales: rare, and not all of them serious ========
@@ -886,14 +927,10 @@ function paintCave(ctx, p, o, part) {
 }
 const paintCaveFront = (ctx, p, o) => paintCave(ctx, p.cave, o, 1), INSIDE = 40      // past this point whoever walks in is hidden by the near cheek
 const THIEF = [[58, 40, 36], [84, 40, 32], [70, 52, 44], [46, 44, 60], [96, 62, 42]]
-function paintThieves(ctx, p, o) {      // forty riders, two abreast
-    const k = o.k
-    for (let i = 39; i >= 0; i--) {
-        const u = p.x - Math.floor(i / 2) * 104 - (i % 2) * 47; if (u > p.cave.x + INSIDE || u < -90 - (o.left || 0)) continue
-        const c = THIEF[i % 5], top = seated({ robe: c, scarf: i === 0 ? OCHRE : THIEF[(i * 3 + 1) % 5], veil: true, shield: i % 4 === 2 ? CLAY : null })
-        paintBeast(ctx, u * k, Object.assign({}, o, { dir: 1, go: p.go, run: p.r, gait: p.gait * k, ground: X => o.ground(X) - (i % 2 ? 8 : 0) * k }), 0, i % 7 === 4 ? "grey" : "horse", top, (i * 0.37) % 1)
-    }
-}
+const THIEVES = (() => {      // forty riders, two abreast; five kinds and the chief, so that few sheets are enough
+    const kinds = THIEF.map((c, i) => [i === 4 ? "grey" : "horse", seated({ robe: c, scarf: THIEF[(i * 3 + 1) % 5], veil: true, shield: i === 2 ? CLAY : null })]), chief = seated({ robe: THIEF[0], scarf: OCHRE, veil: true })
+    return group("thieves", Array.from({ length: 40 }, (_, i) => Object.assign(beast(!i ? 0 : i % 2 ? 47 : 57, kinds[i % 5][0], i ? kinds[i % 5][1] : chief), { up: i % 2 ? 8 : 0 })))
+})()
 function paintBoy(ctx, p, o) {      // the boy on foot, vest and fez
     o = Object.assign({}, o, { dim: Math.min(o.dim, 0.35) })
     if (p.x > p.cave.x + INSIDE) return
@@ -920,12 +957,12 @@ const TALES = [
           const z = (1 - Math.cos(a)) / 2; y = g + 12 * Math.sin(t * 0.7) - 42 * z; c.x = x; c.y = y; c.size = (1 - 0.42 * z) * 1.15; const q = Math.cos(a); c.turn = Math.abs(q) < 0.3 ? (q < 0 ? -0.3 : 0.3) : q; c.pitch = 0.1 * Math.cos(t * 0.7) + 0.12 * Math.sin(a); c.behind = q < 0; c.front = !c.behind
           n.after = c.behind } },
     { id: "forty_thieves", name: "The forty thieves", text: "There really are forty: you can count them. By day or by night.", zoom: 0.67, long: 54,
-      start: W => { const c = prop(paintCave, W * 0.64, { rise: 0, open: 0, glow: 0, pour: 0 }); return [c, prop(paintThieves, -120, { cave: c, gait: 900, r: 0.4, go: 1, v: 120, front: true }), prop(paintCaveFront, 0, { cave: c, front: true })] },
+      start: W => { const c = prop(paintCave, W * 0.64, { rise: 0, open: 0, glow: 0, pour: 0 }); return [c, newActor(THIEVES, -120, 1, { gait: 900, r: 0.4, run: 0.75, v: 120, until: c.x + INSIDE }), prop(paintCaveFront, c.x, { cave: c, front: true })] },
       step: (A, t, dt) => { const [c, r] = A, hold = c.x - 290, wait = t < 13.5, v = wait ? Math.min(150, Math.max(0, (hold - r.x) * 1.6)) : 122; r.v += (v - r.v) * Math.min(1, dt * 3); r.x += r.v * dt; r.go = Math.min(1, r.v / 45); r.r += (0.75 * lifeStep(r.v, 60, 118) - r.r) * Math.min(1, dt * 4); r.gait += gaitStep(r.v * dt, r.r)
           const end = 35; c.rise = lifeStep(t, 6.5, 11) * (1 - lifeStep(t, end + 6, end + 12)); c.glow = lifeStep(t, 10, 12) * (1 - lifeStep(t, end + 3, end + 6)); c.open = lifeStep(t, 11.5, 13.5) * (1 - lifeStep(t, end + 1.5, end + 3))
           c.pour = Math.max(lifeStep(t, 6.5, 7.5) * (1 - lifeStep(t, 11, 14)), lifeStep(t, end + 5.5, end + 7) * (1 - lifeStep(t, end + 11, end + 14))); c.shake = c.pour } },
     { id: "cave_of_wonders", name: "Aladdin and the cave", text: "He walks in and flies out. With the lamp, and just in time.", zoom: 0.67, long: 48,
-      start: W => { const c = prop(paintCave, W * 0.6, { rise: 0, open: 0, glow: 0, pour: 0 }); return [c, prop(paintBoy, W * 0.6 - 640, { cave: c, walked: 0, go: 1, awe: 0, front: true }), prop(paintCarpet, W * 0.6, { y: 0, a: 0, size: 0.4, turn: -1, pitch: 0, lamp: true, front: true }), prop(paintCaveFront, 0, { cave: c, front: true })] },
+      start: W => { const c = prop(paintCave, W * 0.6, { rise: 0, open: 0, glow: 0, pour: 0 }); return [c, prop(paintBoy, W * 0.6 - 640, { cave: c, walked: 0, go: 1, awe: 0, front: true }), prop(paintCarpet, W * 0.6, { y: 0, a: 0, size: 0.4, turn: -1, pitch: 0, lamp: true, front: true }), prop(paintCaveFront, c.x, { cave: c, front: true })] },
       step: (A, t, dt, W) => { const [c, b, f] = A, stop = b.x > c.x - 330 && t < 17, v = stop ? 0 : t < 17 ? 38 : 44; b.v = (b.v || 38) + (v - (b.v || 38)) * Math.min(1, dt * 3); if (b.x < c.x + 40) { b.x += b.v * dt; b.walked += b.v * dt } b.go = Math.min(1, b.v / 30); b.awe = lifeStep(t, 8.5, 10) * (1 - lifeStep(t, 15.5, 17))
           c.rise = lifeStep(t, 7.5, 12) * (1 - lifeStep(t, 34, 40)); const talk = t > 12.5 && t < 16 ? 0.16 * Math.abs(Math.sin(t * 4.3)) : 0; c.glow = lifeStep(t, 11, 12.5) * (1 - lifeStep(t, 32.5, 35)); c.open = Math.max(talk, lifeStep(t, 15.8, 17.5)) * (1 - lifeStep(t, 30.2, 31.2)); if (t > 28) c.glow *= 1 + 0.15 * Math.sin(t * 20)
           c.pour = Math.max(lifeStep(t, 7.5, 8.5) * (1 - lifeStep(t, 12, 15)), lifeStep(t, 27, 28.5) * (1 - lifeStep(t, 40, 43))); c.shake = c.pour
