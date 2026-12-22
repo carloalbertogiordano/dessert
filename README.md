@@ -145,7 +145,7 @@ dessert lockscreen           # optional: on the lock screen too
 birthday: 14/05
 place: auto          # or "Lucca", or "43.84, 10.50"
 rest:
-  on_battery: slow   # full, slow, still
+  on_battery: saver  # full, slow, saver, still
 rare:
   duel: false
 ```
@@ -175,8 +175,20 @@ CPU time of `plasmashell` (panels and widgets included), as a share of **one cor
 What the compositor and the graphics chip spend is not in the table. To use less:
 
 - `rest: when_covered` is on: nothing moves under a maximised or full screen window.
-- `rest: on_battery` can be `slow` (half the frames, the default) or `still`.
 - The merchants are drawn by the graphics chip, the other caravans by the processor: switching some of those off lowers the average.
+
+### On battery
+
+`rest: on_battery` decides what happens without the charger, and changes within half a minute:
+
+| | Frames | What you see |
+|---|---|---|
+| `full` | all | Nothing changes: the saver is off |
+| `slow` | half | Everything |
+| `saver` (default) | half, a quarter or less when nobody is crossing | Only the merchants, the clouds and the night camp. No other caravans, scenes, animals or blowing sand |
+| `still` | none | A still picture, once whoever is crossing has gone. Sun, sky and weather are still updated |
+
+The three kings and your birthday are kept in `slow` and `saver`.
 
 ## Privacy
 

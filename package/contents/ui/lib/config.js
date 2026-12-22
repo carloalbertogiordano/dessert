@@ -10,7 +10,7 @@ const SKY = ["clouds", "shooting_stars", "eclipses", "storks", "vulture", "heat_
 function all(names) { const o = {}; for (const k of names) o[k] = true; return o }
 function defaults() {
     return { birthday: "", place: "auto",
-             rest: { when_covered: true, on_battery: "slow" },
+             rest: { when_covered: true, on_battery: "saver" },
              frequency: { encounter_every: 7, rare_every_hours: 3, same_rare_after_days: 3 },
              calendar: { magi: true, birthday: true },
              animations: all(SKY), caravans: all(CARAVANS), encounters: all(ENCOUNTERS), rare: all(RARE) }
@@ -24,7 +24,7 @@ function scalar(s) {
     return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : s === "~" || s === "null" ? "" : s
 }
 const RANGE = { encounter_every: [1, 1000], rare_every_hours: [0, 100000], same_rare_after_days: [0, 100000] }
-const CHOICE = { on_battery: ["full", "slow", "still"] }
+const CHOICE = { on_battery: ["full", "slow", "saver", "still"] }
 
 // text -> { cfg, notes }
 function parse(text) {

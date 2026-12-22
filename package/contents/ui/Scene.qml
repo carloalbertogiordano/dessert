@@ -17,11 +17,16 @@ Item {
     id: root
     Component.onCompleted: console.warn("dessert: scene loaded, life", root.lifeK, "caravan", caravan.n, "sand", root.sandM.toFixed(2))
     property var wall
-    readonly property bool motion: Kirigami.Units.longDuration > 1 && !asleep && !(onBattery && cfg.rest.on_battery === "still")
+    readonly property bool motion: Kirigami.Units.longDuration > 1 && !asleep && !frozen
     // ---- rest: still while a maximised window covers this screen, half the frames on battery ----
     property bool asleep: false
     readonly property bool covered: cfg.rest.when_covered && !!(windowsWatch.item && windowsWatch.item.covered)
-    readonly property bool onBattery: !!(powerWatch.item && powerWatch.item.onBattery)
+    readonly property bool unplugged: !!(powerWatch.item && powerWatch.item.unplugged)      // never call a property "on...": QML takes it for a signal handler
+    readonly property string battery: unplugged ? cfg.rest.on_battery : "full"
+    readonly property bool calm: battery === "saver" || battery === "still"      // no scenes, no animals: only what costs little
+    property bool frozen: false                                                // "still", once whoever is crossing has gone
+    onBatteryChanged: { frozen = false; console.warn("dessert: power", battery) }
+    Timer { interval: 2000; repeat: true; running: root.battery === "still" && !root.frozen; onTriggered: root.frozen = !root.taken }
     Loader { id: windowsWatch; anchors.fill: parent; source: "watch/Windows.qml" }      // where a module is missing the scene just never rests
     Loader { id: powerWatch; source: "watch/Power.qml" }
     onCoveredChanged: if (covered) nap.restart(); else { nap.stop(); asleep = false }
@@ -427,13 +432,13 @@ Item {
     // one event at a time: caravan, storks or vulture never share the scene
     readonly property bool taken: birds || show.on || caravan.visible && caravan.walking
     readonly property bool stage: show.on || caravan.visible && caravan.walking || camp.visible || shimmer.visible || windy
-    readonly property bool windy: root.cfg.animations.blowing_sand && root.wind > 16 && root.field.layers.length > 0
+    readonly property bool windy: root.cfg.animations.blowing_sand && !root.calm && root.wind > 16 && root.field.layers.length > 0
     Timer {
         property real last: 0
-        running: root.motion && (root.birds || root.stage || clouds.visible)
-        repeat: true; interval: (root.birds ? 33 : root.stage ? 50 : 80) * (root.onBattery && root.cfg.rest.on_battery === "slow" ? 2 : 1)
+        running: root.motion && (root.birds || root.stage || clouds.visible || magi.visible)
+        repeat: true; interval: root.calm && !root.taken ? 200 : (root.birds ? 33 : root.stage ? 50 : 80) * (root.battery === "full" ? 1 : 2)
         onTriggered: {
-            const n = Date.now(), dt = Math.min(0.2, (n - last) / 1000); last = n
+            const n = Date.now(), dt = Math.min(0.25, (n - last) / 1000); last = n
             root.clock = (root.clock + dt) % 5000
             root.beat(dt)
         }
@@ -494,7 +499,7 @@ Item {
     BirdMap { id: vultureMap }
     Bird {
         id: vulture
-        readonly property bool ok: root.cfg.animations.vulture && root.motion && root.elev > 6 && root.wind < 40 && !root.rain
+        readonly property bool ok: root.cfg.animations.vulture && !root.calm && root.motion && root.elev > 6 && root.wind < 40 && !root.rain
         property var b: null
         src: vultureMap.tex; body: 2.2
         visible: b !== null
@@ -520,7 +525,7 @@ Item {
     Item {
         id: storks
         readonly property real k: root.height / 1080 * 1.35
-        readonly property bool ok: root.cfg.animations.storks && root.motion && root.elev > 0 && root.wind < 45 && !root.rain
+        readonly property bool ok: root.cfg.animations.storks && !root.calm && root.motion && root.elev > 0 && root.wind < 45 && !root.rain
         property bool flying: false
         property real lead: 0
         property real y0: 0.36
@@ -574,7 +579,7 @@ Item {
     // Heat shimmer: calm warm air makes a thin band over the horizon wobble
     ShaderEffect {
         id: shimmer
-        readonly property real heat: root.cfg.animations.heat_shimmer && root.motion && root.wind < 35 && root.elev > 12 && root.localHour > 10 && root.localHour < 16.5
+        readonly property real heat: root.cfg.animations.heat_shimmer && !root.calm && root.motion && root.wind < 35 && root.elev > 12 && root.localHour > 10 && root.localHour < 16.5
                                      ? root.clamp((root.elev - 12) / 15, 0.35, 1) : 0
         visible: heat > 0
         y: Math.round(root.height * 0.575); width: root.width; height: Math.round(root.height * 0.055)
@@ -679,13 +684,15 @@ Item {
         function advance(dt) {
             walked += speed * dt
             if (over <= wait || root.birds || show.on || root.elev < -8 && !root.birthday) return
-            if (root.elev > 0 && --toEvent < 0) { toEvent = Math.round(root.cfg.frequency.encounter_every * (0.8 + 0.4 * Math.random())) - 1; if (show.play(show.choose())) return }
+            if (root.battery === "still") return
+            if (root.elev > 0 && !root.calm && --toEvent < 0) { toEvent = Math.round(root.cfg.frequency.encounter_every * (0.8 + 0.4 * Math.random())) - 1; if (show.play(show.choose())) return }
             const g = pickGroup(); if (g !== undefined) depart(g)
         }
         function depart(g) { who = g; walked = 0; wait = 300 + Math.random() * 420 }
         property bool party: false                     // on the birthday, every other passage is the feast
         function pickGroup() {
             if (root.birthday && (party = !party)) return Tales.feast("birthday")
+            if (root.calm) return root.elev > -1 && Conf.wants(root.cfg, "merchants") ? null : undefined      // the ones drawn by the graphics chip
             const L = Tales.groups().filter(g => Conf.wants(root.cfg, g.id)).filter(g => g.dusk ? root.elev < 5 : root.elev > -1)
             let x = Math.random() * L.reduce((a, g) => a + g.often, 0)
             for (const g of L) if ((x -= g.often) < 0) return g.id === "merchants" ? null : g
@@ -993,7 +1000,7 @@ Item {
             caravan.who = null; caravan.wait = 150 + Math.random() * 300; caravan.walked = root.width + caravan.len + 1
         }
         // at night there are no caravans to count: now and then a tale, when one is due
-        Timer { running: root.motion && root.elev < -8; repeat: true; interval: 30000; onTriggered: if (!root.taken && Math.random() < 0.03) { const id = show.choose(); if (show.rare.includes(id)) show.play(id) } }
+        Timer { running: root.motion && !root.calm && root.elev < -8; repeat: true; interval: 30000; onTriggered: if (!root.taken && Math.random() < 0.03) { const id = show.choose(); if (show.rare.includes(id)) show.play(id) } }
         // "forty_thieves", "caravan:elefanti" or "oasis:12": seen at once (dessert show)
         readonly property string ask: root.wall.configuration.ShowEvent ?? ""
         onAskChanged: later.restart()
@@ -1112,7 +1119,7 @@ Item {
     Canvas {
         id: devil
         readonly property real s: root.height / 1080
-        readonly property bool ok: root.cfg.animations.dust_devil && root.motion && root.wind < 20 && root.elev > 8 && root.localHour > 11 && root.localHour < 16
+        readonly property bool ok: root.cfg.animations.dust_devil && !root.calm && root.motion && root.wind < 20 && root.elev > 8 && root.localHour > 11 && root.localHour < 16
         property real colH: root.height * 0.08
         property real life: 60
         property real drift: 0

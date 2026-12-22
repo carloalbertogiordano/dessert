@@ -7,7 +7,8 @@ const example = C.parse(fs.readFileSync(new URL("../config.example.yaml", import
 assert.deepEqual(example.notes, []); assert.deepEqual(example.cfg, C.defaults(), "the example file shows the defaults")
 const r = C.parse('birthday: 1990-05-14   # me\nplace: "Lucca"\nrare:\n  duel: no\nfrequency:\n  encounter_every: 0\n  rare_every_hours: 1.5\nnonsense: 3\nrest:\n  on_battery: fast\nbroken line\n')
 assert.equal(r.cfg.birthday, "1990-05-14"); assert.equal(r.cfg.place, "Lucca"); assert.equal(C.wants(r.cfg, "duel"), false); assert.equal(C.wants(r.cfg, "forty_thieves"), true)
-assert.equal(r.cfg.frequency.encounter_every, 7); assert.equal(r.cfg.frequency.rare_every_hours, 1.5); assert.equal(r.cfg.rest.on_battery, "slow"); assert.equal(r.notes.length, 4)
+assert.equal(r.cfg.frequency.encounter_every, 7); assert.equal(r.cfg.frequency.rare_every_hours, 1.5); assert.equal(r.cfg.rest.on_battery, "saver"); assert.equal(r.notes.length, 4)
+for (const m of ["full", "slow", "saver", "still"]) assert.equal(C.parse("rest:\n  on_battery: " + m + "\n").cfg.rest.on_battery, m)
 assert.deepEqual(C.dayMonth("1990-05-14"), [14, 5]); assert.deepEqual(C.dayMonth("3/2"), [3, 2]); assert.equal(C.dayMonth("31/02"), null)
 assert.deepEqual(C.coords("-33.9, 151.2"), [-33.9, 151.2]); assert.equal(C.coords("Lucca"), null)
 // every caravan and scene has a switch, and every switch has its scene

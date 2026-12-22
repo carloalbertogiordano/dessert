@@ -6,7 +6,11 @@ place: auto             # auto (found from nearby WiFi), a town ("Lucca"), or "4
 
 rest:
   when_covered: true    # still while a maximised window covers the screen
-  on_battery: slow      # full, slow (half the frames) or still
+  on_battery: saver     # what to do without the charger:
+                        #   full   nothing changes
+                        #   slow   everything, at half the frames
+                        #   saver  few frames, only the merchants and the camp; no scenes, animals or blowing sand
+                        #   still  a still picture; sun, sky and weather are still updated
 
 frequency:
   encounter_every: 7    # about one encounter every so many caravans
