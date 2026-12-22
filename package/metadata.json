@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Id": "io.github.carloalbertogiordano.dessert",
+        "Name": "Dessert",
+        "Description": "A living desert under your real sky, wind and rain",
+        "Icon": "weather-clear",
+        "Authors": [{ "Name": "Carlo Alberto Giordano" }],
+        "Version": "1.0",
+        "License": "GPL-3.0-or-later"
+    }
+}

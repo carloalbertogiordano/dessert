@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""dessert: the command that goes with the wallpaper.
+
+  dessert show NAME      play a scene now (dessert show lists the names)
+  dessert set-wallpaper  put Dessert on every screen
+  dessert reload         read the wallpaper files again, after an update
+  dessert lockscreen     use it on the lock screen too
+  dessert locate         find the position now (GeoClue: nearby WiFi)
+  dessert config         open the settings
+"""
+import math, os, re, subprocess, sys, time
+
+ID = "io.github.carloalbertogiordano.dessert"
+HOME = os.path.expanduser("~")
+CONFIG = os.path.join(os.environ.get("XDG_CONFIG_HOME") or HOME + "/.config", "dessert", "config.yaml")
+CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME") or HOME + "/.cache", "dessert-location")
+DATA = os.path.join(os.environ.get("XDG_DATA_HOME") or HOME + "/.local/share", "plasma", "wallpapers", ID)
+
+
+def shell(script):
+    for tool in ("qdbus-qt6", "qdbus6", "qdbus"):
+        try:
+            r = subprocess.run([tool, "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell.evaluateScript", script], capture_output=True, text=True)
+        except FileNotFoundError:
+            continue
+        if r.returncode:
+            sys.exit("plasmashell: " + (r.stderr or r.stdout).strip())
+        return
+    sys.exit("qdbus not found (package qt6-tools, qt6-qttools or qdbus-qt6)")
+
+
+def names():
+    js = open(DATA + "/contents/ui/lib/config.js").read()
+    return {kind.lower(): re.findall(r'"(\w+)"', re.search(r"const " + kind + r" = \[(.*?)\]", js).group(1)) for kind in ("CARAVANS", "ENCOUNTERS", "RARE")}
+
+
+def show(what=None):
+    known = names()
+    if not what:
+        for kind, table in known.items():
+            print(f"{kind}:\n  " + " ".join(table))
+        print("calendar:\n  magi magi:NIGHT (0-13) birthday\nother:\n  oasis:DAY (1-40)\n\nmagi and oasis stay until: dessert show magi:off, dessert show oasis:off")
+        return
+    name, _, n = what.partition(":")
+    if name in ("magi", "oasis"):
+        if n not in ("", "off") and not n.isdigit():
+            sys.exit(name + ": wants a number, or off")
+        event = name + ("" if n == "off" else ":" + (n or {"magi": "6", "oasis": "12"}[name]))
+    elif name == "birthday":
+        event = "caravan:birthday"
+    elif name in known["caravans"]:
+        event = "caravan:" + name
+    elif name in known["encounters"] + known["rare"]:
+        event = name
+    else:
+        sys.exit(f"unknown scene: {what}\nTry: dessert show")
+    shell(f"desktops().forEach(d => {{ if (d.wallpaperPlugin == '{ID}') {{ d.currentConfigGroup = ['Wallpaper', '{ID}', 'General']; d.writeConfig('ShowEvent', '{event}') }} }})")
+
+
+def reload():
+    # two separate calls: within one script Plasma sees no change and keeps the old scene
+    shell(f"desktops().forEach(d => {{ if (d.wallpaperPlugin == '{ID}') d.wallpaperPlugin = 'org.kde.color' }})")
+    time.sleep(2)
+    shell(f"desktops().forEach(d => {{ if (d.wallpaperPlugin == 'org.kde.color') d.wallpaperPlugin = '{ID}' }})")
+
+
+def lockscreen():
+    subprocess.run(["kwriteconfig6", "--file", "kscreenlockerrc", "--group", "Greeter", "--key", "WallpaperPlugin", ID], check=True)
+
+
+def locate(timeout=40):
+    if (m := re.search(r"^place:\s*(.*?)\s*(#.*)?$", open(CONFIG).read() if os.path.exists(CONFIG) else "", re.M)) and m.group(1).strip("\"'") not in ("", "auto"):
+        print("place is set in the settings, nothing to find")
+        return
+    from gi.repository import Gio, GLib
+    G, bus = "org.freedesktop.GeoClue2", Gio.bus_get_sync(Gio.BusType.SYSTEM)
+    proxy = lambda path, name: Gio.DBusProxy.new_sync(bus, 0, None, G, path, name)
+    found, loop = [], GLib.MainLoop()
+    try:
+        path = proxy("/org/freedesktop/GeoClue2/Manager", G + ".Manager").call_sync("GetClient", None, 0, -1).unpack()[0]
+        client, props = proxy(path, G + ".Client"), proxy(path, "org.freedesktop.DBus.Properties")
+        for key, val in (("DesktopId", GLib.Variant("s", "dessert")), ("RequestedAccuracyLevel", GLib.Variant("u", 6))):
+            props.call_sync("Set", GLib.Variant("(ssv)", (G + ".Client", key, val)), 0, -1)
+
+        def moved(_p, _s, name, args):
+            if name == "LocationUpdated":
+                loc = proxy(args.unpack()[1], G + ".Location")
+                found.append([round(loc.get_cached_property(k).unpack(), 2) for k in ("Latitude", "Longitude")])     # about 1 km: enough for the sky
+                loop.quit()
+        client.connect("g-signal", moved)
+        client.call_sync("Start", None, 0, -1)
+        GLib.timeout_add_seconds(timeout, loop.quit)
+        loop.run()
+        client.call_sync("Stop", None, 0, -1)
+    except GLib.Error as e:
+        sys.exit("geoclue: " + e.message)
+    if not found:
+        print("no position found (offline?), keeping the last one", file=sys.stderr)
+        return
+    (lat, lon), old = found[0], None
+    try:
+        old = [float(x) for x in open(CACHE).read().split()]
+    except (OSError, ValueError):
+        pass
+    if old and math.hypot(lat - old[0], (lon - old[1]) * math.cos(math.radians(lat))) * 111 < 3:
+        print("same place as before")
+        return
+    os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+    with open(CACHE, "w") as f:
+        f.write(f"{lat} {lon}\n")
+    print("position updated")
+
+
+def main():
+    cmd, *args = sys.argv[1:] or ["help"]
+    if cmd == "show": show(*args[:1])
+    elif cmd == "set-wallpaper": shell(f"desktops().forEach(d => d.wallpaperPlugin = '{ID}')")
+    elif cmd == "reload": reload()
+    elif cmd == "lockscreen": lockscreen()
+    elif cmd == "locate": locate()
+    elif cmd == "config": subprocess.run(["xdg-open", CONFIG])
+    else: sys.exit(__doc__.strip())
+
+
+if __name__ == "__main__":
+    main()

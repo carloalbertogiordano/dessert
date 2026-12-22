@@ -1,0 +1,6 @@
+[Unit]
+Description=Dessert: find the position for the sky and the weather (GeoClue)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/dessert locate

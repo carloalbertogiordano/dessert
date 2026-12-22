@@ -1,0 +1,191 @@
+# Dessert
+
+A living desert for KDE Plasma 6. The sun, the moon and the stars are where they really are above you; the wind, the clouds and the rain are those outside your window; the dunes move with that wind, day after day.
+
+![Evening](docs/evening.jpg)
+
+**[Caravans](#caravans) · [Encounters](#encounters) · [Rare scenes](#rare-scenes) · [Calendar](#calendar) · [Sky and sand](#sky-and-sand) · [Install](#install) · [Settings](#settings) · [Resource use](#resource-use) · [Privacy](#privacy)**
+
+## Caravans
+
+One crosses the skyline every five to twelve minutes, at a true walking pace. There are 22 kinds, some much rarer than others.
+
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/merchants.jpg" alt="Merchants"><br><b>Merchants</b><br>Cloth and spices, the owner in the saddle and the guide in front.</td>
+<td width="33%" valign="top"><img src="docs/gallery/salt.jpg" alt="Salt caravan"><br><b>Salt caravan</b><br>The azalai: a long line carrying slabs of rock salt.</td>
+<td width="33%" valign="top"><img src="docs/gallery/nomads.jpg" alt="Nomad family"><br><b>Nomad family</b><br>The whole house on the move: palanquin, tent, children, goats and the dog.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/camel_riders.jpg" alt="Camel riders"><br><b>Camel riders</b><br>The patrol on fast camels, with lances and pennants.</td>
+<td width="33%" valign="top"><img src="docs/gallery/horsemen.jpg" alt="Berber horsemen"><br><b>Berber horsemen</b><br>Five horses and a banner, passing in a hurry.</td>
+<td width="33%" valign="top"><img src="docs/gallery/pilgrims.jpg" alt="Pilgrims"><br><b>Pilgrims</b><br>Many on foot, with a staff and few belongings, and a donkey for the weariest.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/shepherd.jpg" alt="Shepherd and flock"><br><b>Shepherd and flock</b><br>A flute, goats all over the place and the dog bringing up the rear.</td>
+<td width="33%" valign="top"><img src="docs/gallery/wayfarer.jpg" alt="The wayfarer"><br><b>The wayfarer</b><br>A man and his camel. Nothing else.</td>
+<td width="33%" valign="top"><img src="docs/gallery/royal_procession.jpg" alt="Royal procession"><br><b>Royal procession</b><br>Banners, drums, the sovereign under the parasol. The rarest.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/water_carriers.jpg" alt="Water carriers"><br><b>Water carriers</b><br>From the well to the village, jars on the donkeys.</td>
+<td width="33%" valign="top"><img src="docs/gallery/manuscripts.jpg" alt="Books of Timbuktu"><br><b>Books of Timbuktu</b><br>Scholars carrying chests of manuscripts to safety.</td>
+<td width="33%" valign="top"><img src="docs/gallery/lanterns.jpg" alt="Evening travellers"><br><b>Evening travellers</b><br>They leave at dusk to avoid the heat, lanterns lit.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/oryx.jpg" alt="Oryx herd"><br><b>Oryx herd</b><br>No people: long-horned antelopes, with a calf.</td>
+<td width="33%" valign="top"><img src="docs/gallery/wedding.jpg" alt="Wedding procession"><br><b>Wedding procession</b><br>The bride in the palanquin, tambourines, and dancing along the way.</td>
+<td width="33%" valign="top"><img src="docs/gallery/army.jpg" alt="Army on the march"><br><b>Army on the march</b><br>The commander on horseback, the banner and the infantry in step.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/falconer.jpg" alt="The falconer"><br><b>The falconer</b><br>Falcon on the fist, two salukis ahead.</td>
+<td width="33%" valign="top"><img src="docs/gallery/camel_herd.jpg" alt="Camel herd"><br><b>Camel herd</b><br>No loads and no ropes, the calves beside their mothers.</td>
+<td width="33%" valign="top"><img src="docs/gallery/elephants.jpg" alt="The king's elephants"><br><b>The king's elephants</b><br>Those of ancient North Africa, with a calf behind. Very rare.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/chariots.jpg" alt="Garamantian chariots"><br><b>Garamantian chariots</b><br>As in the rock paintings of the Sahara: one horse, two wheels, at full speed.</td>
+<td width="33%" valign="top"><img src="docs/gallery/ostriches.jpg" alt="Ostriches"><br><b>Ostriches</b><br>A long stride and a neck that looks everywhere.</td>
+<td width="33%" valign="top"><img src="docs/gallery/gazelles.jpg" alt="Gazelles"><br><b>Gazelles</b><br>At a gallop, all together, and gone in a moment.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/fennecs.jpg" alt="Fennecs"><br><b>Fennecs</b><br>A vixen and two cubs, only in the evening.</td>
+</tr>
+</table>
+
+## Encounters
+
+About one passage in seven, somebody meets somebody else.
+
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/greeting.jpg" alt="Two caravans meet"><br><b>Two caravans meet</b><br>They stop, the guides greet each other, then each goes its own way.</td>
+<td width="33%" valign="top"><img src="docs/gallery/overtaking.jpg" alt="The horsemen overtake"><br><b>The horsemen overtake</b><br>The pilgrims step aside and wave as the cavalry goes by.</td>
+<td width="33%" valign="top"><img src="docs/gallery/hunt.jpg" alt="The hunt"><br><b>The hunt</b><br>Salukis let loose after the gazelles. The gazelles usually win.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/curious_fennec.jpg" alt="The curious fennec"><br><b>The curious fennec</b><br>It runs, stops to look, runs again.</td>
+<td width="33%" valign="top"><img src="docs/gallery/lost_goat.jpg" alt="The goat left behind"><br><b>The goat left behind</b><br>The dog goes back for it and brings it to the flock.</td>
+<td width="33%" valign="top"><img src="docs/gallery/rescue.jpg" alt="The rescue"><br><b>The rescue</b><br>A man collapses, exhausted. The water carriers see him in time.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/birth.jpg" alt="Born on the way"><br><b>Born on the way</b><br>The herd waits. By dawn there are four more legs, still unsteady.</td>
+<td width="33%" valign="top"><img src="docs/gallery/raiders.jpg" alt="The raiders think again"><br><b>The raiders think again</b><br>Three riders cut across the merchants' path, then see the escort coming.</td>
+<td width="33%" valign="top"><img src="docs/gallery/sandstorm.jpg" alt="The sandstorm"><br><b>The sandstorm</b><br>They kneel against the wind and wait for it to pass.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/watering.jpg" alt="The caravan finds water"><br><b>The caravan finds water</b><br>The oryx move off, the camels lower their necks all together.</td>
+<td width="33%" valign="top"><img src="docs/gallery/mirage.jpg" alt="The mirage"><br><b>The mirage</b><br>The little girl runs towards the water. The water moves away, then it is gone.</td>
+<td width="33%" valign="top"><img src="docs/gallery/camel_knows.jpg" alt="The camel knows"><br><b>The camel knows</b><br>The man chases the mirage. The animal smells real water and turns back.</td>
+</tr>
+</table>
+
+## Rare scenes
+
+At least three hours apart, and each one stays away for three days after you see it. Some are bloody: every one has its own switch.
+
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/successful_hunt.jpg" alt="The hunt succeeds"><br><b>The hunt succeeds</b><br>The last of the line is too slow. The dogs take it, the falconer lifts it onto the saddle.</td>
+<td width="33%" valign="top"><img src="docs/gallery/ambush.jpg" alt="The ambush"><br><b>The ambush</b><br>This time the raiders do not think again. A guard falls, then one of them.</td>
+<td width="33%" valign="top"><img src="docs/gallery/duel.jpg" alt="The duel"><br><b>The duel</b><br>Two riders, a single pass. The horse comes back to look for its rider.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/too_late.jpg" alt="Nobody came in time"><br><b>Nobody came in time</b><br>It happens rarely. Those who arrive later stop by the stones.</td>
+<td width="33%" valign="top"><img src="docs/gallery/fallen_camel.jpg" alt="The one that does not get up"><br><b>The one that does not get up</b><br>The camel sinks to the ground. Its owner stays as long as possible.</td>
+<td width="33%" valign="top"><img src="docs/gallery/sunbather.jpg" alt="The sunbather"><br><b>The sunbather</b><br>By day only. Nobody knows where he comes from, or where he expects to find the sea.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/flying_carpet.jpg" alt="The flying carpet"><br><b>The flying carpet</b><br>On nights when the moon is up. Aladdin, the princess and a wide turn around the moon.</td>
+<td width="33%" valign="top"><img src="docs/gallery/forty_thieves.jpg" alt="The forty thieves"><br><b>The forty thieves</b><br>There really are forty: you can count them. By day or by night.</td>
+<td width="33%" valign="top"><img src="docs/gallery/cave_of_wonders.jpg" alt="Aladdin and the cave"><br><b>Aladdin and the cave</b><br>He walks in and flies out. With the lamp, and just in time.</td>
+</tr>
+</table>
+
+## Calendar
+
+![The three kings](docs/magi.jpg)
+
+From 24 December to 6 January the three kings cross the desert by night, a little further every evening, towards the hut under the comet.
+
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/arrival.jpg" alt="6 January"><br><b>6 January</b><br>They kneel in front of the hut.</td>
+<td width="33%" valign="top"><img src="docs/gallery/birthday.jpg" alt="Your birthday"><br><b>Your birthday</b><br>A party with music, dancing and a three-tier cake, candles lit. Every other passage, all day.</td>
+<td width="33%" valign="top"><img src="docs/gallery/eclipse.jpg" alt="Eclipse of the Moon"><br><b>Eclipse of the Moon</b><br>The shadow of the Earth, on the real date and at the real time.</td>
+</tr>
+</table>
+
+## Sky and sand
+
+![An oasis](docs/oasis.jpg)
+
+- **Sun, Moon and stars** are where they are in your sky, with the Moon's real phase. Shooting stars multiply on the nights of the real meteor showers.
+- **Clouds, wind and rain** follow the weather at your place, in its own time zone.
+- **The dunes** move with the real wind, day after day. Strong wind lifts the sand.
+- **An oasis** is born after a day of real heavy rain, and dries up in about 40 days.
+- **Storks, a vulture, dust devils, heat shimmer** and, at night, a camp around the fire.
+
+## Install
+
+Needs Plasma 6. Finding your position needs GeoClue and PyGObject (`python3-gobject` or `python-gobject`), which most distributions already have; without them, write the place in the settings.
+
+```sh
+git clone https://github.com/carloalbertogiordano/dessert
+cd dessert
+./install.sh                 # also updates; --no-wallpaper installs without switching to it
+dessert lockscreen           # optional: on the lock screen too
+```
+
+`./install.sh --uninstall` removes it and leaves your settings.
+
+## Settings
+
+`~/.config/dessert/config.yaml`, picked up within half a minute. Everything is on by default; [config.example.yaml](config.example.yaml) lists every switch.
+
+```yaml
+birthday: 14/05
+place: auto          # or "Lucca", or "43.84, 10.50"
+rest:
+  on_battery: slow   # full, slow, still
+rare:
+  duel: false
+```
+
+It understands only what the example shows: sections one level deep and `key: value`. Mistakes are reported in `journalctl --user | grep dessert`.
+
+## See a scene now
+
+```sh
+dessert show                 # the names
+dessert show forty_thieves
+dessert show magi:6          # the seventh night; magi:off goes back to the real date
+```
+
+## Resource use
+
+CPU time of `plasmashell` (panels and widgets included), as a share of **one core**, with the wallpaper visible on two screens at once (2560×1440 and 1920×1080). Core i7-1360P with 16 threads, Plasma 6.8 on Wayland. Seven-second samples, so take them as an order of magnitude.
+
+| On screen | One core | Whole processor |
+|---|---:|---:|
+| Both screens covered: the wallpaper rests | 2% | 0.1% |
+| Merchants, the most common caravan | 18% | 1.1% |
+| Two caravans meeting | 39% | 2.4% |
+| Nomad family, one of the most detailed | 50% | 3.1% |
+| The forty thieves, for under a minute | 90% | 5.6% |
+
+What the compositor and the graphics chip spend is not in the table. To use less:
+
+- `rest: when_covered` is on: nothing moves under a maximised or full screen window.
+- `rest: on_battery` can be `slow` (half the frames, the default) or `still`.
+- The merchants are drawn by the graphics chip, the other caravans by the processor: switching some of those off lowers the average.
+
+## Privacy
+
+- **Open-Meteo** receives the coordinates, rounded to about 1 km, to answer with the weather and the time zone. If you write a town in `place`, it also receives that name.
+- **GeoClue** finds the position from nearby WiFi networks, through the service your distribution has chosen. With `place` set, it is not used.
+- Nothing else leaves the computer.
+
+## Development
+
+`node tests/test.mjs` checks the settings, the calendar, the eclipses, that every animal exists and that no actor ever jumps. After changing a shader: `qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o X.frag.qsb X.frag`. The cave is sculpted in `tools/cave` (PyTorch) and drawn from `images/cave.png`.
+
+GPL-3.0-or-later. Weather by [Open-Meteo](https://open-meteo.com) (CC BY 4.0).

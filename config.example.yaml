@@ -1,0 +1,80 @@
+# Dessert: copy to ~/.config/dessert/config.yaml. Changes are picked up within half a minute.
+
+birthday: ""            # day/month, e.g. 14/05: that day the desert celebrates
+place: auto             # auto (found from nearby WiFi), a town ("Lucca"), or "43.84, 10.50"
+                        # sun, moon, stars, wind, rain and local time are those of this place
+
+rest:
+  when_covered: true    # still while a maximised window covers the screen
+  on_battery: slow      # full, slow (half the frames) or still
+
+frequency:
+  encounter_every: 7    # about one encounter every so many caravans
+  rare_every_hours: 3   # at least this long between two rare scenes
+  same_rare_after_days: 3
+
+calendar:
+  magi: true            # the three kings, from 24 December to 6 January
+  birthday: true
+
+animations:
+  clouds: true             # follow the real cloud cover
+  shooting_stars: true     # more of them on the nights of the real showers
+  eclipses: true           # of the Moon, when they really happen
+  storks: true
+  vulture: true
+  heat_shimmer: true       # hot, calm hours
+  dust_devil: true
+  blowing_sand: true       # follows the real wind
+  living_dunes: true       # they move with the real wind, day by day
+  oasis: true              # after a day of real heavy rain; dry in 40 days
+  night_camp: true
+
+caravans:
+  merchants: true          # Merchants
+  salt: true               # Salt caravan
+  nomads: true             # Nomad family
+  camel_riders: true       # Camel riders
+  horsemen: true           # Berber horsemen
+  pilgrims: true           # Pilgrims
+  shepherd: true           # Shepherd and flock
+  wayfarer: true           # The wayfarer
+  royal_procession: true   # Royal procession
+  water_carriers: true     # Water carriers
+  manuscripts: true        # Books of Timbuktu
+  lanterns: true           # Evening travellers
+  oryx: true               # Oryx herd
+  wedding: true            # Wedding procession
+  army: true               # Army on the march
+  falconer: true           # The falconer
+  camel_herd: true         # Camel herd
+  elephants: true          # The king's elephants
+  chariots: true           # Garamantian chariots
+  ostriches: true          # Ostriches
+  gazelles: true           # Gazelles
+  fennecs: true            # Fennecs
+
+encounters:
+  greeting: true           # Two caravans meet
+  overtaking: true         # The horsemen overtake
+  hunt: true               # The hunt
+  curious_fennec: true     # The curious fennec
+  lost_goat: true          # The goat left behind
+  rescue: true             # The rescue
+  birth: true              # Born on the way
+  raiders: true            # The raiders think again
+  sandstorm: true          # The sandstorm
+  watering: true           # The caravan finds water
+  mirage: true             # The mirage
+  camel_knows: true        # The camel knows
+
+rare:   # some of these are bloody
+  successful_hunt: true    # The hunt succeeds
+  ambush: true             # The ambush
+  duel: true               # The duel
+  too_late: true           # Nobody came in time
+  fallen_camel: true       # The one that does not get up
+  sunbather: true          # The sunbather
+  flying_carpet: true      # The flying carpet
+  forty_thieves: true      # The forty thieves
+  cave_of_wonders: true    # Aladdin and the cave

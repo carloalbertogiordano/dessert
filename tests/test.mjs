@@ -1,0 +1,34 @@
+// node tests/test.mjs : the parts that can be checked without a desktop
+import fs from "fs"; import assert from "assert"
+const ui = new URL("../package/contents/ui/", import.meta.url)
+const lib = (f, names) => new Function(fs.readFileSync(new URL("lib/" + f, ui), "utf8").replace(".pragma library", "") + `;return {${names}}`)()
+const C = lib("config.js", "defaults,parse,dayMonth,coords,wants,CARAVANS,ENCOUNTERS,RARE"), T = lib("caravans.js", "groups,scenes,oasisStart,magiNight,feast,BEASTS"), S = lib("sky.js", "eclipse")
+const example = C.parse(fs.readFileSync(new URL("../config.example.yaml", import.meta.url), "utf8"))
+assert.deepEqual(example.notes, []); assert.deepEqual(example.cfg, C.defaults(), "the example file shows the defaults")
+const r = C.parse('birthday: 1990-05-14   # me\nplace: "Lucca"\nrare:\n  duel: no\nfrequency:\n  encounter_every: 0\n  rare_every_hours: 1.5\nnonsense: 3\nrest:\n  on_battery: fast\nbroken line\n')
+assert.equal(r.cfg.birthday, "1990-05-14"); assert.equal(r.cfg.place, "Lucca"); assert.equal(C.wants(r.cfg, "duel"), false); assert.equal(C.wants(r.cfg, "forty_thieves"), true)
+assert.equal(r.cfg.frequency.encounter_every, 7); assert.equal(r.cfg.frequency.rare_every_hours, 1.5); assert.equal(r.cfg.rest.on_battery, "slow"); assert.equal(r.notes.length, 4)
+assert.deepEqual(C.dayMonth("1990-05-14"), [14, 5]); assert.deepEqual(C.dayMonth("3/2"), [3, 2]); assert.equal(C.dayMonth("31/02"), null)
+assert.deepEqual(C.coords("-33.9, 151.2"), [-33.9, 151.2]); assert.equal(C.coords("Lucca"), null)
+// every caravan and scene has a switch, and every switch has its scene
+assert.deepEqual([...C.CARAVANS].sort(), T.groups().map(g => g.id).sort())
+assert.deepEqual([...C.ENCOUNTERS, ...C.RARE].sort(), T.scenes().map(e => e.id).sort())
+// every animal in a group is one that can be drawn
+const units = c => c && c.units ? c.units : []
+for (const u of [...T.groups(), T.feast("magi"), T.feast("birthday"), ...T.scenes().flatMap(e => e.start(1600).map(a => a.c))].flatMap(units)) if (u.t === "beast") assert(T.BEASTS[u.kind], "no such animal: " + u.kind)
+// no actor ever jumps, whatever the width
+for (const e of T.scenes()) for (const W of [1250, 1600, 2600]) { const A = e.start(W)
+    for (let t = 0; t < e.long; t += 0.016) { const p = A.map(a => [a.x, a.hide, a.dir]); e.step(A, t, 0.016, W)
+        A.forEach((a, i) => assert(isFinite(a.x) && (a.hide || p[i][1] || a.prop || (A.veil || 0) > 0.95 || a.dir !== p[i][2] || Math.abs(a.x - p[i][0]) < 5), e.id + " jumps at " + t.toFixed(1))) } }
+const DAY = 864e5, o = T.oasisStart
+assert.equal(o([[2 * DAY, 16], [9 * DAY, 40]], 0, 15), 9 * DAY); assert.equal(o([[DAY, 3]], 0, 15), 0); assert.equal(o([[30 * DAY, 20]], DAY, 15), DAY); assert.equal(o([[57 * DAY, 20], [60 * DAY, 30]], DAY, 15), 57 * DAY)
+const M = s => T.magiNight(new Date(s + "Z"))
+assert.equal(M("2026-12-24T11:00"), null); assert.equal(M("2026-12-24T17:00"), 0); assert(M("2026-12-25T03:00") > 0.7); assert(M("2027-01-01T20:00") > 8 && M("2027-01-01T20:00") < 9); assert(M("2027-01-06T23:00") >= 13); assert.equal(M("2027-01-07T13:00"), null)
+// known lunar eclipses: greatest eclipse (UTC) and umbral magnitude
+for (const [when, mag] of [["2025-03-14T06:59", 1.18], ["2025-09-07T18:12", 1.36], ["2026-03-03T11:34", 1.15], ["2026-08-28T04:13", 0.93]]) {
+    const t0 = Date.parse(when + "Z"); let best = -9, at = 0
+    for (let m = -180; m <= 180; m++) { const e = S.eclipse(new Date(t0 + m * 6e4)); if (e) { const g = (e.umbra + 1 - Math.hypot(e.x, e.y)) / 2; if (g > best) { best = g; at = m } } }
+    assert(Math.abs(at) < 12 && Math.abs(best - mag) < 0.06, `eclipse ${when}: ${at} min off, magnitude ${best.toFixed(2)}`)
+}
+assert.equal(S.eclipse(new Date("2026-12-24T01:28Z")), null)      // a full moon without an eclipse
+console.log("ok")

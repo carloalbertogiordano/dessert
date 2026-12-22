@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="Latitude" type="Double"><default>41.9</default></entry>
+    <entry name="Longitude" type="Double"><default>12.5</default></entry>
+    <!-- -1 = real time; 0..24 = preview a fixed hour of today -->
+    <entry name="SimulatedHour" type="Double"><default>-1</default></entry>
+    <!-- sand moved by the wind so far (signed, and total) and when it was last counted, ms since 1970 -->
+    <entry name="SandMoved" type="Double"><default>0</default></entry>
+    <entry name="SandAge" type="Double"><default>0</default></entry>
+    <entry name="SandTime" type="Double"><default>0</default></entry>
+    <!-- the rain that left the oasis (ms since 1970), scenes already seen (JSON), what a scene left behind, a scene to show at once -->
+    <entry name="OasisStart" type="Double"><default>0</default></entry>
+    <entry name="Seen" type="String"><default></default></entry>
+    <entry name="Relic" type="String"><default></default></entry>
+    <entry name="ShowEvent" type="String"><default></default></entry>
+    <!-- "cloud%,wind km/h,wind from deg,rain 0/1"; empty = live weather -->
+    <entry name="WeatherOverride" type="String"><default></default></entry>
+  </group>
+</kcfg>
