@@ -4,7 +4,7 @@ const ui = new URL("../package/contents/ui/", import.meta.url)
 const read = f => fs.readFileSync(new URL("lib/" + f, ui), "utf8").replace(".pragma library", "")
 const names = s => [...s.matchAll(/^(?:function|const) (\w+)/gm)].map(m => m[1]).concat([...s.matchAll(/, ([A-Z]+) = /g)].map(m => m[1]))
 const lib = (f, want) => new Function(read(f).replace(/^\.import "(.*)" as (\w+)$/gm, (_, g, as) => `const ${as} = (() => { ${read(g)}; return { ${names(read(g))} } })()`) + `;return {${want}}`)()
-const C = lib("config.js", "defaults,parse,dayMonth,coords,wants,CARAVANS,ENCOUNTERS,RARE"), T = lib("caravans.js", "groups,scenes,oasisStart,magiNight,feast,BEASTS,cast,sheetFrame,merchants,poseOf,begin,run,gone,bounds,swing"), S = lib("sky.js", "eclipse"), D = lib("dunes.js", "makeDunes,findBasin")
+const C = lib("config.js", "defaults,parse,dayMonth,coords,wants,CARAVANS,ENCOUNTERS,RARE"), T = lib("caravans.js", "groups,scenes,oasisStart,magiNight,feast,BEASTS,cast,sheetFrame,merchants,poseOf,begin,run,gone,bounds,swing,LOADS,HOT,SALT"), S = lib("sky.js", "eclipse"), D = lib("dunes.js", "makeDunes,findBasin")
 const example = C.parse(fs.readFileSync(new URL("../config.example.yaml", import.meta.url), "utf8"))
 assert.deepEqual(example.notes, []); assert.deepEqual(example.cfg, C.defaults(), "the example file shows the defaults")
 const r = C.parse('birthday: 1990-05-14   # me\nplace: "Lucca"\nrare:\n  duel: no\nfrequency:\n  encounter_every: 0\n  rare_every_hours: 1.5\nnonsense: 3\nrest:\n  on_battery: fast\nbroken line\n')
@@ -22,7 +22,7 @@ for (const u of [...T.groups(), T.feast("magi"), T.feast("birthday"), ...T.scene
 // sheets: every member has one, twins share it, a pose is always on the sheet, and no texture is too large for a small graphics chip
 for (const g of [...T.groups(), T.feast("birthday")]) { const c = T.cast(g, 27 * g.speed); assert.equal(c.units.length, g.units.length)
     for (const s of c.sheets) { assert(s.frames % s.cols === 0 && s.cols * s.w * 1.56 < 4096, g.id + ": sheet"); for (let x = 0; x < 4000; x += 7.3) { const f = T.sheetFrame(s, 0.4, x, 0.5); assert(f >= 0 && f < s.frames) } } }
-assert.equal(T.cast(T.merchants(4), 27).sheets.length, 3); assert.equal(T.merchants(6).units.length, 7)
+for (let n = 3; n < 7; n++) assert.equal(T.merchants(n).units.filter(u => u.t === "camel").length, n)
 // actors of a scene: few sheets, and gestures are noticed
 for (const e of T.scenes()) { for (const x of e.start(1600)) if (x.c) assert(T.cast(x.c, 27, 0.75).sheets.length <= 14, e.id + ": too many sheets") }
 { const g = T.scenes().find(e => e.id === "forty_thieves").start(1600).find(a => a.c); assert.equal(g.c.units.length, 40); assert.equal(T.cast(g.c, 120, 0.75).sheets.length, 6) }
@@ -55,4 +55,12 @@ for (const [when, mag] of [["2025-03-14T06:59", 1.18], ["2025-09-07T18:12", 1.36
     assert(Math.abs(at) < 12 && Math.abs(best - mag) < 0.06, `eclipse ${when}: ${at} min off, magnitude ${best.toFixed(2)}`)
 }
 assert.equal(S.eclipse(new Date("2026-12-24T01:28Z")), null)      // a full moon without an eclipse
+// docs/DRAWING.md: whoever travels has one accent (two at most, a feast may have more), and nobody walks at even distances
+const same = (a, b) => Array.isArray(a) && a.join() === b.join(), hot = e => !!e && Object.values(e).some(v => same(v, T.HOT))
+const accents = u => [u.e, u.load && u.load.who, u.top && u.top.who].filter(hot).length + [u.load, u.top, u.e && u.e.top].filter(l => l && (l.hot || [T.LOADS.litter, T.LOADS.rugs].includes(l))).length
+for (const c of T.groups()) {
+    const n = c.units.reduce((a, u) => a + accents(u), 0), people = c.units.some(u => ["person", "cart"].includes(u.t) || u.load && u.load.who || u.top && u.top.who), light = c.units.some(u => u.load === T.LOADS.salt || u.e && u.e.lamp)
+    if (people && !light) assert.ok(n >= 1, c.id + " has no accent"); if (!["wedding", "royal_procession"].includes(c.id)) assert.ok(n <= 2, c.id + " has " + n + " accents")
+    const gaps = c.units.slice(1).map(u => u.gap); if (gaps.length > 3) assert.ok(new Set(gaps).size > 2, c.id + " walks at even distances")
+}
 console.log("ok")

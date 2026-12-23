@@ -1,0 +1,48 @@
+# How the figures are drawn
+
+Whoever crosses the desert is a **dark, warm silhouette with one bright spot**. A figure is about 50 pixels tall: it must be recognised by its outline alone, at a glance, from the other side of the room. When in doubt, take something away.
+
+![Model sheet](model-sheet.jpg)
+
+The bottom row is the size on a 1440p screen. That row decides, not the large ones.
+
+## Size
+
+- One unit is `height × 0.00036` pixels. A camel is 100 units to the head, 52 pixels at 1440p; a standing person is 85, a horse 100 to the ears, an elephant 150.
+- At 1080p one pixel is 2.6 units. **Nothing thinner than 2 units**, and nothing that matters thinner than 4: no eyes, fringes, patterns or fingers.
+- Children are 0.52 to 0.7 of an adult, young animals about half. Adults differ by a few per cent (0.93 to 1.06), so that a line never looks stamped.
+
+## Shape
+
+- Curves everywhere: `lifePath` for bodies, `limb` for what thins towards the end (trunk, tusk, neck), `soft` for cloth. Straight lines are for poles, chests and slabs.
+- Every species has its own outline (`HORSE`, `ORYX`, `GAZELLE`, `GOAT`, `SALUKI`…). Never a horse in another colour.
+- Legs are as wide as the knee, thin a little towards the foot and end in a flat pad: no balls at the joints.
+- People are two shapes, the robe and a darker cloak that opens behind, then a dark head and a turban. The face is never drawn.
+- Cloth goes downwind: `o.wind` moves cloaks, veils, turban ends and flags, all the same way.
+
+## Colour
+
+- `tint(o, colour)` for everything, never a plain colour: it deepens the tone and follows the light of the hour.
+- Clothes, loads and saddlecloths come from the dyes `CLAY INDIGO CREAM RUST OCHRE OLIVE PLUM TEAL`. They end up close to the silhouette, as they should.
+- **One accent for each caravan**, `HOT`, on whoever or whatever the eye should reach first: a saddlecloth, a banner, the palanquin. `SUN` may sit beside it, in a small amount. Only a feast (wedding, royal procession, birthday) has more. Salt is its own accent, and so are lamps.
+- Pale animals (oryx, the grey horse, salukis) must stand out from the sand: check them at noon.
+
+## Light
+
+- One light, the same for all: `lit` paints the whole figure in the colour of the sun and then again a hair away from it. Do not draw highlights by hand.
+- Shade inside a figure is one darker tone (`lifeMix(…, o.dark, 0.3 to 0.5)`), on the side of the tail. No gradients.
+- At night the same figures are nearly black, and only lamps and fires have colour.
+
+## Composition
+
+- A caravan has a **leader**, a **focal point** with the accent and usually the tallest shape, and a **tail** that ends with somebody small or alone.
+- Uneven distances: two or three close together, then a gap. Only an army keeps step.
+- One small gesture for each caravan: a child beside the mother, a dog ahead, the soldier who cannot keep up.
+- Nobody appears or vanishes in sight: they come in from one side and leave from the other.
+
+## Adding a figure
+
+1. Draw it in `lib/caravans.js`, facing right, feet on 0.
+2. Add it to `tools/model-sheet.qml` and look at the bottom row first.
+3. Look at it at noon, at sunset and at night, walking, turning round (`paintAhead` has the front view) and with its neck down if it drinks.
+4. `node tests/test.mjs` checks the accents and the distances, `python3 tests/render.py` that everything still plays.
