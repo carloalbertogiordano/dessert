@@ -49,15 +49,15 @@ def show(what=None):
     name, _, n = what.partition(":")
     if n in PLANES and name in known["caravans"] + ["birthday"] + known["encounters"] + known["rare"]:
         event = ("caravan:" if name in known["caravans"] + ["birthday"] else "") + what
-    elif n and name not in ("magi", "oasis", "ship"):
-        sys.exit(f"{name}: wants one of " + " ".join(PLANES))
+    elif n and name not in ("magi", "oasis", "ship") and not (name == "fennec" and n in PLANES[:3]):
+        sys.exit(f"{name}: takes nothing after it" if name in ("storks", "insects", "worm") else f"{name}: wants one of " + " ".join(PLANES[:3] if name == "fennec" else PLANES))
     elif name in ("magi", "oasis"):
         day, _, plane = n.partition(":")
         if n not in ("", "off") and not (day.isdigit() and (not plane or name == "oasis" and plane in PLANES[:3])):
             sys.exit(name + ": wants a number, or off" + ("; then, if you like, far, middle or near" if name == "oasis" else ""))
         event = name + ("" if n == "off" else ":" + (n or {"magi": "6", "oasis": "12"}[name]))
     elif name in ("storks", "insects", "fennec", "worm", "ship"):
-        if n and (name != "ship" or n not in ("carrier", "scout", "thopter")):
+        if name == "ship" and n not in ("", "carrier", "scout", "thopter"):
             sys.exit("ship: wants carrier, scout or thopter")
         event = what
     elif name == "birthday":

@@ -57,6 +57,7 @@ One crosses the desert every five to twelve minutes, on foot, without hurry: far
 </tr>
 <tr>
 <td width="33%" valign="top"><img src="docs/gallery/medjay.jpg" alt="The medjay"><br><b>The medjay</b><br>A white hood, a bow, a camel, and an eagle circling high above him.</td>
+<td width="33%" valign="top"><img src="docs/gallery/deep_desert.jpg" alt="People of the deep desert"><br><b>People of the deep desert</b><br>Blue eyes, hooks on their backs, and an uneven step: something far away is listening.</td>
 </tr>
 </table>
 
@@ -106,6 +107,9 @@ At least three hours apart, and each one stays away for three days after you see
 <td width="33%" valign="top"><img src="docs/gallery/flying_carpet.jpg" alt="The flying carpet"><br><b>The flying carpet</b><br>On nights when the moon is up. Aladdin, the princess and a wide turn around the moon.</td>
 <td width="33%" valign="top"><img src="docs/gallery/forty_thieves.jpg" alt="The forty thieves"><br><b>The forty thieves</b><br>There really are forty: you can count them. By day or by night.</td>
 <td width="33%" valign="top"><img src="docs/gallery/cave_of_wonders.jpg" alt="Aladdin and the cave"><br><b>Aladdin and the cave</b><br>He walks in and flies out. With the lamp, and just in time.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/visitors.jpg" alt="The visitors"><br><b>The visitors</b><br>By night. They borrow a goat, have a look at it, and put it back.</td>
 </tr>
 </table>
 
