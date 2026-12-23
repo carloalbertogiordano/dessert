@@ -2,7 +2,6 @@
 """Print today's sunrise and sunset (Unix epoch), cached per day, for the position found by "dessert locate".
 
 Output: "<rise> <set>". Used by the zsh prompt to pick day/dusk/night.
-Same low-precision formula as the sundial (sky.js).
 """
 import math
 import os

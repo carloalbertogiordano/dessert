@@ -186,7 +186,7 @@ dessert lockscreen           # optional: on the lock screen too
 - folder icons in the same colours, over [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) if you have it, which is not touched; without it the other icons are those of Breeze
 - [Bibata](https://github.com/ful1e5/Bibata_Cursor) cursors, recoloured
 - sounds: wind, caravan bells, a frame drum and sand
-- two widgets, to add yourself: a system monitor, and a sundial with the real shadow
+- a system monitor widget, to add to the desktop yourself
 
 Some parts wait for you to ask:
 
