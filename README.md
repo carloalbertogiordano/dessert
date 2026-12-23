@@ -107,7 +107,8 @@ At least three hours apart, and each one stays away for three days after you see
 <td width="33%" valign="top"><img src="docs/gallery/cave_of_wonders.jpg" alt="Aladdin and the cave"><br><b>Aladdin and the cave</b><br>He walks in and flies out. With the lamp, and just in time.</td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="docs/gallery/visitors.jpg" alt="The visitors"><br><b>The visitors</b><br>By night. They borrow a goat, have a look at it, and put it back.</td>
+<td width="33%" valign="top"><img src="docs/gallery/visitors.jpg" alt="The visitors"><br><b>The visitors</b><br>By night. They borrow a goat, and its shepherd does not take it well. Then they put it back.</td>
+<td width="33%" valign="top"><img src="docs/gallery/impostor.jpg" alt="The impostor"><br><b>The impostor</b><br>By night. What they put back is not quite a goat.</td>
 </tr>
 </table>
 
@@ -137,7 +138,7 @@ From 24 December to 6 January the three kings cross the desert by night, a littl
 - **Small lives.** Beetles, ants, grasshoppers and scorpions on the sand in front, and a fennec by itself. Caravans, birds and small animals each keep their own time, and they notice each other: the fennec runs from people, storks come down to drink at the oasis and leave when a caravan gets there, the medjay's eagle dives on a fennec, grasshoppers jump away, and whoever walks on the great dune sends the sand sliding down.
 - **A great worm**, rare and always beyond the farthest dunes. It listens for the people of the deep desert, however uneven their step; when it comes out the storks leave, the fennec bolts and the sand slides.
 - **Somebody else's traffic.** A freighter, a small fast ship, a flyer with the wings of an insect, with their lights on at night, and the sand below them lit up. When the flyer goes over a caravan, everybody stops to look.
-- **The visitors**, on some clear nights: they borrow a shepherd's goat, have a look at it, and put it back.
+- **The visitors**, on some clear nights: they borrow a shepherd's goat, have a look at it, and put it back, whatever the shepherd shouts. Or they send down one of their own, dressed as a goat.
 
 ## Install
 
