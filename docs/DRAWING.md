@@ -38,7 +38,8 @@ The bottom row is the size on a 1440p screen. That row decides, not the large on
 - A caravan has a **leader**, a **focal point** with the accent and usually the tallest shape, and a **tail** that ends with somebody small or alone.
 - Uneven distances: two or three close together, then a gap. Only an army keeps step.
 - One small gesture for each caravan: a child beside the mother, a dog ahead, the soldier who cannot keep up.
-- Nobody appears or vanishes in sight: they come in from one side and leave from the other.
+- Nobody appears or vanishes in sight: they come in from one side and leave from the other. No fades either: every step is played. What stays on the sand is covered by the sand (`drift`), a newborn comes out from behind its mother.
+- The number changes at every passage (`sized`): the leader, the accent and whoever is the only one of a kind always come, the others may stay at home or bring a twin.
 
 ## Adding a figure
 

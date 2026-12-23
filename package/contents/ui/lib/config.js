@@ -9,7 +9,7 @@ const SKY = ["clouds", "shooting_stars", "eclipses", "storks", "vulture", "heat_
 
 function all(names) { const o = {}; for (const k of names) o[k] = true; return o }
 function defaults() {
-    return { birthday: "", place: "auto",
+    return { birthday: "", place: "auto", caravan_size: "normal",
              rest: { when_covered: true, on_battery: "saver" },
              frequency: { encounter_every: 7, rare_every_hours: 3, same_rare_after_days: 3 },
              calendar: { magi: true, birthday: true },
@@ -24,7 +24,7 @@ function scalar(s) {
     return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : s === "~" || s === "null" ? "" : s
 }
 const RANGE = { encounter_every: [1, 1000], rare_every_hours: [0, 100000], same_rare_after_days: [0, 100000] }
-const CHOICE = { on_battery: ["full", "slow", "saver", "still"] }
+const CHOICE = { caravan_size: ["small", "normal", "large"], on_battery: ["full", "slow", "saver", "still"] }
 
 // text -> { cfg, notes }
 function parse(text) {
@@ -54,6 +54,8 @@ function dayMonth(s) {
 }
 // "43.84, 10.50" -> [lat, lon]; anything else is a town, or auto
 function coords(s) { const m = s.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$/); return m && Math.abs(m[1]) <= 90 && Math.abs(m[2]) <= 180 ? [Number(m[1]), Number(m[2])] : null }
+// how many travel together, 1 = the usual number: as the settings say, and fewer on battery
+function crowd(cfg, battery) { return { small: 0.65, normal: 1, large: 1.35 }[cfg.caravan_size] * ({ slow: 0.8, saver: 0.65 }[battery] || 1) }
 // is this caravan or scene switched on?
 function wants(cfg, id) { return ![cfg.caravans, cfg.encounters, cfg.rare].some(s => s[id] === false) }
 function rare() { return RARE }

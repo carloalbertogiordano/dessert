@@ -166,6 +166,8 @@ function tracePolyDir(ctx, L, x0, x1) {
     ctx.lineTo(x1, L.crestAt(x1))
 }
 
+// the sand where the caravans walk, lit and in the shade
+function crestSand(o) { const st = lightState(o), lit = duneMix(st.lit, o.horizon, AERIAL[2]), shade = duneMix(duneMix(st.lit, st.shade, st.k * (1 - 0.6 * AERIAL[2])), o.horizon, AERIAL[2]); return [duneMix(lit, shade, 0.22), duneMix(lit, shade, 0.62)] }
 function paintDunes(ctx, W, H, field, o, from, to) {
     const st = o.map ? { lightX: -1e6, rimK: 0, k: 1, map: true } : lightState(o), s = H / 1080
     for (let li = from; li < to && li < field.layers.length; li++) {

@@ -30,7 +30,7 @@ Item {
 
     function follow(a, at, dt) {
         const back = visible; act = a; visible = !a.hide; if (a.hide) return
-        opacity = a.fade === undefined ? 1 : a.fade; dir = a.face ? a.dir * a.face : a.dir; lift = a.lift || 0
+        dir = a.face ? a.dir * a.face : a.dir; lift = a.lift || 0
         lead = at + a.x * k; edge = a.until === undefined ? 1e9 : at + a.until * k
         const run = a.run || 0, even = a.go > 0.97 && Math.abs((a.r === undefined ? run : a.r) - run) < 0.06
         if (even && (!sheeted || Math.abs(run - pace.run) > 0.06)) { pace = { v: Math.max(5, a.v), run: run }; sheeted = true }

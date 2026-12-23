@@ -8,7 +8,7 @@ A living desert for KDE Plasma 6. The sun, the moon and the stars are where they
 
 ## Caravans
 
-One crosses the skyline every five to twelve minutes, at a true walking pace. There are 22 kinds, some much rarer than others.
+One crosses the skyline every five to twelve minutes, at a true walking pace. There are 22 kinds, some much rarer than others. How many travel together changes every time: `caravan_size` sets the measure, and on battery they are fewer.
 
 <table>
 <tr>
@@ -67,7 +67,7 @@ About one passage in seven, somebody meets somebody else.
 <td width="33%" valign="top"><img src="docs/gallery/rescue.jpg" alt="The rescue"><br><b>The rescue</b><br>A man collapses, exhausted. The water carriers see him in time.</td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="docs/gallery/birth.jpg" alt="Born on the way"><br><b>Born on the way</b><br>The herd waits. By dawn there are four more legs, still unsteady.</td>
+<td width="33%" valign="top"><img src="docs/gallery/birth.jpg" alt="Born on the way"><br><b>Born on the way</b><br>The herd waits. Then there are four more legs, still unsteady.</td>
 <td width="33%" valign="top"><img src="docs/gallery/raiders.jpg" alt="The raiders think again"><br><b>The raiders think again</b><br>Three riders cut across the merchants' path, then see the escort coming.</td>
 <td width="33%" valign="top"><img src="docs/gallery/sandstorm.jpg" alt="The sandstorm"><br><b>The sandstorm</b><br>They kneel against the wind and wait for it to pass.</td>
 </tr>
@@ -89,8 +89,8 @@ At least three hours apart, and each one stays away for three days after you see
 <td width="33%" valign="top"><img src="docs/gallery/duel.jpg" alt="The duel"><br><b>The duel</b><br>Two riders, a single pass. The horse comes back to look for its rider.</td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="docs/gallery/too_late.jpg" alt="Nobody came in time"><br><b>Nobody came in time</b><br>It happens rarely. Those who arrive later stop by the stones.</td>
-<td width="33%" valign="top"><img src="docs/gallery/fallen_camel.jpg" alt="The one that does not get up"><br><b>The one that does not get up</b><br>The camel sinks to the ground. Its owner stays as long as possible.</td>
+<td width="33%" valign="top"><img src="docs/gallery/too_late.jpg" alt="Nobody came in time"><br><b>Nobody came in time</b><br>It happens rarely. Those who arrive later cover him with stones, one by one.</td>
+<td width="33%" valign="top"><img src="docs/gallery/fallen_camel.jpg" alt="The one that does not get up"><br><b>The one that does not get up</b><br>The camel sinks to the ground. Its owner stays as long as possible, then the sand comes.</td>
 <td width="33%" valign="top"><img src="docs/gallery/sunbather.jpg" alt="The sunbather"><br><b>The sunbather</b><br>By day only. Nobody knows where he comes from, or where he expects to find the sea.</td>
 </tr>
 <tr>
@@ -121,7 +121,7 @@ From 24 December to 6 January the three kings cross the desert by night, a littl
 - **Sun, Moon and stars** are where they are in your sky, with the Moon's real phase. Shooting stars multiply on the nights of the real meteor showers.
 - **Clouds, wind and rain** follow the weather at your place, in its own time zone.
 - **The dunes** move with the real wind, day after day. Strong wind lifts the sand.
-- **An oasis** is born after a day of real heavy rain, and dries up in about 40 days.
+- **An oasis** is born after a day of real heavy rain, and dries up in about 40 days. While there is water, every caravan stops to drink.
 - **Storks, a vulture, dust devils, heat shimmer** and, at night, a camp around the fire.
 
 ## Install
@@ -145,6 +145,7 @@ On GNOME 50 there is an experimental version, in the [`gnome` branch](https://gi
 
 ```yaml
 birthday: 14/05
+caravan_size: normal # small, normal, large
 place: auto          # or "Lucca", or "43.84, 10.50"
 rest:
   on_battery: saver  # full, slow, saver, still
@@ -186,7 +187,7 @@ What the compositor and the graphics chip spend is not in the table. To use less
 |---|---|---|
 | `full` | all | Nothing changes: the saver is off |
 | `slow` | half | Everything |
-| `saver` (default) | half, a quarter or less when nobody is crossing | Only the merchants, the clouds and the night camp. No other caravans, scenes, animals or blowing sand |
+| `saver` (default) | half, a quarter or less when nobody is crossing | Only the merchants, fewer of them, the clouds and the night camp. No other caravans, scenes, animals or blowing sand |
 | `still` | none | A still picture, once whoever is crossing has gone. Sun, sky and weather are still updated |
 
 The three kings and your birthday are kept in `slow` and `saver`.
