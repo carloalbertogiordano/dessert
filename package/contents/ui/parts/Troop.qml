@@ -48,7 +48,7 @@ Item {
         Baked {
             required property var modelData
             required property int index
-            readonly property real q: troop.k * troop.fine
+            readonly property real q: troop.k * (modelData.w < 130 ? 1.6 : troop.fine)      // the small ones are cheap, and show every jag
             width: Math.ceil(modelData.cols * modelData.w * q); height: Math.ceil(modelData.frames / modelData.cols * modelData.h * q)
             key: q + troop.light + troop.dir
             delay: 1 + 60 * index      // one at a time: no hiccup

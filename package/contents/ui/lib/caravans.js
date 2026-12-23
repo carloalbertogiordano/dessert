@@ -242,23 +242,23 @@ function paintFennec(ctx, P, o, k, col, tw, x, run, seed) {
 const BEASTS = {
     horse: { s: 1, reach: 16, col: [88, 48, 32], tail: "long", mane: true, thick: 1 },
     grey: { s: 1, reach: 16, col: [255, 238, 214], tail: "long", mane: true, thick: 1 },
-    donkey: { s: 0.74, reach: 11, col: [120, 104, 92], tail: "tuft", ears: 17, thick: 1.05, low: 9 },
+    donkey: { s: 0.74, reach: 13, col: [120, 104, 92], tail: "tuft", ears: 17, thick: 1.05, low: 9 },
     oryx: { s: 0.84, body: ORYX, reach: 13, col: [255, 232, 196], tail: "tuft", horns: "long", thick: 0.85, low: 3, legs: [96, 62, 46] },
-    calf: { s: 0.52, body: ORYX, reach: 9, col: [196, 158, 120], tail: "tuft", horns: "bud", thick: 0.9, legs: [120, 82, 60] },
-    goat: { s: 0.44, body: GOAT, reach: 7, col: [62, 42, 34], tail: "up", horns: "back", thick: 1.15, shag: true },
-    goat2: { s: 0.42, body: GOAT, reach: 7, col: [206, 188, 164], tail: "up", horns: "back", thick: 1.15, shag: true },
-    kid: { s: 0.27, body: GOAT, reach: 5, col: [170, 130, 96], tail: "up", thick: 1.1 },
+    calf: { s: 0.52, body: ORYX, reach: 13, col: [196, 158, 120], tail: "tuft", horns: "bud", thick: 0.9, legs: [120, 82, 60] },
+    goat: { s: 0.44, body: GOAT, reach: 14, col: [62, 42, 34], tail: "up", horns: "back", thick: 1.15, shag: true },
+    goat2: { s: 0.42, body: GOAT, reach: 14, col: [206, 188, 164], tail: "up", horns: "back", thick: 1.15, shag: true },
+    kid: { s: 0.27, body: GOAT, reach: 16, col: [170, 130, 96], tail: "up", thick: 1.1 },
     gazelle: { s: 0.44, body: GAZELLE, reach: 11, col: [150, 92, 56], tail: "tuft", horns: "lyre", thick: 0.75, belly: [236, 218, 190] },
     fennec: { s: 0.33, reach: 9, col: [218, 168, 106], legs: [196, 146, 94], hip: [40, 38], bone: [21, 20], piv: [20, 50], drop: 27, lw: 0.75, paint: paintFennec },
     dog: { s: 0.44, reach: 13, col: [232, 192, 150], legs: [226, 184, 142], hip: [58, 50], bone: [30.5, 27], piv: [26, 64], drop: 40, lw: 0.68, paint: paintSaluki }
 }
 function paintBeast(ctx, x, o, walked, e, top, seed) {
     const b = BEASTS[e], k = o.k * b.s, dir = o.dir, g = o.ground, phase = (o.gait === undefined ? walked / ((1 + (o.run || 0) * 0.55) * STANCE / (STANCE - 0.27 * (o.run || 0))) : o.gait) / (2 * b.reach / STANCE * k) + seed
-    const go = o.go === undefined ? 1 : o.go, run = o.run || 0, stance = STANCE - 0.27 * run, reach = b.reach * (1 + 0.55 * run)
+    const go = o.go === undefined ? 1 : o.go, run = o.run || 0, stance = STANCE - 0.27 * run, reach = b.reach * (1 + 0.55 * run), sway = Math.min(1, b.s * b.reach / 8)      // quick little steps rock the body less: else it trembles
     const col = tint(o, b.col), legCol = tint(o, b.legs || lifeMix(b.col, [30, 18, 14], 0.35)), far = lifeMix(legCol, o.dark, 0.45)
-    const yb = g(x - dir * 28 * k), yf = g(x + dir * 28 * k), pitch = Math.atan2(yf - yb, 56 * k) * 0.8 + 0.012 * Math.sin(4 * Math.PI * phase) + run * 0.13 * Math.sin(2 * Math.PI * (phase - 0.15)) + 0.2 * (o.neck || 0) * (1 - (o.sit || 0))
+    const yb = g(x - dir * 28 * k), yf = g(x + dir * 28 * k), pitch = Math.atan2(yf - yb, 56 * k) * 0.8 + 0.012 * sway * Math.sin(4 * Math.PI * phase) + run * 0.13 * Math.sin(2 * Math.PI * (phase - 0.15)) + 0.2 * (o.neck || 0) * (1 - (o.sit || 0))
     const sit = o.sit || 0, neck = o.neck || 0, piv = b.piv || [26, 58], lw = b.lw || 1
-    const y = (yb + yf) / 2, bob = 0.9 * Math.sin(4 * Math.PI * phase) + run * 7 * Math.sin(2 * Math.PI * (phase + 0.1)), nod = 2.4 * Math.sin(4 * Math.PI * phase + 0.6) - (b.low || 0), cp = Math.cos(pitch), sp = Math.sin(pitch)
+    const y = (yb + yf) / 2, bob = 0.9 * sway * Math.sin(4 * Math.PI * phase) + run * 7 * Math.sin(2 * Math.PI * (phase + 0.1)), nod = 2.4 * sway * Math.sin(4 * Math.PI * phase + 0.6) - (b.low || 0), cp = Math.cos(pitch), sp = Math.sin(pitch)
     const at = neck => (u, v) => { const w = Math.max(0, (u - 24) / 36) * (1 - neck); if (neck) { const q = lifeBend(u, v, piv[0], piv[1], piv[0] - 3, 18, 2.1 * neck, b.body ? 24 : 13); u = q[0]; v = q[1] } const a = u * k, c = (v + bob * (1 - sit) + w * nod - (b.drop || 36) * sit) * k; return [x + dir * (a * cp + c * sp), y + a * sp - c * cp] }, P = at(neck)
     const leg = (u, v, l1, l2, bend, w, ph) => {
         const p = phase + ph, q = p - Math.floor(p), st = q < stance, m = (q - stance) / (1 - stance), z = m * m * (3 - 2 * m)
