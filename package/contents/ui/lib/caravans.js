@@ -468,7 +468,7 @@ function paintImpostor(ctx, x, o, walked) {
 // each unit: [what, distance behind the one ahead (units), details...]; speed 1 = the pace of a loaded camel; often = how likely it is
 const person = (gap, e) => ({ t: "person", gap: gap, e: e }), camel = (gap, load, rope, size) => ({ t: "camel", gap: gap, load: load, rope: rope !== false, size: size }), beast = (gap, kind, top) => ({ t: "beast", gap: gap, kind: kind, top: top })
 const elephant = (gap, e) => ({ t: "elephant", gap: gap, e: e }), ostrich = (gap, e) => ({ t: "ostrich", gap: gap, e: e }), cart = (gap, e) => ({ t: "cart", gap: gap, e: e }), other = (gap, e) => ({ t: "other", gap: gap, e: e })      // other: draws itself (e.paint) on a sheet with cells of e.box, and has no gestures
-const CORD = 138, BACK = 40      // from the pilot to his prisoner; how much of it he walks back
+const CORD = 138, BACK = 54      // from the pilot to his prisoner; how much of it he walks back
 const man = (robe, scarf, more) => Object.assign({ robe: robe, scarf: scarf }, more)
 const CARAVANS = [
     { id: "merchants", name: "Merchants", text: "Cloth and spices, the owner in the saddle and the guide in front.", often: 5, speed: 1, units: [person(0, man([70, 44, 34], CREAM, { staff: true })), camel(100, LOADS.bales), camel(146, mounted({ robe: INDIGO, scarf: SUN }, true), true, 1.06), person(96, man(OCHRE, CREAM, { size: 0.7 })), camel(72, LOADS.rugs, true, 0.95), camel(178, LOADS.bales), person(88, man([80, 52, 40], INDIGO, { staff: true }))] },
@@ -1519,10 +1519,10 @@ function paintWarden(ctx, x, o, walked, e, seed) {
     g.arm(21, 48, 5.2, S, 1); g.line([[16, 51], [20.5, 48.4]], 5.6, L); if (o.reach) g.arm(18, 34, 5, S, 1)
     ctx.strokeStyle = lifeRgb(L); ctx.lineWidth = 2.8 * g.k; ctx.beginPath(); soft(ctx, g.P, [[17, 74], [27, 65], [22, 48], [27, 30], [17, 20]], true); ctx.stroke(); g.line([[17, 74], [17, 20]], 1.3, o.dark)
 }
-// ---- the pilot: he pulls, stops, goes back, kicks, shouts, and pulls again ----
-// o.pull 0-1: bent over the cords; o.steps, o.stride: how far his own legs have gone, and whether they go; o.leg: the kicking leg, in radians; o.shout 0-1
+// ---- the pilot: he pulls and grumbles, stops, goes back, kicks, shouts, gets his breath back, and pulls again ----
+// o.pull 0-1: bent over the cords; o.steps, o.stride: how far his own legs have gone, and whether they go; o.leg: the kicking leg, in radians; o.shout, o.rant (one arm in the air while he pulls), o.puff (bent, hands on his knees) 0-1
 function paintPilot(ctx, x, o, walked, e) {
-    const pull = o.pull || 0, stride = o.stride || 0, kick = o.leg || 0, shout = o.shout || 0, back = Math.max(0, -kick), fore = Math.max(0, kick), k = o.k * 0.96, y = o.ground(x), beat = Math.sin(o.t * 11), nod = Math.sin(o.t * 7.3)
+    const pull = o.pull || 0, stride = o.stride || 0, kick = o.leg || 0, shout = o.shout || 0, rant = o.rant || 0, puff = o.puff || 0, back = Math.max(0, -kick), fore = Math.max(0, kick), k = o.k * 0.96, y = o.ground(x), beat = Math.sin(o.t * 11), nod = Math.sin(o.t * 7.3)
     const S = tint(o, [112, 110, 66]), s2 = lifeMix(S, o.dark, 0.38), skin = tint(o, [122, 78, 54]), mix = (a, b, q) => a + (b - a) * q, G = (u, v) => [x + o.dir * u * k, y - v * k]
     // legs: the foot on the ground stays where it is while the body goes by, then the heel comes up and it swings ahead
     const L = 66, D = 0.6, ph = (o.steps || 0) / L, foot = (p, rest) => {
@@ -1533,17 +1533,17 @@ function paintPilot(ctx, x, o, walked, e) {
     const leg = (f, col) => { const dx = f[0] - hip[0], dy = f[1] - hip[1], d = Math.min(39.9, Math.hypot(dx, dy)), a = Math.atan2(dx, -dy) + Math.acos(d / 40), K = [hip[0] + 20 * Math.sin(a), hip[1] - 20 * Math.cos(a)]
         limb(ctx, G, [hip, K], 10.5, 8.4, k, col); limb(ctx, G, [K, f], 8.4, 6, k, col); const c = Math.cos(f[2]), n = Math.sin(f[2]); stroke(ctx, G, [[f[0] - 1.5 * c, f[1] - 1.5 * n - 0.8], [f[0] + 7 * c, f[1] + 7 * n - 0.8]], 5 * k, o.dark) }
     // the trunk turns about the hips, all in one piece; the head sits on it and turns by itself
-    const turned = (at, a) => (u, v) => G(at[0] + u * Math.cos(a) + v * Math.sin(a), at[1] - u * Math.sin(a) + v * Math.cos(a)), th = 0.04 + 0.62 * pull + 0.03 * pull * stride * Math.cos(4 * Math.PI * ph) + (0.26 + 0.05 * beat) * shout + 0.22 * back - 0.42 * fore, P = turned(hip, th)
-    const neck = [hip[0] + 28 * Math.sin(th), hip[1] + 28 * Math.cos(th)], H = turned(neck, 0.3 * th + 0.14 * pull + (0.1 + 0.16 * nod) * shout), fill = (Q, col, path) => { ctx.fillStyle = lifeRgb(col); lifePath(ctx, Q, path) }
+    const turned = (at, a) => (u, v) => G(at[0] + u * Math.cos(a) + v * Math.sin(a), at[1] - u * Math.sin(a) + v * Math.cos(a)), th = 0.04 + 0.62 * pull + 0.03 * pull * stride * Math.cos(4 * Math.PI * ph) + (0.26 + 0.05 * beat) * shout + 0.22 * back - 0.42 * fore + (0.62 + 0.07 * Math.sin(o.t * 5.5)) * puff - 0.1 * rant, P = turned(hip, th)
+    const neck = [hip[0] + 28 * Math.sin(th), hip[1] + 28 * Math.cos(th)], H = turned(neck, 0.3 * th + 0.14 * pull + (0.1 + 0.16 * nod) * shout + (0.12 * nod - 0.25) * rant), fill = (Q, col, path) => { ctx.fillStyle = lifeRgb(col); lifePath(ctx, Q, path) }
     // arms: upper and lower angle, from hanging down; at rest, on the cord, in the air
-    const free = 1 - pull - shout, sw = Math.sin(2 * Math.PI * ph) * stride, hand = (a, b) => [[13 * Math.sin(a), 23 - 13 * Math.cos(a)], [13 * Math.sin(a) + 12 * Math.sin(b), 23 - 13 * Math.cos(a) - 12 * Math.cos(b)]], arm = (h, col) => { limb(ctx, P, [[0, 23], h[0]], 6.6, 5.6, k, col); limb(ctx, P, [h[0], h[1]], 5.6, 4.4, k, col); disc(ctx, P, h[1][0], h[1][1], 2.9 * k, skin) }
-    const far = hand((0.15 + 0.3 * sw + 0.7 * back) * free + 0.8 * pull + (1.75 - 0.5 * beat) * shout, (0.5 + 0.3 * sw + 0.7 * back) * free + 2.3 * pull + (2.5 - 0.75 * beat) * shout), near = hand((0.05 - 0.35 * sw - 0.9 * fore) * free + 0.5 * pull + (2.2 + 0.6 * beat) * shout, (0.35 - 0.35 * sw - 0.6 * fore) * free + 2.55 * pull + (2.8 + 0.7 * beat) * shout)
-    const from = [mix(far[1][0], -2, shout), mix(far[1][1], 4, shout)], hold = P(mix(from[0], -8.5, pull), mix(from[1], 21, pull))      // the cord: over the shoulder, in the far hand, or in the belt while he shouts
+    const free = Math.max(0, 1 - pull - shout - puff), grip = pull * (1 - rant), sw = Math.sin(2 * Math.PI * ph) * stride, hand = (a, b) => [[13 * Math.sin(a), 23 - 13 * Math.cos(a)], [13 * Math.sin(a) + 12 * Math.sin(b), 23 - 13 * Math.cos(a) - 12 * Math.cos(b)]], arm = (h, col) => { limb(ctx, P, [[0, 23], h[0]], 6.6, 5.6, k, col); limb(ctx, P, [h[0], h[1]], 5.6, 4.4, k, col); disc(ctx, P, h[1][0], h[1][1], 2.9 * k, skin) }
+    const far = hand((0.15 + 0.3 * sw + 0.7 * back) * free + 0.8 * pull + (1.75 - 0.5 * beat) * shout + 0.75 * puff, (0.5 + 0.3 * sw + 0.7 * back) * free + 2.3 * pull + (2.5 - 0.75 * beat) * shout + 0.35 * puff), near = hand((0.05 - 0.35 * sw - 0.9 * fore) * free + 0.5 * grip + (2.2 + 0.6 * beat) * shout + 0.6 * puff + (1.5 + 0.35 * nod) * rant * pull, (0.35 - 0.35 * sw - 0.6 * fore) * free + 2.55 * grip + (2.8 + 0.7 * beat) * shout + 0.2 * puff + (2.3 + 0.7 * beat) * rant * pull)
+    const from = [mix(far[1][0], -2, shout), mix(far[1][1], 4, shout)], hold = P(mix(from[0], -6, pull), mix(from[1], 22, pull))      // the cord: over the shoulder, in the far hand, or in the belt while he shouts
     arm(far, s2); leg(legs[0], s2); leg(legs[1], S)
     fill(P, S, [[-7, 26], [-8.8, 17, -7.4, 8, -7, -2], [-2, -5, 3, -5, 6.8, -2], [7.2, 8, 9.2, 18, 7, 26], [3, 30, -3, 30, -7, 26]])
     fill(P, s2, [[-7, 26], [-8.8, 17, -7.4, 8, -7, -2], [-3.5, -2], [-3.8, 10, -4.2, 20, -2, 28.5]]); stroke(ctx, P, [[-6.6, 4], [6.8, 4]], 2.6 * k, o.dark); stroke(ctx, P, [[4.6, 26], [6, 6]], 2.2 * k, tint(o, SALT))
     fill(H, skin, [[-3.6, -3], [-3.6, 3, -5, 7, -4.6, 15], [8, 15], [9.4, 11, 9.4, 6, 7.6, 3], [5.5, 1.4, 3.8, 1.6, 3.8, -3]]); fill(H, o.dark, [[-5.2, 9], [-5.8, 14], [-5.2, 19], [8, 19.6], [8.8, 15.2], [1, 14.4], [-1.5, 11]])
-    if (pull > 0.4) { const n = near[1], a = P(n[0], n[1]), b = P(-1, 31), c = hold; ctx.strokeStyle = lifeRgb(o.dark); ctx.lineWidth = 1.8 * k; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(b[0], b[1], c[0], c[1]); ctx.stroke() }
+    if (pull > 0.4) { const n = far[1], a = P(n[0], n[1]), b = P(-1, 31), c = hold; ctx.strokeStyle = lifeRgb(o.dark); ctx.lineWidth = 1.8 * k; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(b[0], b[1], c[0], c[1]); ctx.stroke() }
     arm(near, S)
     return { head: hold, back: hold }
 }
@@ -1570,21 +1570,25 @@ function paintCaptive(ctx, x, o, walked, e) {
     const T = P(74, 13); for (const p of [[14, 17], [25, 12], [17, 5]]) { const q = P(p[0], p[1]); ctx.strokeStyle = lifeRgb(o.dark); ctx.lineWidth = 1.6 * k; ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(T[0], T[1]); ctx.stroke() }
     return { head: T, back: T }
 }
-// the walk of the two: every few hundred units he has had enough. s: seconds since he stopped, two kicks or one
+// the walk of the two. He grumbles as he pulls, and once, a third of the way across, he has had enough. FIT: how that goes, in seconds from when he stops
+// go: [from, to, where he is then: 0 at his end of the cord, 1 beside it]; turn: when he looks the other way; kick: [when, how long]; shout, puff: [from, to]
+const FIT = { go: [[2.6, 3.7, 1], [9.5, 10.3, 0.5], [10.9, 11.6, 1], [13.6, 15, 0]], turn: [0.8, 9.2, 10.5, 13.3], kick: [[3.9, 1], [5.1, 0.8], [11.8, 1]], shout: [[1.3, 2.7], [6, 7.3], [12.8, 13.5]], puff: [[7.4, 9.1]], end: 15 }
 function haul(c) {
-    const V = PACE * 1.25, back = BACK / 32, EVERY = [340, 560, 430, 640, 500], swing = (s, at) => { const q = s - at; return q < 0 || q > 1.2 ? 0 : q < 0.45 ? -lifeStep(q, 0, 0.45) : q < 0.8 ? -1 + 2.05 * lifeStep(q, 0.45, 0.64) : 1.05 * (1 - lifeStep(q, 0.8, 1.2)) }
+    const V = PACE * 1.25, F = FIT, sum = (L, f) => L.reduce((a, q) => a + f(q), 0), hold = (s, r, a, b) => lifeStep(s, a, a + r) * (1 - lifeStep(s, b - r, b))
+    const swing = (s, at, d) => { const q = (s - at) / d; return q < 0 || q > 1.2 ? 0 : q < 0.45 ? -lifeStep(q, 0, 0.45) : q < 0.8 ? -1 + 2.05 * lifeStep(q, 0.45, 0.64) : 1.05 * (1 - lifeStep(q, 0.8, 1.2)) }
     return { id: c.id, long: 40, enter: A => { A[0].x = edge(A); return 0 },
         start: W => { const a = newActor(c, 0, 1, { v: V, quick: 2.6, steps: 0 }); a.me = { pull: 1, stride: 1, steps: 0 }; a.it = { drag: 1 }; a.pose = i => i ? a.it : a.me; return [a] },
-        step: (A, t, dt) => { const a = A[0]; if (A.next === undefined) { A.next = A.left + 420; A.n = 0; A.s = -1 }
-            if (A.s < 0 && a.x > A.next && a.x < A.right - 120) { A.s = 0; A.two = A.n % 3 !== 1 }
-            const s = A.s, k1 = 1.7 + back, end = k1 + (A.two ? 6.4 : 3.7), home = end + 0.7 + back, busy = s >= 0, was = a.x
-            actor(a, busy ? 0 : V, dt); if (busy && (A.s += dt) > home + 0.5) { A.s = -1; A.next = a.x + EVERY[A.n++ % EVERY.length] }
-            const off = busy ? BACK * (lifeStep(s, 1.6, 1.6 + back) - lifeStep(s, end + 0.6, end + 0.6 + back)) : 0, walk = Math.abs(off - (a.off || 0)); a.off = off
-            const hits = [k1 + 0.58].concat(A.two ? k1 + 3.58 : []), last = hits.filter(h => s > h).pop(), talk = (p, q) => lifeStep(s, p, p + 0.35) * (1 - lifeStep(s, q - 0.35, q))
-            a.steps += walk + a.x - was; const pace = Math.min(1, walk / dt / 14 + a.go)
-            a.me = { dir: busy && s > 0.95 && s < end ? -1 : 1, dx: -off, steps: a.steps, stride: (a.me.stride || 0) + (pace - (a.me.stride || 0)) * Math.min(1, dt * 7), pull: busy ? 1 - lifeStep(s, 0.1, 0.8) + lifeStep(s, home - 0.3, home + 0.5) : 1,
-                leg: busy ? swing(s, k1) + (A.two ? swing(s, k1 + 3) : 0) : 0, shout: busy ? talk(k1 + 1.15, k1 + (A.two ? 2.95 : 3.6)) + (A.two ? talk(k1 + 4.15, end) : 0) : 0 }
-            a.it = { drag: Math.max(0.01, a.go), jolt: last === undefined || !busy ? 0 : lifeStep(s, last, last + 0.08) * Math.exp(-(s - last) * 2.6) } } }
+        step: (A, t, dt) => { const a = A[0]; if (A.stop === undefined) { A.stop = A.left + 0.35 * (A.right - A.left); A.done = false; A.s = -1 }
+            if (!A.done && a.x > A.stop) { A.s = 0; A.done = true }
+            const s = A.s, busy = s >= 0, was = a.x; let off = 0, at = 0
+            actor(a, busy ? 0 : V, dt); if (busy && (A.s += dt) > F.end + 0.5) A.s = -1
+            if (busy) for (const [p, q, to] of F.go) { off += (to - at) * BACK * lifeStep(s, p, q); at = to }
+            const walk = Math.abs(off - (a.off || 0)), last = busy ? F.kick.map(q => q[0] + 0.58 * q[1]).filter(h => s > h).pop() : undefined; a.off = off
+            a.steps += walk + a.x - was; const pace = Math.min(1, walk / dt / 14 + a.go), gone = a.x - A.stop, far = gone < 0 ? gone + 260 : gone > 180 ? (gone - 180) % 420 : 0      // the grumbling: not just before the fit, nor right after
+            a.me = { dir: busy && F.turn.filter(q => s > q).length % 2 ? -1 : 1, dx: -off, steps: a.steps, stride: (a.me.stride || 0) + (pace - (a.me.stride || 0)) * Math.min(1, dt * 7), pull: busy ? 1 - lifeStep(s, 0.1, 0.7) + lifeStep(s, F.end - 0.3, F.end + 0.5) : 1,
+                rant: busy ? 0 : lifeStep(far, 0, 14) * (1 - lifeStep(far, 90, 104)) + lifeStep(far, 170, 184) * (1 - lifeStep(far, 230, 244)),
+                leg: busy ? sum(F.kick, q => swing(s, q[0], q[1])) : 0, shout: busy ? sum(F.shout, q => hold(s, 0.3, q[0], q[1])) : 0, puff: busy ? sum(F.puff, q => hold(s, 0.45, q[0], q[1])) : 0 }
+            a.it = { drag: Math.max(0.01, a.go), jolt: last === undefined ? 0 : lifeStep(s, last, last + 0.08) * Math.exp(-(s - last) * 2.6) } } }
 }
 // what hangs from the eagle's claws; x, y: where the claws hold it
 function paintPrey(ctx, x, y, k, o) {
