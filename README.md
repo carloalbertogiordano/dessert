@@ -137,6 +137,7 @@ From 24 December to 6 January the three kings cross the desert by night, a littl
 - **Small lives.** Beetles, ants, grasshoppers and scorpions on the sand in front, and a fennec by itself. Caravans, birds and small animals each keep their own time, and they notice each other: the fennec runs from people, storks come down to drink at the oasis and leave when a caravan gets there, the medjay's eagle dives on a fennec, grasshoppers jump away, and whoever walks on the great dune sends the sand sliding down.
 - **A great worm**, rare and always beyond the farthest dunes. It listens for the people of the deep desert, however uneven their step; when it comes out the storks leave, the fennec bolts and the sand slides.
 - **Somebody else's traffic.** A freighter, a small fast ship, a flyer with the wings of an insect, with their lights on at night. When the flyer goes over a caravan, everybody stops to look.
+- **A boy with a sign** runs in, twice a day at most, when a newer version is out (see [Privacy](#privacy)). `git pull && ./install.sh` sends him home.
 - **The visitors**, on some clear nights: they borrow a shepherd's goat, have a look at it, and put it back.
 
 ## Install
@@ -176,7 +177,7 @@ It understands only what the example shows: sections one level deep and `key: va
 dessert show                 # the names
 dessert show forty_thieves
 dessert show nomads:front    # how far away: far, middle, near, front
-dessert show ship:thopter     # or worm, storks, insects, fennec
+dessert show ship:thopter     # or worm, storks, insects, fennec, update
 dessert show magi:6          # the seventh night; magi:off goes back to the real date
 ```
 
@@ -213,6 +214,7 @@ The three kings and your birthday are kept in `slow` and `saver`.
 
 - **Open-Meteo** receives the coordinates, rounded to about 1 km, to answer with the weather and the time zone. If you write a town in `place`, it also receives that name.
 - **GeoClue** finds the position from nearby WiFi networks, through the service your distribution has chosen. With `place` set, it is not used.
+- **GitHub** is asked once a day, for each screen, for one small public file, [`package/metadata.json`](package/metadata.json), to read the version number in it. The request carries nothing about you or this computer; like any web server, GitHub sees the address it comes from. If your version is older, a boy runs in with a sign; nothing is downloaded or installed. `check_updates: false` in the settings turns it off.
 - Nothing else leaves the computer.
 
 ## Development

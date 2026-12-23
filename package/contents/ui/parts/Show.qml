@@ -137,6 +137,7 @@ Item {
             if (a === "magi") { root.magiTry = b === undefined || b === "" ? -1 : Number(b); return }
             if (a === "storks") { if (!storks.flying) storks.start(true); return }
             if (a === "worm") { worm.start(); return }
+            if (a === "update") { root.asked = true; herald.start(); return }
             if (a === "ship") { ships.start(b); return }
             if (a === "insects") { bugs.start(); bugs.start(); return }
             if (a === "fennec") { fennec.start(b === undefined ? undefined : Math.min(2, Math.max(0, Dunes.planeNamed(b)))); return }
