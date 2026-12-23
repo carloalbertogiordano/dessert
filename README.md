@@ -65,7 +65,36 @@ One crosses the desert every five to twelve minutes, on foot, without hurry: far
 </tr>
 </table>
 
-By night they rest around the fire. With `caravans_at_night: true` in the [settings](#settings) all of them travel by night too, half as often as by day, each with lights of its own: torches for the horsemen, a candle for every pilgrim, coloured lanterns for the wedding, glowing slabs of salt, a string of lamps on the elephants, fireflies and shining eyes for the wild animals.
+### By night
+
+![The royal procession by night](docs/night.jpg)
+
+By night they rest around the fire. With `caravans_at_night: true` in the [settings](#settings) all 27 travel by night too, half as often as by day, each with lights of its own.
+
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/wedding_night.jpg" alt="Wedding, by night"><br><b>Wedding</b><br>Coloured paper lanterns, and the palanquin lit from within.</td>
+<td width="33%" valign="top"><img src="docs/gallery/army_night.jpg" alt="Army, by night"><br><b>Army</b><br>A torch every third spear.</td>
+<td width="33%" valign="top"><img src="docs/gallery/horsemen_night.jpg" alt="Horsemen, by night"><br><b>Horsemen</b><br>Torches on the lances.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/elephants_night.jpg" alt="The king's elephants, by night"><br><b>The king's elephants</b><br>Strings of little lamps.</td>
+<td width="33%" valign="top"><img src="docs/gallery/salt_night.jpg" alt="Salt caravan, by night"><br><b>Salt caravan</b><br>The slabs glow like lamps of salt.</td>
+<td width="33%" valign="top"><img src="docs/gallery/pilgrims_night.jpg" alt="Pilgrims, by night"><br><b>Pilgrims</b><br>A candle each.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/gods_night.jpg" alt="The gods, by night"><br><b>The gods</b><br>A halo each, of their own colour.</td>
+<td width="33%" valign="top"><img src="docs/gallery/deep_desert_night.jpg" alt="People of the deep desert, by night"><br><b>People of the deep desert</b><br>Blue lights that float behind them.</td>
+<td width="33%" valign="top"><img src="docs/gallery/medjay_night.jpg" alt="The medjay, by night"><br><b>The medjay</b><br>Blue lanterns.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/oryx_night.jpg" alt="Oryx, by night"><br><b>Oryx</b><br>No lamps: eyes that shine, and fireflies.</td>
+<td width="33%" valign="top"><img src="docs/gallery/shepherd_night.jpg" alt="Shepherd and flock, by night"><br><b>Shepherd and flock</b><br>A lantern in front, one behind, fireflies over the goats.</td>
+<td width="33%" valign="top"><img src="docs/gallery/water_carriers_night.jpg" alt="Water carriers, by night"><br><b>Water carriers</b><br>Lanterns of green glass.</td>
+</tr>
+</table>
+
+After dark they keep off the middle dunes, where the camp and the three kings are.
 
 ## Encounters
 
@@ -211,7 +240,7 @@ On GNOME 50 there is an experimental version, in the [`gnome` branch](https://gi
 ```yaml
 birthday: 14/05
 caravan_size: normal # small, normal, large
-caravans_at_night: true # off by default: all of them, all night long
+caravans_at_night: true # off by default: all of them, half as often as by day
 place: auto          # or "Lucca", or "43.84, 10.50"
 rest:
   on_battery: saver  # full, slow, saver, still
@@ -226,26 +255,28 @@ It understands only what the example shows: sections one level deep and `key: va
 ```sh
 dessert show                 # the names
 dessert show forty_thieves
-dessert show nomads:front    # how far away: far, middle, near, front
+dessert show nomads:front    # how far away: far, middle, near, front. After dark with their lights on, if caravans_at_night is
 dessert show ship:thopter     # or worm, storks, insects, fennec, update
 dessert show magi:6          # the seventh night; magi:off goes back to the real date
 ```
 
 ## Resource use
 
-CPU time of `plasmashell` (panels and widgets included), as a share of **one core**, with the wallpaper visible on two screens at once (2560×1440 and 1920×1080). Core i7-1360P with 16 threads, Plasma 6.8 on Wayland. Seven-second samples, so take them as an order of magnitude.
+CPU time of `plasmashell` (panels and widgets included), as a share of **one core**, with the wallpaper visible on two screens at once (2560×1440 and 1920×1080). Core i7-1360P with 16 threads, Plasma 6.8 on Wayland. Three or four samples of seven seconds each, so take them as an order of magnitude. The first line is from an earlier version.
 
 | On screen | One core | Whole processor |
 |---|---:|---:|
 | Both screens covered: only the caravan goes on, one step a second | 2% | 0.1% |
-| A caravan, whichever it is | 21% | 1.3% |
-| Two caravans meeting | 24% | 1.5% |
-| The forty thieves, for under a minute | 34–53% | 2–3% |
+| Night, nobody on the way: stars and the camp fire | 11% | 0.7% |
+| A caravan by night, with its lights | 12–13% | 0.8% |
+| A caravan by day, whichever it is | 17% | 1.1% |
+| Two caravans meeting | 18% | 1.1% |
+| The forty thieves, for under a minute | 30–96% | 2–6% |
 
 What the compositor and the graphics chip spend is not in the table. To use less:
 
 - `rest: when_covered` is on: under a maximised or full screen window everything rests. Only who is on the way goes on, one step a second and with their legs still, so that they are where they should be when you uncover the desktop. If you can see the desert through that window (a translucent terminal), name the app in `see_through`, or they will seem to move in jerks. What you ask for with `dessert show` is always played.
-- Every caravan is painted once, in all its poses, and then moved by the graphics chip: a rich one costs as much as a plain one. Encounters work the same way; whoever stops or makes a gesture is painted again on a small canvas, only when the pose changes.
+- Every caravan is painted once, in all its poses, and then moved by the graphics chip: a rich one costs as much as a plain one. The lamps they carry by night are painted there too. Encounters work the same way; whoever stops or makes a gesture is painted again on a small canvas, only when the pose changes.
 
 ### On battery
 
@@ -255,7 +286,7 @@ What the compositor and the graphics chip spend is not in the table. To use less
 |---|---|---|
 | `full` | all | Nothing changes: the saver is off |
 | `slow` | half | Everything |
-| `saver` (default) | half, a quarter or less when nobody is crossing | Only the merchants, fewer of them, the clouds and the night camp. No other caravans, scenes, animals or blowing sand |
+| `saver` (default) | half, a quarter or less when nobody is crossing | Only the merchants, fewer of them (by night too with `caravans_at_night`), the clouds and the night camp. No other caravans, scenes, animals or blowing sand |
 | `still` | none | A still picture, once whoever is crossing has gone. Sun, sky and weather are still updated |
 
 The three kings and your birthday are kept in `slow` and `saver`.
