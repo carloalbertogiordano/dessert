@@ -4,7 +4,7 @@ const ui = new URL("../package/contents/ui/", import.meta.url)
 const read = f => fs.readFileSync(new URL("lib/" + f, ui), "utf8").replace(".pragma library", "")
 const names = s => [...s.matchAll(/^(?:function|const) (\w+)/gm)].map(m => m[1]).concat([...s.matchAll(/, ([A-Z]+) = /g)].map(m => m[1]))
 const lib = (f, want) => new Function(read(f).replace(/^\.import "(.*)" as (\w+)$/gm, (_, g, as) => `const ${as} = (() => { ${read(g)}; return { ${names(read(g))} } })()`) + `;return {${want}}`)()
-const C = lib("config.js", "defaults,crowd,parse,dayMonth,coords,wants,CARAVANS,ENCOUNTERS,RARE"), T = lib("caravans.js", "groups,scenes,oasisStart,magiNight,feast,BEASTS,cast,sheetFrame,merchants,poseOf,begin,run,gone,bounds,swing,LOADS,accents,sized,halt,close"), S = lib("sky.js", "eclipse"), D = lib("dunes.js", "makeDunes,findBasin,poolPlane,planes,planeNamed,pickPlane,strips")
+const C = lib("config.js", "defaults,crowd,parse,dayMonth,coords,wants,CARAVANS,ENCOUNTERS,RARE"), T = lib("caravans.js", "groups,scenes,oasisStart,magiNight,feast,BEASTS,cast,sheetFrame,merchants,poseOf,begin,run,gone,bounds,swing,LOADS,accents,sized,halt,close,called"), S = lib("sky.js", "eclipse"), D = lib("dunes.js", "makeDunes,findBasin,poolPlane,planes,planeNamed,pickPlane,strips")
 const example = C.parse(fs.readFileSync(new URL("../config.example.yaml", import.meta.url), "utf8"))
 assert.deepEqual(example.notes, []); assert.deepEqual(example.cfg, C.defaults(), "the example file shows the defaults")
 const r = C.parse('birthday: 1990-05-14   # me\nplace: "Lucca"\nrare:\n  duel: no\nfrequency:\n  encounter_every: 0\n  rare_every_hours: 1.5\nnonsense: 3\nrest:\n  on_battery: fast\nbroken line\n')
@@ -35,7 +35,8 @@ for (const [W, H] of [[1366, 768], [1920, 1080], [2560, 1440]]) for (let m = 0, 
     if (was !== null && Math.abs(b.x - was) > W * 0.05) assert(++hops <= 3, "the lake hops"); was = b.x }
 // whatever the width: no actor ever jumps, appears or vanishes in sight, no gesture snaps, and in the end everyone has left
 const HALTS = T.groups().filter(g => !g.dry).map(g => Object.assign(T.halt(g, D.planes()[1].haste), { id: "halt " + g.id }))
-for (const e of T.scenes().concat(HALTS)) for (const [left, right] of [[-300, 1900], [-900, 4000], [-2900, 2000]]) { const A = T.begin(e, 1600, left, right), dt = 0.05, was = new Map(); let t = A.from; const cast = A.length
+const HAUL = T.called("pilot").scene(T.called("pilot"))
+for (const e of T.scenes().concat(HALTS, HAUL)) for (const [left, right] of [[-300, 1900], [-900, 4000], [-2900, 2000]]) { const A = T.begin(e, 1600, left, right), dt = 0.05, was = new Map(); let t = A.from; const cast = A.length
     const seen = a => !a.hide && a.x > left - 60 && a.x < right + 60, say = (m, a) => `${e.id}, ${left}..${right}: ${a?.c?.id ?? ""} ${m} at ${t.toFixed(1)}`
     A.forEach(a => assert(!(a.c || a.walks) || !seen(a), say("starts in sight", a)))
     for (; !(t > e.long && T.gone(A)); t += dt) { assert(t < e.long + 400, say("never ends"))
@@ -65,6 +66,13 @@ for (const c of T.groups()) {
     if (people && !light) assert.ok(n >= 1, c.id + " has no accent"); if (!["wedding", "royal_procession"].includes(c.id)) assert.ok(n <= 2, c.id + " has " + n + " accents")
     const gaps = c.units.slice(1).map(u => u.gap); if (gaps.length > 3) assert.ok(new Set(gaps).size > 2, c.id + " walks at even distances")
 }
+// the pilot: he goes back to his prisoner and returns step by step, kicks it only from close by, and never while he walks
+for (const right of [1900, 3900]) { const A = T.begin(HAUL, 1600, -900, right); let was = null, kicks = 0, up = false
+    for (let t = 0; !(t > HAUL.long && T.gone(A)); t += 0.05) { T.run(HAUL, A, t, 0.05, 1600); const m = A[0].me, it = A[0].it
+        if (was) { assert(Math.abs(m.dx - was.dx) < 3.2 && Math.abs(m.pull - was.pull) < 0.25 && Math.abs(m.stride - was.stride) < 0.4 && Math.abs(m.leg - was.leg) < 0.9 && Math.abs((m.shout || 0) - (was.shout || 0)) < 0.35, "the pilot jumps at " + t) }
+        if (Math.abs(m.leg) > 0.1) assert(m.dx < -47 && m.dir === -1 && m.stride < 0.35, "a kick from afar"); if (it.jolt > 0.5 && !up) kicks++; up = it.jolt > 0.5; was = m }
+    assert(kicks >= 5, "only " + kicks + " kicks") }
+assert.equal(T.called("medjay_shield").id, "medjay_shield"); assert(T.called("medjay_shield").eagle); assert.notEqual(T.called("medjay_shield").units[0], T.called("medjay").units[0]); assert.equal(T.called("nobody"), undefined)
 // at the water everyone who can drink does, whoever they are
 for (const e of HALTS) { const A = T.begin(e, 1600, -1800, 3100), U = A[1].c.units, drank = new Set(); let t = A.from
     for (; !(t > e.long && T.gone(A)); t += 0.05) { T.run(e, A, t, 0.05, 1600); U.forEach((u, i) => { const q = T.poseOf(A[1], i, u) || {}; if ((q.neck || 0) > 0.6 || (q.kneel || 0) > 0.9) drank.add(i) }) }

@@ -8,7 +8,7 @@ A living desert for KDE Plasma 6. The sun, the moon and the stars are where they
 
 ## Caravans
 
-One crosses the desert every five to twelve minutes, on foot, without hurry: far away in the haze, along the middle dunes, nearer, or, now and then, right over the great dune in front. There are 26 kinds, some much rarer than others. How many travel together changes every time: `caravan_size` sets the measure, and on battery they are fewer.
+One crosses the desert every five to twelve minutes, on foot, without hurry: far away in the haze, along the middle dunes, nearer, or, now and then, right over the great dune in front. There are 27 kinds, some much rarer than others. How many travel together changes every time: `caravan_size` sets the measure, and on battery they are fewer.
 
 ![A wedding on the great dune](docs/front.jpg)
 
@@ -56,6 +56,10 @@ One crosses the desert every five to twelve minutes, on foot, without hurry: far
 <tr>
 <td width="33%" valign="top"><img src="docs/gallery/medjay.jpg" alt="The medjay"><br><b>The medjay</b><br>A white hood, a bow, a camel, and an eagle circling high above him.</td>
 <td width="33%" valign="top"><img src="docs/gallery/deep_desert.jpg" alt="People of the deep desert"><br><b>People of the deep desert</b><br>Blue eyes, hooks on their backs, and an uneven step: something far away is listening.</td>
+<td width="33%" valign="top"><img src="docs/gallery/medjay_shield.jpg" alt="The medjay, without the hood"><br><b>The medjay, without the hood</b><br>The same man on another day: leather, a round shield, the curved sword.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/pilot.jpg" alt="The pilot and his prisoner"><br><b>The pilot and his prisoner</b><br>It fell out of the sky and he is dragging it home. Every now and then he goes back to tell it what he thinks.</td>
 </tr>
 </table>
 

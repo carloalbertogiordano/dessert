@@ -42,6 +42,8 @@ Item {
     readonly property var odds: [2.5, 4, 2.5, 1].map((o, i) => wet && i === oasis.plane ? 9 : wet ? o / 2 : o)      // water draws them
     function depart(g, p) {
         recent = recent.concat(g ? g.id : "merchants").slice(-8)
+        if (g?.other && Math.random() < 0.5) g = Object.assign({}, g, g.other)      // the same one, dressed differently
+        if (g?.scene && show.play(g.scene(g), p)) return      // they do more than walk: parts/Show.qml plays them
         const q = Conf.crowd(root.cfg, root.battery) * (0.8 + 0.4 * Math.random()), c = g ? Tales.sized(g, q) : Tales.merchants(count(q))
         if (wet && p === oasis.plane && !g?.dry && show.play(Tales.halt(c, Dunes.planes()[p].haste))) return      // nobody walks past water, but those who never drink (they keep to the other planes)
         plane = p; trod = true; size = q; who = g ? c : null; walked = 0; wait = 300 + Math.random() * 420
