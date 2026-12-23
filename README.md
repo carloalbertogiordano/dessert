@@ -137,6 +137,8 @@ dessert lockscreen           # optional: on the lock screen too
 
 `./install.sh --uninstall` removes it and leaves your settings.
 
+On GNOME 50 there is an experimental version, in the [`gnome` branch](https://github.com/carloalbertogiordano/dessert/tree/gnome/gnome#readme).
+
 ## Settings
 
 `~/.config/dessert/config.yaml`, picked up within half a minute. Everything is on by default; [config.example.yaml](config.example.yaml) lists every switch.
