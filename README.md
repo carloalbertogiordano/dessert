@@ -65,7 +65,7 @@ One crosses the desert every five to twelve minutes, on foot, without hurry: far
 </tr>
 </table>
 
-By night they rest around the fire. With `caravans_at_night: true` in the [settings](#settings) all of them travel by night too, each with lights of its own: torches for the horsemen, a candle for every pilgrim, coloured lanterns for the wedding, glowing slabs of salt, a string of lamps on the elephants, fireflies and shining eyes for the wild animals.
+By night they rest around the fire. With `caravans_at_night: true` in the [settings](#settings) all of them travel by night too, half as often as by day, each with lights of its own: torches for the horsemen, a candle for every pilgrim, coloured lanterns for the wedding, glowing slabs of salt, a string of lamps on the elephants, fireflies and shining eyes for the wild animals.
 
 ## Encounters
 

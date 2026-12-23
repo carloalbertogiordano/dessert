@@ -5,7 +5,7 @@ import "../lib/config.js" as Conf
 import "../lib/dunes.js" as Dunes
 import "../lib/notice.js" as Notice
 
-// Caravan: crosses in two or three minutes, then the next one sets out after 5-12 minutes; by day, or by night too if the settings say so (caravans_at_night)
+// Caravan: crosses in two or three minutes, then the next one sets out after 5-12 minutes; by day, or by night too if the settings say so (caravans_at_night): half as many, counting the time they take to cross
 Item {
     id: caravan
     parent: root.standOn(plane); anchors.fill: parent
@@ -41,7 +41,7 @@ Item {
         else { Notice.notice(mind, who?.dry && !who.worm ? [] : root.sights(), walked, walked - len, root.lifeK, dt); gait += (Notice.pace(mind) - gait) * Math.min(1, dt * 2) }
         walked += speed * gait * dt; if (root.asleep) return      // nothing new sets out unseen
         paces = walked; if (walking) react(dt)
-        if (over <= wait || show.on || root.elev < -8 && !root.birthday && !nights) return
+        if (over <= wait * (dark ? 2.3 : 1) || show.on || root.elev < -8 && !root.birthday && !nights) return
         if (root.battery === "still") return
         if (root.elev > 0 && !root.calm && --toEvent < 0) { toEvent = Math.round(root.cfg.frequency.encounter_every * (0.8 + 0.4 * Math.random())) - 1; if (show.play(show.choose())) return }
         const g = pickGroup(); if (g !== undefined) depart(g, Dunes.pickPlane(Math.random(), g?.dry ? odds.map((o, i) => wet && i === oasis.plane ? 0 : o) : odds))
