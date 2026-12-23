@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Plays every caravan and every scene to the end, off screen, and fails at the first QML warning.
 
-    python3 tests/render.py        needs PySide6 and the Plasma 6 QML modules; about half a minute, opens no window
+    python3 tests/render.py        needs PySide6 and the Plasma 6 QML modules; about a minute, opens no window
 """
 import os, pathlib, subprocess, sys, tempfile
 
@@ -14,13 +14,13 @@ Window { id: w; width: %(w)d; height: %(h)d; visible: true
     QtObject { id: wall; property color accentColor; property var configuration: ({ Latitude: 41.9, Longitude: 12.5, SimulatedHour: %(hour)s, WeatherOverride: "%(weather)s", SandMoved: 0, SandAge: 0 }) }
     Loader { id: l; anchors.fill: parent; Component.onCompleted: setSource("%(ui)s/Scene.qml", { wall: wall }) }
     function each(i, f) { f(i); for (const c of i.children) each(c, f) }
-    property var show; property var caravan; property int i: 0; property int g: 0
+    property var show; property var caravan; property int i: 0; property int g: 0; property int p: %(plane)d      // how far away: scenes 0-2, caravans 0-3
     readonly property var groups: T.groups().concat(T.feast("birthday"))
     Timer { interval: 1500; running: true; onTriggered: { if (!l.item) { console.error("the scene does not load"); Qt.quit(); return } each(l.item, x => { if (x.acts !== undefined && x.ask !== undefined) w.show = x; if (x.toEvent !== undefined) w.caravan = x }); go.start() } }
     Timer { id: go; interval: 40; repeat: true; onTriggered: {
         if (show.on) { for (let n = 0; n < 160; n++) if (!show.advance(0.08)) return; return }
-        const S = T.scenes(); if (i < S.length) { if (!show.play(S[i].id)) console.error("does not start:", S[i].id); i++; return }
-        if (g < groups.length) { interval = 250; caravan.depart(groups[g++]); caravan.walked = w.width * 0.6; return }
+        const S = T.scenes(); if (i < S.length) { if (!show.play(S[i].id, p)) console.error("does not start:", S[i].id); i++; return }
+        if (g < groups.length) { interval = 250; caravan.depart(groups[g], (g++ + p) %% 4); caravan.walked = w.width * 0.6; return }
         console.info("PLAYED", i, "scenes", g, "caravans"); Qt.quit() } }
 }
 """
@@ -35,14 +35,14 @@ def play(file):
     for path in ("/usr/lib64/qt6/qml", "/usr/lib/qt6/qml", "/usr/lib/x86_64-linux-gnu/qt6/qml"):
         engine.addImportPath(path)
     engine.load(file)
-    QTimer.singleShot(60000, app.quit)       # never hang
+    QTimer.singleShot(120000, app.quit)       # never hang
     sys.exit(app.exec() if engine.rootObjects() else 1)
 
 
 def main():
     tmp = tempfile.TemporaryDirectory()
     env = {**os.environ, "QT_QPA_PLATFORM": "offscreen", "QT_QUICK_BACKEND": "rhi", "QSG_RHI_BACKEND": "opengl", "XDG_CONFIG_HOME": tmp.name, "XDG_CACHE_HOME": tmp.name}      # default settings; the audio library hangs if it cannot write there
-    runs = [dict(ui=UI, w=1920, h=1080, hour=12.3, weather="20,8,270,0"), dict(ui=UI, w=2560, h=1440, hour=21, weather="60,30,90,1")]
+    runs = [dict(ui=UI, w=1920, h=1080, hour=12.3, plane=1, weather="20,8,270,0"), dict(ui=UI, w=2560, h=1440, hour=21, plane=0, weather="60,30,90,1"), dict(ui=UI, w=1920, h=1080, hour=16.5, plane=2, weather="20,8,270,0")]
     bad, jobs = False, []
     for i, run in enumerate(runs):
         file = pathlib.Path(tmp.name, f"{i}.qml"); file.write_text(QML % run)

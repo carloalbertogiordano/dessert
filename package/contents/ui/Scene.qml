@@ -270,9 +270,12 @@ Item {
                  rim: ls.rim, rimK: ls.rimK * (1 - root.cloud), lightX: ls.lightX, track: ls.shade,
                  light: m([244, 232, 212], [150, 104, 92], root.clamp((6 - root.elev) / 10, 0, 0.7)), beak: [168, 78, 48] }
     }
-    // crest of the middle dunes in px, the ground of caravan and camp (on the hazy far ones they seem to float)
-    function skyline(x) {
+    function lifeOn(p) { const h = Dunes.planes()[p].haze; return h > 0 ? Object.assign({}, lifeC, { dark: Dunes.duneMix(lifeC.dark, lifeC.haze, h) }) : lifeC }
+    function sizeOn(p) { return Dunes.planes()[p].size }
+    // the ground of plane p (Dunes.planes()) in px; without p the crest of the middle dunes, that of camp and oasis
+    function skyline(x, p) {
         const L = root.field.layers, a = Math.floor(x / 2) * 2, f = (x - a) / 2
+        if (p !== undefined && p !== 1) { const c = L[Dunes.planes()[p].layer]; return c ? c.crestAt(a) * (1 - f) + c.crestAt(a + 2) * f : height }
         let y = height
         for (let i = 2; i < 4 && i < L.length; i++) y = Math.min(y, L[i].crestAt(a) * (1 - f) + L[i].crestAt(a + 2) * f)
         return y
@@ -298,12 +301,25 @@ Item {
     }
     // colour of lifted sand: it glows in the light
     readonly property var sandC: { root.elev; root.moonLight; const ls = Dunes.lightState(root.duneOpts()); return Dunes.duneMix(ls.rim, ls.lit, 0.25) }
-    Canvas {
-        id: backDunes
+    // whoever walks on plane p is drawn here; what stands beside the water comes after it
+    function standOn(p, late) { return p === 0 ? farStage : p === 3 ? frontStage : p === 2 || late ? nearStage : midStage }
+    Item {
+        id: backGround
         anchors.fill: parent
-        readonly property var deps: [root.elev, root.moonLight, root.field]
-        onDepsChanged: requestPaint()
-        onPaint: { const ctx = getContext("2d"); ctx.reset(); Dunes.paintDunes(ctx, width, height, root.field, root.duneOpts(), 0, 4) }
+        Canvas {
+            anchors.fill: parent
+            readonly property var deps: [root.elev, root.moonLight, root.field]
+            onDepsChanged: requestPaint()
+            onPaint: { const ctx = getContext("2d"); ctx.reset(); Dunes.paintDunes(ctx, width, height, root.field, root.duneOpts(), 0, 4) }
+        }
+        Item { id: farStage; anchors.fill: parent }
+        Canvas {      // the nearer chains once more, over those who walk far away; only while there is somebody
+            anchors.fill: parent
+            visible: caravan.plane === 0 && caravan.visible && caravan.trod && caravan.over < caravan.wait || show.on && show.plane === 0 || relic.visible && relic.plane === 0
+            readonly property var deps: [root.elev, root.moonLight, root.field, visible]
+            onDepsChanged: if (visible) requestPaint()
+            onPaint: { const ctx = getContext("2d"); ctx.reset(); Dunes.paintDunes(ctx, width, height, root.field, root.duneOpts(), 2, 4) }
+        }
     }
     Shimmer { id: shimmer }
     SkinState { id: skin }
@@ -312,6 +328,7 @@ Item {
     Skin { src: backMap; from: 0.53 }
     readonly property real localHour: { const d = root.there(root.when()); return d.getUTCHours() + d.getUTCMinutes() / 60 }
 
+    Item { id: midStage; anchors.fill: parent }
     Caravan { id: caravan }
 
     // The three kings: from 24 December to 6 January, by night, each night a little further, towards the comet
@@ -335,12 +352,14 @@ Item {
         spot: bed ? bed.x : 0; flat: bed ? bed.y : 0; r: bed ? bed.r : 0; visible: there && !busy && bed !== null
         props: there && bed ? [{ prop: "pool", r: bed.r, life: Object.assign({}, life, { rain: 0 }) }] : []
     }
-    // what the desert keeps for a day: a cairn, or bones. "kind|share of the width|ms"
+    Item { id: nearStage; anchors.fill: parent }
+    // what the desert keeps for a day: a cairn, or bones. "kind|share of the width|ms|plane"
     Still {
         id: relic
         readonly property var m: (root.wall.configuration.Relic ?? "").split("|")
+        plane: Number(m[3] ?? 1); parent: root.standOn(plane, true)
         spot: root.width * Number(m[1] || 0)
-        visible: m.length === 3 && root.now.getTime() - Number(m[2]) < 86400000
+        visible: m.length > 2 && root.now.getTime() - Number(m[2]) < 86400000
         props: visible ? [{ prop: m[0] }] : []
     }
 
@@ -368,6 +387,7 @@ Item {
         onPaint: { const ctx = getContext("2d"); ctx.reset(); Dunes.paintDunes(ctx, width, height, root.field, root.duneOpts(), 4, 5) }
     }
     Skin { src: frontMap; front: 1; from: 0.62 }
+    Item { id: frontStage; anchors.fill: parent }
     Plumes { from: 4; to: 5 }
     Saltation { id: saltation }
 

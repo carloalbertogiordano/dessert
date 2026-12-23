@@ -13,7 +13,7 @@ Canvas {
     x: show.board.x; y: show.board.y; width: show.board.width; height: show.board.height
     onPaint: {
         const ctx = getContext("2d"); ctx.reset(); const A = show.acts; if (!A) return
-        const e = show.ev.id, o = show.look(show.at, y)
+        const e = show.ev.id, o = show.look(show.at, y, show.plane)
         o.k = show.k; o.left = show.at / show.k; o.wind += 45 * show.storm
         if (show.r > 0) o.ground = X => show.levelled(X + show.at, show.spot, show.flat, show.r) - y
         if (e === "cave_of_wonders") o.y0 = (show.flat - y) / show.k - 366

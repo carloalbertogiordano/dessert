@@ -10,7 +10,9 @@ A living desert for KDE Plasma 6. The sun, the moon and the stars are where they
 
 ## Caravans
 
-One crosses the skyline every five to twelve minutes, at a true walking pace. There are 22 kinds, some much rarer than others. How many travel together changes every time: `caravan_size` sets the measure, and on battery they are fewer.
+One crosses the desert every five to twelve minutes, at a true walking pace: far away in the haze, along the middle dunes, nearer, or, now and then, right over the great dune in front. There are 22 kinds, some much rarer than others. How many travel together changes every time: `caravan_size` sets the measure, and on battery they are fewer.
+
+![A wedding on the great dune](docs/front.jpg)
 
 <table>
 <tr>
@@ -123,7 +125,7 @@ From 24 December to 6 January the three kings cross the desert by night, a littl
 - **Sun, Moon and stars** are where they are in your sky, with the Moon's real phase. Shooting stars multiply on the nights of the real meteor showers.
 - **Clouds, wind and rain** follow the weather at your place, in its own time zone.
 - **The dunes** move with the real wind, day after day. Strong wind lifts the sand.
-- **An oasis** is born after a day of real heavy rain, and dries up in about 40 days. While there is water, every caravan stops to drink.
+- **An oasis** is born after a day of real heavy rain, and dries up in about 40 days. While there is water, more caravans come that way, and they all stop to drink.
 - **Storks, a vulture, dust devils, heat shimmer** and, at night, a camp around the fire.
 
 ## Install
@@ -162,6 +164,7 @@ It understands only what the example shows: sections one level deep and `key: va
 ```sh
 dessert show                 # the names
 dessert show forty_thieves
+dessert show nomads:front    # how far away: far, middle, near, front
 dessert show magi:6          # the seventh night; magi:off goes back to the real date
 ```
 
