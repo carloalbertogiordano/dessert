@@ -3,12 +3,13 @@ layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 layout(std140, binding = 0) uniform buf {
     mat4 qt_Matrix; float qt_Opacity;
-    float y0; float span; float s; float front; float drift; float cover; float veil; float shadow; float rip; float rake;
-    vec2 size; vec3 crest; vec3 lit; vec3 dark; vec4 av0; vec4 av1; vec4 av2;
+    float y0; float span; float s; float front; float slip; float spare; float cover; float veil; float shadow; float rip; float rake;
+    vec4 high; vec4 low; vec2 near; vec2 size; vec3 lit; vec3 dark; vec4 av0; vec4 av1; vec4 av2;
 } ub;
 layout(binding = 1) uniform sampler2D src;
-// The living skin of the dunes, laid over them: cloud shadows, creeping ripples, sand avalanches.
-// map: r = depth layer (40 per layer + 20), g = 1 on faces turned to the right, a = coverage
+layout(binding = 2) uniform sampler2D clouds;
+// The living skin of the dunes, laid over them: cloud shadows, creeping ripples, sand avalanches. All the noise is worked out once, in clouds.frag and ripples.frag.
+// src of the back chains: r = depth layer (40 per layer + 20), g = 1 on faces turned to the right, a = coverage; of the front dune: see ripples.frag
 float lh21(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 float lnoise(vec2 p) {
     vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -31,57 +32,36 @@ vec4 slide(vec4 acc, vec2 px, vec4 av, vec3 lit, vec3 dark) {
     acc = over(acc, dark, 0.5 * fresh * m * smoothstep(w - 4.5, w - 1.0, abs(side)));      // the levees at the edges
     return over(acc, lit, fresh * m * smoothstep(w, w - 4.0, abs(side)) * (0.22 + 0.45 * grain));
 }
-vec4 living(vec2 uv, vec4 m, vec2 size, float s, float front, float drift, float cover, float veil, float shadow, float rip, float rake,
-            vec3 crest, vec3 lit, vec3 dark, vec4 av0, vec4 av1, vec4 av2) {
-    if (m.a < 0.02) return vec4(0.0);
-    float layer = (m.r / m.a * 255.0 - 20.0) / 40.0, face = m.g / m.a;
-    vec4 c = vec4(0.0);
-    vec2 px = uv * size / s;                               // 1080p pixels
-    if (front > 0.5) {
-        // ripples on the windward face: parallel to the crest, wider apart towards the viewer
-        float u = clamp(uv.x / crest.x, 0.0, 1.0);
-        float yc = mix(crest.z, crest.y, u * u * (1.6 - 0.6 * u));
-        float d = max(0.0, (uv.y - yc) * size.y / s + 40.0);
-        float ph = 15.0 * log(1.0 + d / 75.0) + 1.5 * lnoise(px / vec2(120.0, 40.0)) + 0.35 * lnoise(px / vec2(26.0, 9.0)) + px.x / 520.0;
-        float r = fract(ph + rip);
-        float patchy = 0.25 + 0.9 * smoothstep(0.25, 0.75, lnoise(px / vec2(260.0, 90.0) + 7.0));
-        float k = rake * patchy * (1.0 - face) * smoothstep(20.0, 75.0, d);
-        c = over(c, dark, k * 0.30 * smoothstep(0.55, 0.8, r) * smoothstep(1.0, 0.86, r));    // steep little lee side
-        c = over(c, lit * 1.12, k * 0.26 * smoothstep(0.1, 0.45, r) * smoothstep(0.62, 0.5, r));
-        if (face > 0.5) { c = slide(c, px, av0, lit, dark); c = slide(c, px, av1, lit, dark); c = slide(c, px, av2, lit, dark); }
-    }
-    // cloud shadows on the ground plane: long low shapes, squashed by the grazing view, slower far away, bent by the faces
-    if (shadow > 0.0) {
-        float z = mix(4.2, 1.0, pow(clamp(layer / 4.0, 0.0, 1.0), 0.75));
-        vec2 g = vec2((uv.x - 0.5) * z * 1.25 - drift + 0.10 * face, layer * 0.9 + (uv.y - 0.55) * z * 5.5);
-        g += 0.22 * vec2(lnoise(g * vec2(2.3, 1.6) + 3.0), lnoise(g * vec2(2.9, 1.4) + 17.0)) + 0.05 * vec2(lnoise(g * 9.0), lnoise(g * 9.0 + 31.0));
-        float n = 0.72 * lnoise(g * vec2(1.25, 0.62)) + 0.28 * lnoise(g * vec2(3.1, 1.5) + 11.0);
-        float th = mix(0.72, 0.40, cover);
-        float sh = smoothstep(th - 0.02, th + 0.10, n) * (0.75 + 0.25 * smoothstep(th, th + 0.3, n));      // soft edge, denser core
-        // shade is sand without sun, not violet paint: keep some of its own colour
-        c = over(c, mix(dark, lit * 0.62, 0.45), shadow * sh * (1.0 - veil));
-        // overcast: no edges any more; both faces sink towards one dull tone, with thicker cloud drifting over
-        c = over(c, mix(dark, lit * 0.70, 0.55), veil * shadow * (0.72 + 0.5 * smoothstep(0.3, 0.8, n)));
-    }
-    return c * m.a;
+// cloud shadows on the ground plane: slower far away, bent by the faces
+vec4 shade(vec4 c, vec2 uv, float layer, float face) {
+    if (ub.shadow <= 0.0) return c;
+    float z = mix(4.2, 1.0, pow(clamp(layer / 4.0, 0.0, 1.0), 0.75));
+    vec4 is = max(1.0 - abs(vec4(0.0, 1.0, 2.0, 3.0) - layer), 0.0); vec2 r = vec2(dot(is, ub.high), dot(is, ub.low)) + ub.near * step(3.5, layer);
+    float v = clamp((uv.y - r.x) / max(r.y - r.x, 0.001), 0.0, 1.0);
+    float n = texture(clouds, vec2((1.25 * z * uv.x + 0.10 * face + ub.slip) / (1.25 * z + 0.1 + ub.spare), (layer + (0.5 + 159.0 * v) / 160.0) / 5.0)).r;
+    float th = mix(0.72, 0.40, ub.cover);
+    float sh = smoothstep(th - 0.02, th + 0.10, n) * (0.75 + 0.25 * smoothstep(th, th + 0.3, n));      // soft edge, denser core
+    // shade is sand without sun, not violet paint: keep some of its own colour
+    c = over(c, mix(ub.dark, ub.lit * 0.62, 0.45), ub.shadow * sh * (1.0 - ub.veil));
+    // overcast: no edges any more; both faces sink towards one dull tone, with thicker cloud drifting over
+    return over(c, mix(ub.dark, ub.lit * 0.70, 0.55), ub.veil * ub.shadow * (0.72 + 0.5 * smoothstep(0.3, 0.8, n)));
 }
-
-vec4 skin(vec2 uv, vec4 m) {
-    return living(uv, m, ub.size, ub.s, ub.front, ub.drift, ub.cover, ub.veil, ub.shadow, ub.rip, ub.rake,
-                  ub.crest, ub.lit, ub.dark, ub.av0, ub.av1, ub.av2);
-}
+vec4 back(vec2 uv, vec4 m) { return m.a < 0.02 ? vec4(0.0) : shade(vec4(0.0), uv, floor((m.r / m.a * 255.0 - 20.0) / 40.0 + 0.5), m.g / m.a) * m.a; }
 void main() {
-    vec2 uv = vec2(qt_TexCoord0.x, ub.y0 + qt_TexCoord0.y * ub.span);
-    vec4 m = texture(src, uv);
-    if (ub.front < 0.5) {
-        vec2 e = vec2(0.0, 1.5 / ub.size.y);
-        vec4 a = texture(src, uv - e), b = texture(src, uv + e);      // what lies above and below this pixel
-        float ra = a.r / max(a.a, 0.01), rb = b.r / max(b.a, 0.01), d = rb - ra;
-        if (a.a > 0.98 && b.a > 0.98 && abs(d) > 0.06) {
-            fragColor = mix(skin(uv, a), skin(uv, b), clamp((m.r - ra) / d, 0.0, 1.0)) * ub.qt_Opacity;
-            return;
-        }
-        if (b.a > 0.98 && m.a < 0.98) m = b * m.a;                    // crest against the sky
+    vec2 at = qt_TexCoord0, uv = vec2(at.x, ub.y0 + at.y * ub.span);
+    vec4 m = texture(src, at);
+    if (ub.front > 0.5) {
+        if (m.a < 0.02) { fragColor = vec4(0.0); return; }
+        float r = fract(m.r + ub.rip), k = 1.25 * ub.rake * m.g; vec4 c = vec4(0.0);
+        c = over(c, ub.dark, k * 0.30 * smoothstep(0.55, 0.8, r) * smoothstep(1.0, 0.86, r));      // steep little lee side
+        c = over(c, ub.lit * 1.12, k * 0.26 * smoothstep(0.1, 0.45, r) * smoothstep(0.62, 0.5, r));
+        if (m.b > 0.5) { vec2 px = uv * ub.size / ub.s; c = slide(c, px, ub.av0, ub.lit, ub.dark); c = slide(c, px, ub.av1, ub.lit, ub.dark); c = slide(c, px, ub.av2, ub.lit, ub.dark); }
+        fragColor = shade(c, uv, 4.0, m.b) * m.a * ub.qt_Opacity; return;
     }
-    fragColor = skin(uv, m) * ub.qt_Opacity;
+    vec2 e = vec2(0.0, 1.5 / (ub.size.y * ub.span));
+    vec4 a = texture(src, at - e), b = texture(src, at + e);      // what lies above and below this pixel
+    float ra = a.r / max(a.a, 0.01), rb = b.r / max(b.a, 0.01), d = rb - ra;
+    if (a.a > 0.98 && b.a > 0.98 && abs(d) > 0.06) { fragColor = mix(back(uv, a), back(uv, b), clamp((m.r - ra) / d, 0.0, 1.0)) * ub.qt_Opacity; return; }
+    if (b.a > 0.98 && m.a < 0.98) m = b * m.a;                    // crest against the sky
+    fragColor = back(uv, m) * ub.qt_Opacity;
 }

@@ -328,9 +328,9 @@ Item {
         }
     }
     SkinState { id: skin }
-    DuneMap { id: backMap; from: 0; to: 4 }
-    DuneMap { id: frontMap; from: 4; to: 5 }
-    Skin { src: backMap; from: 0.53 }
+    DuneMap { id: backMap; from: 0; to: 4; share: 0.53 }
+    DuneMap { id: frontMap; from: 4; to: 5; share: 0.62; through: Qt.resolvedUrl("shaders/ripples.frag.qsb") }
+    Skin { map: backMap }
     readonly property real localHour: { const d = root.there(root.when()); return d.getUTCHours() + d.getUTCMinutes() / 60 }
 
     Item { id: midStage; anchors.fill: parent }
@@ -395,7 +395,7 @@ Item {
         onDepsChanged: requestPaint()
         onPaint: { const ctx = getContext("2d"); ctx.reset(); Dunes.paintDunes(ctx, width, height, root.field, root.duneOpts(), 4, 5) }
     }
-    Skin { src: frontMap; front: 1; from: 0.62 }
+    Skin { map: frontMap; front: 1 }
     Item { id: frontStage; anchors.fill: parent }
     Plumes { from: 4; to: 5 }
     Saltation { id: saltation }

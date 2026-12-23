@@ -160,6 +160,13 @@ function lightState(o) {
     return { byDay: byDay, lit: lit, shade: shade, k: k, rim: rim, rimK: rimK, lightX: byDay ? o.sunX : o.moonX }
 }
 
+// from where to where each chain is seen, in shares of the height: [[highest crest, lowest sand in sight]...]
+function strips(field, H) {
+    return [0, 1, 2, 3, 4].map(i => { const L = field.layers[i]; if (!L) return [0, 1]; let top = H, low = 0
+        for (let n = 0; n < L.ys.length; n++) { const y = L.ys[n]; let e = H; for (let j = i + 1; j < field.layers.length; j++) e = Math.min(e, field.layers[j].ys[n]); if (y < e) { top = Math.min(top, y); low = Math.max(low, e) } }
+        return low > top ? [(top - 3) / H, (low + 3) / H] : [0, 1] })
+}
+
 function tracePolyDir(ctx, L, x0, x1) {
     const dir = x1 >= x0 ? 1 : -1
     for (let x = x0; dir > 0 ? x <= x1 : x >= x1; x += dir * L.step) ctx.lineTo(x, L.crestAt(x))
