@@ -6,7 +6,7 @@ place: auto             # auto (found from nearby WiFi), a town ("Lucca"), or "4
 
 caravan_size: normal    # small, normal, large: how many travel together, give or take; fewer on battery
 
-caravans_at_night: false   # true: all of them, all night long, each with lights of their own
+caravans_at_night: false   # true: all of them, half as often as by day, each with lights of their own
 
 check_updates: true     # once a day it reads the version number published on GitHub; if yours is older, a boy with a sign tells you. It installs nothing
 
