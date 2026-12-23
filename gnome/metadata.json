@@ -1,0 +1,8 @@
+{
+    "uuid": "dessert@carloalbertogiordano.github.io",
+    "name": "Dessert",
+    "description": "A living desert under your real sky, wind and rain",
+    "url": "https://github.com/carloalbertogiordano/dessert",
+    "shell-version": ["50"],
+    "session-modes": ["user", "unlock-dialog"]
+}

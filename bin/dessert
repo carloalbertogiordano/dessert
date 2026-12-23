@@ -14,7 +14,9 @@ ID = "io.github.carloalbertogiordano.dessert"
 HOME = os.path.expanduser("~")
 CONFIG = os.path.join(os.environ.get("XDG_CONFIG_HOME") or HOME + "/.config", "dessert", "config.yaml")
 CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME") or HOME + "/.cache", "dessert-location")
-DATA = os.path.join(os.environ.get("XDG_DATA_HOME") or HOME + "/.local/share", "plasma", "wallpapers", ID)
+SHARE = os.environ.get("XDG_DATA_HOME") or HOME + "/.local/share"
+GNOME = "GNOME" in os.environ.get("XDG_CURRENT_DESKTOP", "").split(":")
+SCENE = os.path.join(SHARE, *(("gnome-shell", "extensions", "dessert@carloalbertogiordano.github.io", "scene") if GNOME else ("plasma", "wallpapers", ID, "contents", "ui")))
 
 
 def shell(script):
@@ -30,7 +32,7 @@ def shell(script):
 
 
 def names():
-    js = open(DATA + "/contents/ui/lib/config.js").read()
+    js = open(SCENE + "/lib/config.js").read()
     return {kind.lower(): re.findall(r'"(\w+)"', re.search(r"const " + kind + r" = \[(.*?)\]", js).group(1)) for kind in ("CARAVANS", "ENCOUNTERS", "RARE")}
 
 
@@ -54,6 +56,8 @@ def show(what=None):
         event = name
     else:
         sys.exit(f"unknown scene: {what}\nTry: dessert show")
+    if GNOME:
+        sys.exit(subprocess.run(["gdbus", "call", "--session", "--dest", ID, "--object-path", "/", "--method", ID + ".Show", event], stdout=subprocess.DEVNULL).returncode)
     shell(f"desktops().forEach(d => {{ if (d.wallpaperPlugin == '{ID}') {{ d.currentConfigGroup = ['Wallpaper', '{ID}', 'General']; d.writeConfig('ShowEvent', '{event}') }} }})")
 
 
@@ -113,6 +117,8 @@ def locate(timeout=40):
 
 def main():
     cmd, *args = sys.argv[1:] or ["help"]
+    if GNOME and cmd in ("set-wallpaper", "reload", "lockscreen"):
+        sys.exit(cmd + ": only on Plasma")
     if cmd == "show": show(*args[:1])
     elif cmd == "set-wallpaper": shell(f"desktops().forEach(d => d.wallpaperPlugin = '{ID}')")
     elif cmd == "reload": reload()
