@@ -42,6 +42,9 @@ Item {
         stir(dt)
     }
 
+    // a caravan on its way: whoever makes a gesture is drawn by hand, the others stay on their sheets. null: all as before
+    function gesture(a, dt) { act = a; steady = !a || a.go > 0.97; tick++; if (!a) return; for (let i = 0; i < walkers.count; i++) walkers.itemAt(i)?.turn(dt); stir(dt) }
+
     Repeater {
         id: sheets
         model: troop.sheeted ? troop.cast.sheets : []
@@ -72,7 +75,7 @@ Item {
             readonly property bool alive: troop.act !== null && (!troop.steady || pose !== null || paper === null || yaw !== side)
             readonly property bool drawn: alive && hand.item !== null && hand.item.done      // until then the sheet stays: no blink
             // the ground under it: a beast leans with the slope, a person only when lying down
-            readonly property real cx: troop.lead - troop.dir * modelData.off * k
+            readonly property real cx: troop.lead - troop.dir * (modelData.off - (pose?.hound?.step ?? 0)) * k
             readonly property real leaning: s.lean > 0 ? 1 : pose?.lie ?? 0
             readonly property real half: (s.lean || 35) * k
             readonly property real gl: troop.ground(leaning > 0 ? cx - half : cx)

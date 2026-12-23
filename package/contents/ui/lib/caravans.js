@@ -130,7 +130,7 @@ function rider(c, u, v, e) {
     ctx.fillStyle = lifeRgb(tint(o, e.robe))
     lifePath(ctx, Q, [[-10, -6], [-11, 12, -7, 30, -1, 35], [6, 33, 10, 22, 11, 12], [18, 5, 20, -10, 17, -25], [12, -28, 6, -22, 3, -8]])
     ctx.fillStyle = lifeRgb(lifeMix(tint(o, e.robe), o.dark, 0.45)); lifePath(ctx, Q, [[-1, 36], [-8, 32, -13, 14, -18 - 0.25 * o.wind, -8], [-12, -13, -5, -11, -1, -7], [2, 8, 4, 22, 5, 33]])      // the cloak
-    stroke(ctx, Q, [[4, 26], [13, 14], [17, 10]], 4.2 * k, tint(o, lifeMix(e.robe, o.dark, 0.2)))
+    const up = o.point || o.shade || o.hood || 0, E = o.point ? [16, 36] : o.hood ? [12, 36] : [15, 32], F = o.point ? [27 - 5 * o.aim, 40 + 20 * o.aim] : o.hood ? [3, 48] : [9, 46]; stroke(ctx, Q, [[4, 26], [13 + (E[0] - 13) * up, 14 + (E[1] - 14) * up], [17 + (F[0] - 17) * up, 10 + (F[1] - 10) * up]], 4.2 * k, tint(o, lifeMix(e.robe, o.dark, 0.2)))
     disc(ctx, Q, 1.5, 41, 5.6 * k, o.dark)
     ctx.fillStyle = lifeRgb(tint(o, e.scarf))
     lifePath(ctx, Q, [[-5.5, 39.5], [-8, 49, 4, 52, 8, 44.5], [6, 42.5, 1, 44, -5.5, 39.5]])
@@ -309,8 +309,8 @@ function paintElephant(ctx, x, o, walked, e, seed) {
     ctx.fillStyle = lifeRgb(col)
     lifePath(ctx, P, [[-60, 74], [-66, 102, -50, 124, -22, 126], [-4, 127, 10, 117, 26, 122], [36, 130, 52, 128, 59, 116], [65, 106, 66, 96, 64, 86], [58, 76, 50, 74, 42, 78], [36, 62, 26, 56, 12, 54], [-12, 49, -32, 52, -46, 56], [-56, 60, -60, 66, -60, 74]])
     leg(-42, 66, 0); leg(20, 66, 0.25)
-    const sw = 7 * Math.sin(turn(o, 1.1) + seed * 9) + 4 * Math.sin(2 * Math.PI * phase) * go, tr = []
-    for (let i = 0; i <= 9; i++) { const f = i / 9; tr.push([56 + 13 * Math.sin(f * 2) + sw * f * f, 104 - 90 * f + 6 * f * f * f - 15 * (o.neck || 0) * f * f]) }
+    const sw = 7 * Math.sin(turn(o, 1.1) + seed * 9) + 4 * Math.sin(2 * Math.PI * phase) * go, tr = [], up = Math.max(0, -(o.neck || 0))      // up: the trunk raised
+    for (let i = 0; i <= 9; i++) { const f = i / 9; tr.push([56 + 13 * Math.sin(f * 2) + (sw + 9 * up) * f * f, 104 - 90 * f + 6 * f * f * f - 15 * (o.neck || 0) * f * f + 10 * up * f * f * f]) }
     limb(ctx, P, tr, 16, 5, k, col)
     if (!e.young) limb(ctx, P, [[56, 82], [65, 73], [77, 71], [88, 78]], 4.6, 1.6, k, tint(o, SUN))
     const fan = 5 * Math.sin(turn(o, 1.6) + seed * 5)
@@ -389,15 +389,21 @@ function paintPerson(ctx, x, o, walked, e, seed) {
     ctx.fillStyle = lifeRgb(robe)
     lifePath(ctx, P, [[-5, 68], [-8, 50, -11, 30, -12 + hem + blow, 11], [-4, 8, 5, 8, 11 + hem, 11], [10, 32, 8.5, 52, 6.5, 67], [3, 72, -2, 72, -5, 68]])
     if (!e.veil && !e.pack) { ctx.fillStyle = lifeRgb(lifeMix(robe, o.dark, 0.5)); lifePath(ctx, P, [[4, 70], [0, 74, -5, 72, -7, 66], [-11, 52, -14, 40, -17 + hem * 0.6 + blow * 1.7, 24], [-11, 20, -4, 23, -1 + hem * 0.4, 28], [1, 44, 3, 58, 4, 70]]) }      // the cloak
-    disc(ctx, P, 1, 76, 5.4 * k, o.dark)
+    const la = 0.62 * (o.look || 0), lk = Math.cos(la), ln = Math.sin(la), H = la ? (u, v) => v > 71 ? P(-1 + (u + 1) * lk - (v - 71) * ln, 71 + (u + 1) * ln + (v - 71) * lk) : P(u, v) : P      // the head thrown back
+    disc(ctx, H, 1, 76, 5.4 * k, o.dark)
     ctx.fillStyle = lifeRgb(scarf)
-    if (e.veil) lifePath(ctx, P, [[-15 + blow * 2.2, 38], [-12 + blow, 56, -11, 82, 0, 84.5], [7, 84.5, 9, 79, 5.5, 76.5], [3, 70, 5, 60, 4, 50], [-2, 46, -8 + blow, 44, -15 + blow * 2.2, 38]])
+    if (e.veil) lifePath(ctx, H, [[-15 + blow * 2.2, 38], [-12 + blow, 56, -11, 82, 0, 84.5], [7, 84.5, 9, 79, 5.5, 76.5], [3, 70, 5, 60, 4, 50], [-2, 46, -8 + blow, 44, -15 + blow * 2.2, 38]])
     else {
-        lifePath(ctx, P, [[-5.5, 74.5], [-8, 84, 4, 87, 7.8, 79.5], [6, 77.5, 1, 79, -5.5, 74.5]])
-        if (!(e.size < 0.8)) { const w = blow * (1 + 0.5 * Math.sin(turn(o, 5) + seed * 9)); lifePath(ctx, P, [[-5.5, 79], [-8 + w, 77, -9 + w, 70, -9 + w * 1.6, 63], [-6 + w, 67, -4.5, 71, -3, 74]]) }      // its loose end
+        lifePath(ctx, H, [[-5.5, 74.5], [-8, 84, 4, 87, 7.8, 79.5], [6, 77.5, 1, 79, -5.5, 74.5]])
+        if (!(e.size < 0.8)) { const w = blow * (1 + 0.5 * Math.sin(turn(o, 5) + seed * 9)); lifePath(ctx, H, [[-5.5, 79], [-8 + w, 77, -9 + w, 70, -9 + w * 1.6, 63], [-6 + w, 67, -4.5, 71, -3, 74]]) }      // its loose end
     }
     const hand = (u, v) => stroke(ctx, P, [[2, 61], [u * 0.6 + 2, (v + 61) / 2 - 3], [u, v]], 3.4 * k, arm)
     if (o.reach) hand(20, 40)
+    const lifted = (q, e, h) => stroke(ctx, P, [[2, 61], [7 + (e[0] - 7) * q, 50 + (e[1] - 50) * q], [8 + (h[0] - 8) * q, 42 + (h[1] - 42) * q]], 3.4 * k, arm)      // from the side of the body up to where it is wanted
+    if (o.point) lifted(o.point, [15, 64 + 12 * o.aim], [29 - 7 * o.aim, 69 + 25 * o.aim])
+    if (o.shade) { lifted(o.shade, [15, 68], [9, 81]); if (o.shade > 0.8) stroke(ctx, P, [[7, 82], [14, 82.5]], 2.6 * k, o.dark) }
+    if (o.hi) lifted(o.hi, [12, 76], [10 + 5 * Math.sin(turn(o, 8) + seed * 5) * o.hi, 98])
+    if (o.hood) lifted(o.hood, [13, 70], [2, 84])
     if (e.staff && !lie) { hand(11, 50); staff() }
     if (e.lamp) { hand(14, 48); lamp(ctx, P, Object.assign({}, o, { k: k }), 15 + sw, 38) }
     if (e.jar) { hand(4, 82); ctx.fillStyle = lifeRgb(tint(o, CLAY)); lifePath(ctx, P, [[-3, 83], [-10, 86, -10, 98, -3, 100], [-3, 104], [4, 104], [4, 100], [11, 98, 11, 86, 4, 83]]) }
@@ -498,7 +504,7 @@ function nobody() { return NOBODY }
 function poseOf(a, i, u) {
     const p = a.pose ? a.pose(i, u) : a.all || {}, out = {}; let any = false
     if (a.wave && (i === 0 || a.pose || a.all)) out.wave = any = true
-    for (const n in p) if (n === "dir" ? p.dir !== a.dir : p[n] === true || Math.abs(p[n]) > 0.004) { out[n] = p[n]; any = true }
+    for (const n in p) if (n === "dir" ? p.dir !== a.dir : p[n] === true || typeof p[n] === "object" || Math.abs(p[n]) > 0.004) { out[n] = p[n]; any = true }
     return any ? out : null
 }
 // ---- turning round: the body narrows, faces us, and widens the other way ----
@@ -540,7 +546,7 @@ function paintAhead(ctx, x, y, o, u, c) {
 // one member as it stands now, its feet at x, y of a small canvas; returns its rope points in units from the feet: muzzle, then saddle
 function paintPose(ctx, o, a, u, seed, x, y) {
     const c = Math.sin((o.yaw === undefined ? o.dir : o.yaw) * Math.PI / 2), wide = Math.abs(c), thin = Math.max(u.t === "person" ? 0.8 : 0.4, wide), ahead = 1 - lifeStep(wide, 0.35, 0.62)
-    Object.assign(o, { walked: a.walked * o.k, run: a.r === undefined ? a.run || 0 : a.r, go: a.go, ground: () => y, lightX: x + o.sun * 1e5 }, a.gait === undefined ? {} : { gait: a.gait * o.k })
+    Object.assign(o, { walked: a.walked * o.k, run: a.r === undefined ? a.run || 0 : a.r, go: a.go, ground: () => y, lightX: x + o.sun * 1e5 }, a.gait === undefined ? {} : { gait: a.gait * o.k }, o.hound ? { gait: o.hound.gait * o.k, run: o.hound.run, go: o.hound.go } : {})
     const k = o.k; let r = null
     if (ahead < 1) { ctx.save(); ctx.globalAlpha *= Math.min(1, 2 - 2 * ahead); if (thin < 1) { ctx.translate(x, 0); ctx.scale(thin, 1); ctx.translate(-x, 0) } r = paintUnit(ctx, x, o, u, seed); ctx.restore() }
     if (ahead > 0) { ctx.save(); ctx.globalAlpha *= Math.min(1, 2 * ahead); lit(ctx, x, o, () => paintAhead(ctx, x, y, o, u, c)); ctx.restore() }
@@ -1402,6 +1408,7 @@ function paintPrey(ctx, x, y, k, o) {
 }
 const LITTLE = { id: "fennec", speed: 1, units: [beast(0, "fennec")] }
 function little() { return LITTLE }
+function stepping(d, run) { return gaitStep(d, run) }
 function pace() { return PACE }
 function groups() { return CARAVANS }
 function scenes() { return [].concat(ENCOUNTERS, WATER, TALES, CRUDE) }

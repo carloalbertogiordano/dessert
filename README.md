@@ -139,6 +139,23 @@ From 24 December to 6 January the three kings cross the desert by night, a littl
 - **Somebody else's traffic.** A freighter, a small fast ship, a flyer with the wings of an insect, with their lights on at night. When the flyer goes over a caravan, everybody stops to look.
 - **The visitors**, on some clear nights: they borrow a shepherd's goat, have a look at it, and put it back.
 
+### Who notices whom
+
+Nobody here is alone. What happens is seen by whoever is near enough, each in their own way, and then left in peace for a while.
+
+| What happens | What they do |
+|---|---|
+| The great worm comes out | People stop, turn, point or shade their eyes, camels toss their heads, elephants raise their trunks. Then everybody hurries away. The people of the deep desert crouch and keep still. |
+| A flyer comes over low | They stop and look up; the children point, the dog barks |
+| Other ships, a vulture | A hand over the eyes, without stopping; the children wave at the ships |
+| A shooting star | Whoever is on the way points at it, and so does somebody by the camp fire |
+| A fennec near the caravan | The children wave, and the dog runs at it, barks, and comes back to its place |
+| A caravan has gone by | The fennec follows its tracks with its nose to the sand |
+| Storks at the water | The fennec creeps up on them, then dashes. They take off, and the people passing look up |
+| A gust of strong wind | People bend and hold their hoods, the animals lower their heads |
+| A dust devil | They stop until they are sure it is going the other way |
+| A scorpion in the way | The beetle drags its ball away backwards, the ants go round |
+
 ## Install
 
 Needs Plasma 6. Finding your position needs GeoClue and PyGObject (`python3-gobject` or `python-gobject`), which most distributions already have; without them, write the place in the settings.

@@ -18,7 +18,7 @@ Item {
     parent: root.standOn(plane, true); anchors.fill: parent
     function start(p) {
         if (on || !root.field.layers.length) return
-        plane = p ?? Math.floor(Math.random() * 3); mind = Wild.foxNew(0, root.width / k, Math.random); hunter = NaN
+        plane = p ?? (storks.phase === "drink" ? storks.plane : caravan.walking && caravan.visible && caravan.plane < 3 && Math.random() < 0.6 ? caravan.plane : Math.floor(Math.random() * 3)); mind = Wild.foxNew(0, root.width / k, Math.random); hunter = NaN
         const a = Object.assign({}, { c: Tales.little(), x: mind.x, dir: mind.dir, walked: 900, v: 40, go: 1, quick: 5 }); act = a; troop.follow(a, 0, 0.05)
     }
     function taken() { act = null; mind = null }
@@ -29,6 +29,7 @@ Item {
         target: root; enabled: fennec.on
         function onBeat(dt) {
             if (fennec.fright > 0) { fennec.fright -= dt; fennec.mind.scared = 1.2 }
+            fennec.mind.prey = storks.phase === "drink" && storks.plane === fennec.plane ? oasis.spot / fennec.k : NaN; fennec.mind.trail = caravan.trod && caravan.plane === fennec.plane && caravan.over > 0 && caravan.over < caravan.wait * 0.6
             const f = fennec, folk = root.folk(f.plane).concat(isNaN(f.hunter) ? [] : [f.hunter]).map(x => x / f.k)
             if (Wild.foxStep(f.mind, f.act, dt, folk, 0, root.width / f.k, Tales.pace(), Tales.actor, Math.random)) troop.follow(f.act, 0, dt); else f.taken()
         }

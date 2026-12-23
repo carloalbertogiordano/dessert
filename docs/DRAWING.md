@@ -62,6 +62,12 @@ An oasis lies on one of the first three, a different one each time (`poolPlane`)
 - Nobody appears or vanishes in sight: they come in from one side and leave from the other. No fades either: every step is played. What stays on the sand is covered by the sand (`drift`), a newborn comes out from behind its mother.
 - The number changes at every passage (`sized`): the leader, the accent and whoever is the only one of a kind always come, the others may stay at home or bring a twin. A group marked `whole` never changes: there is only one Anubis.
 
+## Gestures
+
+- What people and animals do when they see something is in `lib/notice.js`: `SIGHTS` (how near, how long, do they stop) and `DOES` (who does what). `root.sights()` in `Scene.qml` lists what there is to be seen; `root.tell(kind, x, seconds)` adds something that lasts but a moment.
+- The body takes them as numbers from 0 to 1, so that every gesture is played both ways: `look` (head back), `point` with `aim` (0 level, 1 at the sky), `shade`, `hi`, `hood`, `bow`, `kneel`; for animals `neck` (above 0 down to drink, below 0 raised).
+- Not everybody does the same thing at the same time, and whoever has their hands full only looks.
+
 ## Adding a figure
 
 1. Draw it in `lib/caravans.js`, facing right, feet on 0.
