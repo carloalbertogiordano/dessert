@@ -725,37 +725,48 @@ function halt(c, haste) {
 function sip(s, i) { const q = Math.sin(s * 0.55 + i * 2.1); return lifeStep(s, i * 0.35, 1.6 + i * 0.35) * (0.04 + 0.92 * lifeStep(q, -0.95, -0.55)) + 0.02 * Math.sin(s * 4 + i) * (s > 2 ? 1 : 0) }
 
 // ---- plants ----
+// blades that leave the ground together and bend downwind, thin at the tip; the middle ones are the tallest
 function paintTuft(ctx, x, y, k, h, n, o, col, seed) {
-    ctx.strokeStyle = lifeRgb(col); ctx.lineCap = "round"; ctx.lineWidth = Math.max(0.7, 1.7 * k); ctx.beginPath()
-    for (let i = 0; i < n; i++) { const a = (i / (n - 1) - 0.5) * 1.5, l = h * (0.65 + 0.35 * Math.sin(seed * 9 + i * 4)), w = (0.06 + 0.004 * o.wind) * Math.sin(turn(o, 2.4) + seed * 7 + i * 0.6) - 0.004 * o.wind
-        ctx.moveTo(x + a * 6 * k, y); ctx.quadraticCurveTo(x + a * 9 * k, y - l * 0.6 * k, x + (Math.sin(a * 0.9 + w) * l) * k, y - Math.cos(a * 0.9 + w) * l * k) }
-    ctx.stroke()
+    for (let i = 0; i < n; i++) {
+        const c = i / (n - 1) - 0.5, r = Math.abs(Math.sin(seed * 37 + i * 12.9)), l = h * (0.55 + 0.45 * r) * (1.15 - 0.9 * Math.abs(c)), w = (0.05 + 0.004 * o.wind) * Math.sin(turn(o, 2.4) + seed * 7 + i * 0.6) + 0.006 * o.wind, a = c * 1.5 + 0.3 * (r - 0.5) + w
+        const P = (u, v) => [x + u * k, y - v * k], b = c * h * 0.4, tip = [b + Math.sin(a) * l * 1.1, Math.cos(a) * l], mid = [b + Math.sin(a * 0.35) * l * 0.55, l * 0.62]
+        ctx.fillStyle = lifeRgb(i % 3 ? col : lifeMix(col, o.dark, 0.35)); ctx.beginPath(); const [p0, p1, p2, p3, p4] = [P(b - 1.8, -1), P(mid[0] - 1.8, mid[1]), P(tip[0], tip[1]), P(mid[0] + 1.8, mid[1] - 2), P(b + 1.8, -1)]; ctx.moveTo(p0[0], p0[1]); ctx.quadraticCurveTo(p1[0], p1[1], p2[0], p2[1]); ctx.quadraticCurveTo(p3[0], p3[1], p4[0], p4[1]); ctx.closePath(); ctx.fill()
+    }
 }
-// P: units -> screen; grow 0..1, dry 0..1
+// one leaf: a rib that rises and falls in an arc, a smooth back, and leaflets hanging from it. a = where it points, r = length, droop = how far it falls
+function paintFrond(ctx, P, x, y, a, r, droop, width, col) {
+    const c = Math.cos(a), s = Math.sin(a), side = c < 0 ? -1 : 1, at = f => [x + c * r * f * (1 - 0.12 * droop * f), y + s * r * f - droop * r * f * f], n = 7
+    ctx.fillStyle = lifeRgb(col); ctx.beginPath(); let q = P(x, y); ctx.moveTo(q[0], q[1])
+    const e = at(1), m = at(0.5), hump = [2 * m[0] - (x + e[0]) / 2, 2 * m[1] - (y + e[1]) / 2 + width * r * 0.45], h = P(hump[0], hump[1]); q = P(e[0], e[1]); ctx.quadraticCurveTo(h[0], h[1], q[0], q[1])
+    for (let i = n; i > 0; i--) {      // back along the underside, a leaflet at a time
+        const f = i / n, b = at(f * 0.94), d = at((i - 1) / n * 0.94), l = width * r * (0.35 + 1.3 * Math.sin(Math.PI * Math.min(1, f * 0.85 + 0.08))), t = P((b[0] + d[0]) / 2 + side * l * 0.4, (b[1] + d[1]) / 2 - l), g = P(d[0], d[1] - width * r * 0.12), v = P(b[0] + side * l * 0.12, b[1] - l * 0.55)
+        ctx.quadraticCurveTo(v[0], v[1], t[0], t[1]); ctx.lineTo(g[0], g[1])
+    }
+    ctx.closePath(); ctx.fill()
+}
+// a date palm. P: units -> screen; grow 0..1 (a young one is all leaves), dry 0..1
 function paintPalm(ctx, P, k, o, grow, dry, leaf, trunk, seed) {
     if (grow < 0.03) return
-    const h = 215 * grow * (0.8 + 0.25 * seed), bend = (seed - 0.5) * 70 * grow, R = 74 * (0.35 + 0.65 * grow), T = f => [bend * f * f, h * f]
-    ctx.fillStyle = lifeRgb(trunk); ctx.beginPath(); const L = [], Rr = []
-    for (let i = 0; i <= 8; i++) { const f = i / 8, c = T(f), w = (5.4 - 2.6 * f + (i % 2) * 0.7) * (0.4 + 0.6 * grow); L.push(P(c[0] - w, c[1])); Rr.push(P(c[0] + w, c[1])) }
-    L.concat(Rr.reverse()).forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.fill()
-    const top = T(1), n = 11
-    for (let i = 0; i < n; i++) {
-        const a = Math.PI * (-0.12 + 1.24 * i / (n - 1)), sw = (0.03 + 0.0025 * o.wind) * Math.sin(turn(o, 1.7) + i * 0.9 + seed * 9), r = R * (0.85 + 0.2 * Math.sin(i * 5 + seed * 8)), up = Math.sin(a), droop = 0.55 + 0.75 * dry
-        const at = f => [top[0] + Math.cos(a + sw) * r * f, top[1] + (up * 0.62 * f - droop * f * f * (0.95 - 0.25 * up)) * r + 4]
-        ctx.fillStyle = lifeRgb(i % 2 ? leaf : lifeMix(leaf, o.dark, 0.25)); ctx.beginPath()
-        const up1 = [], dn = []
-        for (let j = 0; j <= 7; j++) { const f = j / 7, c = at(f), w = Math.sin(Math.PI * Math.min(1, 0.12 + f * 0.88)) * r * 0.1 * (1 - 0.45 * dry); up1.push(P(c[0], c[1] + w * 0.35)); dn.push(P(c[0], c[1] - w * (1 + (j % 2) * 0.55))) }
-        up1.concat(dn.reverse()).forEach((q, j) => j ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.fill()
-    }
-    if (grow > 0.9 && dry < 0.6) for (const d of [-5, 4]) disc(ctx, P, top[0] + d, top[1] - 9, 4.4 * k, tint(o, [164, 92, 44]))
+    const h = 205 * lifeStep(grow, 0.42, 0.85) * (0.72 + 0.4 * seed), bend = (seed - 0.45) * 95 * grow, R = 72 * (0.4 + 0.6 * grow), wind = 0.0035 * o.wind, T = f => [bend * (0.35 * f + 0.65 * f * f), h * f], top = T(1), old = lifeMix(tint(o, [150, 108, 62]), o.dark, 0.15), deep = lifeMix(leaf, o.dark, 0.42)
+    const fan = (list, col, len, fall) => list.forEach((a, i) => { const sway = (0.025 + wind) * Math.sin(turn(o, 1.7) + i * 0.9 + a * 3) - wind * 2, r = R * len * (0.88 + 0.2 * Math.abs(Math.sin(i * 5 + seed * 8 + a))); paintFrond(ctx, P, top[0], top[1], a + sway, r, (fall + 0.45 * dry) * (0.35 + 0.65 * Math.min(1, h / 70)), 0.13 * (1 - 0.4 * dry), col) })
+    lit(ctx, P(top[0], 0)[0], Object.assign({}, o, { k: k }), () => {
+        fan([h < 40 ? 0.3 : -0.05, 0.62, 1.2, 1.9, 2.5, h < 40 ? 2.85 : 3.2], deep, 0.94, 0.5)
+        if (h > 4) {
+            if (grow > 0.8) for (const d of [-13, -7, 6, 12]) limb(ctx, P, [[top[0], top[1] + 2], [top[0] + d * 0.8, top[1] - 6], [top[0] + d, top[1] - 24 - Math.abs(Math.sin(d + seed * 9)) * 12]], 3.5, 2.2, k, old)      // last year's leaves, hanging against the trunk
+            limb(ctx, P, [0, 0.12, 0.35, 0.6, 0.85, 1].map(T), 11 * grow, 6.5 * grow, k, trunk)
+            limb(ctx, P, [0.02, 0.2, 0.5, 0.8, 0.97].map(f => { const p = T(f); return [p[0] - 2.3 * grow, p[1]] }), 4 * grow, 2 * grow, k, lifeMix(trunk, o.dark, 0.4))
+        }
+        if (grow > 0.9 && dry < 0.6) for (const d of [-1, 1]) limb(ctx, P, [[top[0] + d * 2, top[1] - 1], [top[0] + d * 9, top[1] - 7], [top[0] + d * 11, top[1] - 20]], 2.5, 7, k, tint(o, [178, 104, 44]))      // dates
+        fan([0.22, 0.95, 1.55, 2.2, 2.9], leaf, 1.04, 0.62)
+    })
 }
-function poolPlants(p) {      // [offset / r, kind, seed]
-    return [[-0.93, "palm", 0.75], [-0.76, "palm", 0.18], [0.9, "palm", 0.42], [-1.02, "tuft", 0.3], [-0.84, "tuft", 0.8], [-0.68, "tuft", 0.1], [0.78, "tuft", 0.5], [0.97, "tuft", 0.9], [1.05, "tuft", 0.2], [0.68, "tuft", 0.65]]
+function poolPlants(p) {      // [offset / r, kind, seed]: a tall palm with a leaning one and a young one beside it, another alone across the water
+    return [[-0.84, "palm", 0.9], [-0.97, "palm", 0.1], [-1.2, "young", 0.6], [0.92, "palm", 0.5], [-1.07, "tuft", 0.3], [-0.91, "tuft", 0.8], [-0.74, "tuft", 0.1], [-0.69, "tuft", 0.62], [0.8, "tuft", 0.5], [0.99, "tuft", 0.9], [1.03, "tuft", 0.25]]
 }
 function paintPlants(ctx, p, o) {
     const l = p.life, leaf = lifeMix(tint(o, [86, 98, 52]), tint(o, [176, 140, 84]), l.dry), trunk = tint(o, [104, 72, 48]), k = o.k
     for (const [f, kind, seed] of poolPlants(p)) { const x = p.x * k + f * p.r * k, y = o.ground(x) + 1.5 * k
-        if (kind === "palm") paintPalm(ctx, (u, v) => [x + u * k, y - v * k], k, o, l.palm * (1 - 0.12 * l.dry), l.dry, leaf, trunk, seed)
+        if (kind !== "tuft") paintPalm(ctx, (u, v) => [x + u * k, y - v * k], k, o, l.palm * (kind === "young" ? 0.5 : 1 - 0.12 * l.dry), l.dry, leaf, trunk, seed)
         else if (l.green > 0.02) paintTuft(ctx, x, y, k, 34 * l.green * (0.7 + 0.6 * seed), 9, o, leaf, seed) }
 }
 // The bed lies on the viewer's side of the crest line: y0 = far shore, R and D = half width and depth on screen
@@ -799,7 +810,7 @@ function paintMirage(ctx, p, o, sky) {
     const wob = v => (3.5 * Math.sin(v * 0.21 + turn(o, 3.1)) + 2.2 * Math.sin(v * 0.47 - turn(o, 4.3))) * k
     ctx.save(); ctx.globalAlpha = 0.5 * p.k
     const ghost = Object.assign({}, o, { dark: lifeMix(pale, [110, 112, 96], 0.6), wind: 0 }), leaf = lifeMix(pale, [104, 116, 92], 0.62), tr = lifeMix(pale, [130, 104, 88], 0.6)
-    for (const [dx, seed, z] of [[-90, 0.7, 0.62], [-52, 0.2, 0.5], [70, 0.45, 0.66]]) paintPalm(ctx, (u, v) => [x + (dx + u * z) * k + wob(v * z), y - (v * z + 13) * k], k * z, ghost, 1, 0, leaf, tr, seed)
+    for (const [dx, seed, z] of [[-90, 0.7, 0.62], [-52, 0.2, 0.5], [70, 0.45, 0.66]]) paintPalm(ctx, (u, v) => [x + (dx + u * z) * k + wob(v * z), y - (v * z + 13) * k], k * z, Object.assign({}, ghost, { rimK: 0 }), 1, 0, leaf, tr, seed)
     ctx.restore()
     for (let i = 0; i < 9; i++) {
         const f = i / 8, yy = y - (22 - 24 * f) * k, half = R * (0.55 + 0.45 * Math.sin(Math.PI * (0.15 + 0.7 * f))) * (0.92 + 0.08 * Math.sin(turn(o, 2.7) + i * 1.9)), cx = x + wob(i * 9) * 1.6
