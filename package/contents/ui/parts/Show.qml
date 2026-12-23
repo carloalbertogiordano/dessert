@@ -37,8 +37,10 @@ Item {
     }
     function sky() { return [0, 3].map(i => { const c = root.skyColor(i); return [Math.round(c.r * 255), Math.round(c.g * 255), Math.round(c.b * 255)] }) }
     // the ground made level around x: it takes the lowest height there, so that nothing floats
-    function level(x, r, p) { if (!(r > 0)) return root.skyline(x, p); let m = 0; for (let i = -8; i <= 8; i++) m = Math.max(m, root.skyline(x + i / 8 * r * 1.05 * root.lifeK)); return m }
-    function levelled(X, x, y, r) { const q = Tales.lifeStep(Math.abs(X - x) / root.lifeK, r * 1.1, r * 1.8); return q >= 1 ? root.skyline(X) : y + (root.skyline(X) - y) * q }
+    function level(x, r, p) { if (!(r > 0)) return root.skyline(x, p); let m = 0; for (let i = -8; i <= 8; i++) m = Math.max(m, root.skyline(x + i / 8 * r * 1.05 * root.lifeK * root.sizeOn(p ?? 1), p)); return m }
+    // where the water lies on plane p; near: where it was before
+    function hollow(p, near) { const x = place(0, undefined, p); return Dunes.findBasin(root.width, root.field, root.lifeK * root.sizeOn(p), near, p) || { x: x, y: level(x, 240, p), r: 240 } }
+    function levelled(X, x, y, r, p) { const q = Tales.lifeStep(Math.abs(X - x) / (root.lifeK * root.sizeOn(p ?? 1)), r * 1.1, r * 1.8), g = root.skyline(X, p); return q >= 1 ? g : y + (g - y) * q }
     // the flattest stretch in sight, clear of the front dune and of the camp; chance > 0 lets other good places win now and then; to: no further right than this
     function place(chance, to, p) {
         p = p ?? 1; const L = root.field.layers, k = root.lifeK * root.sizeOn(p), over = p === 1 ? 3 : Dunes.planes()[p].layer + 1; let best = root.width / 2, cost = 1e9
@@ -70,17 +72,17 @@ Item {
         const C = R.length ? R : L.filter(id => !rare.includes(id) && id !== seen.common)
         return C.length ? C[Math.floor(Math.random() * C.length)] : ""
     }
-    // p: the plane. Water, cave and carpet have a place of their own; in the front row nobody plays, it is too close
+    // p: the plane. Cave and carpet have a place of their own, whoever drinks goes where the water is; in the front row nobody plays, it is too close
     function play(id, p) {
         const e = typeof id === "string" ? Tales.scenes().find(e => e.id === id) : id; if (!e || on || !root.field.layers.length) return false
         id = e.id; let A = e.start(span); const pool = A.find(a => a.prop === "pool"), hole = A.find(a => a.rise !== undefined)
-        plane = pool || hole || id === "flying_carpet" || id === "mirage" ? 1 : p >= 0 && p < 3 ? p : Dunes.pickPlane(Math.random(), [1, 4, 3]); const C = root.lifeK * root.sizeOn(plane)
+        plane = pool ? (oasis.there ? oasis.plane : Math.floor(Math.random() * 3)) : hole || id === "flying_carpet" || id === "mirage" ? 1 : p >= 0 && p < 3 ? p : Dunes.pickPlane(Math.random(), [1, 4, 3]); const C = root.lifeK * root.sizeOn(plane)
         let tall = 0; k = C; r = 0; y0 = 0; at = 0
         if (id === "flying_carpet") {                    // round the real moon, at its size
             const up = moonItem.visible, mx = up ? moonItem.x + moonItem.width / 2 : root.width * 0.6, my = up ? moonItem.y + moonItem.height / 2 : root.height * 0.2
             k = moonItem.r / 46; at = mx - span * 0.55 * k; y0 = Math.round(my - 98 * k)
         } else {
-            const bed = pool ? (oasis.there ? oasis.bed : Dunes.findBasin(root.width, root.field, C, null)) : null; r = pool ? bed?.r ?? 300 : hole ? 300 : 0
+            const bed = pool ? (oasis.there ? oasis.bed : hollow(plane, null)) : null; r = pool ? bed?.r ?? 300 : hole ? 300 : 0
             const mid = pool ? pool.x : hole ? hole.x : span / 2; spot = bed ? bed.x : place(0.5, 0.55, plane); at = spot - mid * C; flat = bed ? bed.y : level(spot, r, plane)
             let top = flat - (hole ? 440 : 250) * C, low = flat + 120 * C
             for (let X = 0; X <= root.width; X += 40) { const y = root.skyline(X, plane); top = Math.min(top, y - 190 * C); low = Math.max(low, y + 20 * C) }
@@ -127,10 +129,10 @@ Item {
         onTriggered: {
             if (show.ask === "" || show.ask[0] === "-") return
             const [a, b, c] = show.ask.split(":"); root.keep("ShowEvent", "-" + Date.now())      // always a new value: one equal to what was loaded is not written, and the scene would play again at the next login
-            if (a === "oasis") { root.oasisTry = b === undefined || b === "" ? -1 : Number(b); return }
+            if (a === "oasis") { root.oasisTry = b === undefined || b === "" ? -1 : Number(b); root.oasisPlane = root.oasisTry < 0 ? Dunes.poolPlane(root.oasisSince) : c === undefined ? Math.floor(Math.random() * 3) : Math.max(0, Dunes.planeNamed(c)); return }
             if (a === "magi") { root.magiTry = b === undefined || b === "" ? -1 : Number(b); return }
             root.asked = true; if (show.on) show.finish()      // what was asked for takes the place of what is there
-            if (a === "caravan") { const g = Tales.groups().concat(Tales.feast("birthday")).find(g => g.id === b); if (g) caravan.depart(b === "merchants" ? null : g, Math.max(0, c === undefined ? 1 : Dunes.planeNamed(c))); return }
+            if (a === "caravan") { const g = Tales.groups().concat(Tales.feast("birthday")).find(g => g.id === b); if (g) caravan.depart(b === "merchants" ? null : g, Math.max(0, c === undefined ? (caravan.wet ? oasis.plane : 1) : Dunes.planeNamed(c))); return }
             show.play(a, b === undefined ? 1 : Dunes.planeNamed(b))
         }
     }
@@ -155,7 +157,7 @@ Item {
             plane: show.plane
             required property int index
             crew: show.cast[index]?.c ?? null; sheeted: false; steady: false; visible: false
-            ground: X => show.r > 0 ? show.levelled(X, show.spot, show.flat, show.r) : root.skyline(X, show.plane)
+            ground: X => show.r > 0 ? show.levelled(X, show.spot, show.flat, show.r, show.plane) : root.skyline(X, show.plane)
             wind: root.wind + 45 * show.storm
         }
     }

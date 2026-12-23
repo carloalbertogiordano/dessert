@@ -171,6 +171,8 @@ function tracePolyDir(ctx, L, x0, x1) {
 const PLANES = [{ name: "far", layer: 1, size: 0.5, haze: 0.45, haste: 0.5 }, { name: "middle", layer: 2, size: 1, haze: 0, haste: 0.5 }, { name: "near", layer: 3, size: 1.45, haze: 0, haste: 0.2 }, { name: "front", layer: 4, size: 2.3, haze: 0, haste: 0 }]
 function planes() { return PLANES }
 function planeNamed(s) { return PLANES.findIndex(p => p.name === s) }
+// far, middle or near: each oasis has its own, the same on every screen and after every login. since = when it began, ms
+function poolPlane(since) { const q = Math.sin(Math.floor(since / 1000) * 12.9898) * 43758.5453; return Math.min(2, Math.floor((q - Math.floor(q)) * 3)) }
 // r = 0..1, odds = one weight for each plane
 function pickPlane(r, odds) { let x = r * odds.reduce((a, b) => a + b, 0); for (let i = 0; i < odds.length; i++) if ((x -= odds[i]) < 0) return i; return 1 }
 // the sand where they walk, lit and in the shade
@@ -214,11 +216,12 @@ function slipOutline(L, d) {
 }
 function within(P, x, y) { let odd = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i][1] > y !== P[j][1] > y && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) odd = !odd; return odd }
 // Where can water lie? On one face of one dune, with sand behind it all the way: never across an edge or against the sky.
-// k = px per unit; near = where it was before (it stays there while the dunes let it), or null. Returns {x, y of the far shore, r in units}
-function findBasin(W, field, k, near) {
+// plane = whose crest it lies under (planes()); the front dune has no hollow. k = px per unit there; near = where it was before (it stays there while the dunes let it), or null. Returns {x, y of the far shore, r in units}
+function findBasin(W, field, k, near, plane) {
+    const own = plane === undefined || plane === 1 ? -1 : PLANES[plane].layer; if (own > 3) return null
     const slips = field.layers.slice(0, 4).map(L => L.dunes.map(d => slipOutline(L, d)))
     const face = (x, y) => { let j = field.layers.length - 1; while (j >= 0 && field.layers[j].crestAt(x) > y) j--; return j < 0 ? -1 : j > 3 ? 900 : j * 100 + 1 + slips[j].findIndex(P => within(P, x, y)) }
-    const crest = x => Math.min(field.layers[2].crestAt(x), field.layers[3].crestAt(x))
+    const crest = x => own >= 0 ? field.layers[own].crestAt(x) : Math.min(field.layers[2].crestAt(x), field.layers[3].crestAt(x))
     let best = null, most = -1e9
     for (let x = W * 0.16; x < W * 0.86; x += 8) for (let r = 370; r >= 150; r -= 20) {
         const R = r * k; let low = 0, high = 1e9
@@ -226,7 +229,7 @@ function findBasin(W, field, k, near) {
         const score = Math.min(r, 340) - 0.9 * (low - high) / k - (near === null ? 0.12 * Math.abs(x - W * 0.5) / k : 1.5 * Math.abs(x - near) / k)
         if (score <= most) continue
         for (const down of [9, 20, 34]) {
-            const y = low + down * k, f = face(x, y + 0.06 * R); let one = f >= 0 && f < 900
+            const y = low + down * k, f = face(x, y + 0.06 * R); let one = f >= 0 && f < 900 && (own < 0 || Math.floor(f / 100) === own)
             for (let i = 0; one && i <= 16; i++) { const a = i / 16 * 6.2832; one = face(x + Math.cos(a) * R * 1.12, y + 0.07 * R + Math.sin(a) * 0.12 * R) === f }
             if (one) { best = { x: x, y: y, r: r }; most = score; break }
         }

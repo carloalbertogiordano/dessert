@@ -33,12 +33,13 @@ Item {
         if (over <= wait || root.birds || show.on || root.elev < -8 && !root.birthday) return
         if (root.battery === "still") return
         if (root.elev > 0 && !root.calm && --toEvent < 0) { toEvent = Math.round(root.cfg.frequency.encounter_every * (0.8 + 0.4 * Math.random())) - 1; if (show.play(show.choose())) return }
-        const g = pickGroup(); if (g !== undefined) depart(g, Dunes.pickPlane(Math.random(), wet ? [1, 8, 2, 0.6] : [2.5, 4, 2.5, 1]))
+        const g = pickGroup(); if (g !== undefined) depart(g, Dunes.pickPlane(Math.random(), odds))
     }
     readonly property bool wet: oasis.there && oasis.life.water > 0.3
+    readonly property var odds: [2.5, 4, 2.5, 1].map((o, i) => wet && i === oasis.plane ? 9 : wet ? o / 2 : o)      // water draws them
     function depart(g, p) {
         const q = Conf.crowd(root.cfg, root.battery) * (0.8 + 0.4 * Math.random()), c = g ? Tales.sized(g, q) : Tales.merchants(count(q))
-        if (wet && p === 1 && show.play(Tales.halt(c, Dunes.planes()[1].haste))) return      // nobody walks past water
+        if (wet && p === oasis.plane && show.play(Tales.halt(c, Dunes.planes()[p].haste))) return      // nobody walks past water
         plane = p; trod = true; size = q; who = g ? c : null; walked = 0; wait = 300 + Math.random() * 420
         console.warn("dessert: caravan", g ? g.id : "merchants", Dunes.planes()[p].name)
     }
