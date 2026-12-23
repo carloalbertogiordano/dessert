@@ -4,7 +4,7 @@ import "../lib/caravans.js" as Tales
 import "../lib/config.js" as Conf
 import "../lib/dunes.js" as Dunes
 
-// Caravan: crosses at a true walking pace (~4 min), then the next one sets out after 5-12 minutes; by day only
+// Caravan: crosses in two or three minutes, then the next one sets out after 5-12 minutes; by day only
 Item {
     id: caravan
     parent: root.standOn(plane); anchors.fill: parent
@@ -20,7 +20,7 @@ Item {
     readonly property int n: count(size)
     function count(q) { return Math.max(3, Math.min(8, Math.round(Life.caravanCount(root.width, root.height) * q))) }
     readonly property real len: Tales.caravanUnits(crew) * k
-    readonly property real speed: Life.caravanSpeed(k) * (who ? who.speed : 1)
+    readonly property real speed: Life.caravanSpeed(k) * ((who ? who.speed : 1) + Dunes.planes()[plane].haste)
     property real walked: root.width * 0.62        // the leader's x; keeps counting while the tracks fade
     property real paces: walked                    // what the legs go by: they rest while a window covers the screen
     property real wait: 480                        // seconds before the next one
@@ -38,7 +38,7 @@ Item {
     readonly property bool wet: oasis.there && oasis.life.water > 0.3
     function depart(g, p) {
         const q = Conf.crowd(root.cfg, root.battery) * (0.8 + 0.4 * Math.random()), c = g ? Tales.sized(g, q) : Tales.merchants(count(q))
-        if (wet && p === 1 && show.play(Tales.halt(c))) return      // nobody walks past water
+        if (wet && p === 1 && show.play(Tales.halt(c, Dunes.planes()[1].haste))) return      // nobody walks past water
         plane = p; trod = true; size = q; who = g ? c : null; walked = 0; wait = 300 + Math.random() * 420
     }
     property bool party: false                     // on the birthday, every other passage is the feast

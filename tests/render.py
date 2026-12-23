@@ -43,11 +43,10 @@ def main():
     tmp = tempfile.TemporaryDirectory()
     env = {**os.environ, "QT_QPA_PLATFORM": "offscreen", "QT_QUICK_BACKEND": "rhi", "QSG_RHI_BACKEND": "opengl", "XDG_CONFIG_HOME": tmp.name, "XDG_CACHE_HOME": tmp.name}      # default settings; the audio library hangs if it cannot write there
     runs = [dict(ui=UI, w=1920, h=1080, hour=12.3, plane=1, weather="20,8,270,0"), dict(ui=UI, w=2560, h=1440, hour=21, plane=0, weather="60,30,90,1"), dict(ui=UI, w=1920, h=1080, hour=16.5, plane=2, weather="20,8,270,0")]
-    bad, jobs = False, []
-    for i, run in enumerate(runs):
+    bad = False
+    for i, run in enumerate(runs):       # one at a time: together they can hang the graphics chip of a laptop
         file = pathlib.Path(tmp.name, f"{i}.qml"); file.write_text(QML % run)
-        jobs.append(subprocess.Popen([sys.executable, __file__, str(file)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env))
-    for job, run in zip(jobs, runs):
+        job = subprocess.Popen([sys.executable, __file__, str(file)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
         lines = job.stdout.read().splitlines(); job.wait(timeout=10)
         known = ("used before its declaration", "platform plugin", "dessert: ")       # the first is noise: the constants are read only when painting
         odd = [x for x in lines if "PLAYED" not in x and not any(k in x for k in known)]

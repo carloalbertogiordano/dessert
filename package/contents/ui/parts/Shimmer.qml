@@ -7,7 +7,7 @@ ShaderEffect {
                                  ? root.clamp((root.elev - 12) / 15, 0.35, 1) : 0
     visible: heat > 0
     y: Math.round(root.height * 0.575); width: root.width; height: Math.round(root.height * 0.055)
-    property var src: ShaderEffectSource { sourceItem: shimmer.visible ? backGround : null; sourceRect: Qt.rect(0, shimmer.y, shimmer.width, shimmer.height) }
+    property var src: ShaderEffectSource { sourceItem: shimmer.visible ? backDunes : null; sourceRect: Qt.rect(0, shimmer.y, shimmer.width, shimmer.height) }
     property real t: root.clock
     property real amp: heat * root.height / 900 * 1.1 / Math.max(1, width)
     property real y0: 0

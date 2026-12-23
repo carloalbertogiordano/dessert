@@ -10,7 +10,7 @@ A living desert for KDE Plasma 6. The sun, the moon and the stars are where they
 
 ## Caravans
 
-One crosses the desert every five to twelve minutes, at a true walking pace: far away in the haze, along the middle dunes, nearer, or, now and then, right over the great dune in front. There are 22 kinds, some much rarer than others. How many travel together changes every time: `caravan_size` sets the measure, and on battery they are fewer.
+One crosses the desert every five to twelve minutes, on foot, without hurry: far away in the haze, along the middle dunes, nearer, or, now and then, right over the great dune in front. There are 22 kinds, some much rarer than others. How many travel together changes every time: `caravan_size` sets the measure, and on battery they are fewer.
 
 ![A wedding on the great dune](docs/front.jpg)
 

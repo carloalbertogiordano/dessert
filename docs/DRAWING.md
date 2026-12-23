@@ -14,7 +14,7 @@ The bottom row is the size on a 1440p screen. That row decides, not the large on
 
 ## Distance
 
-Four planes (`PLANES` in `lib/dunes.js`), each on the crest of its own chain of dunes, at its own pace.
+Four planes (`PLANES` in `lib/dunes.js`), each on the crest of its own chain of dunes. Those further away walk a little faster than they should (`haste`), or they would seem to stand still.
 
 | Plane | Size | |
 |---|---|---|

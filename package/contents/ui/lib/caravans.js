@@ -713,8 +713,8 @@ const WATER = [
           m.all = { bow: 0.5 * lifeStep(t, 15.5, 17) * (1 - lifeStep(t, 18, 19)), kneel: lifeStep(s, 0.5, 2) * (1 - lifeStep(s, 10.5, 12)), reach: s > 2 && s < 10.5 } } }
 ]
 // whoever comes by stops at a pool and drinks, in turns when the line is longer than the water
-function halt(c) {
-    const pace = PACE * (c.speed || 1), len = caravanUnits(c) - 60; let off = 0; const at = c.units.map(u => off += u.gap)
+function halt(c, haste) {
+    const pace = PACE * ((c.speed || 1) + (haste || 0)), len = caravanUnits(c) - 60; let off = 0; const at = c.units.map(u => off += u.gap)
     return { id: "halt", long: 40, enter: A => { A[1].x = edge(A); return 0 }, start: W => [{ prop: "pool", x: W * 0.5, r: 300, life: ENOUGH }, newActor(c, 0, 1, { v: pace, run: c.run || 0, quick: 2.4 })],
         step: (A, t, dt) => { const [w, m] = A, R = w.r * Math.sqrt(w.life.water) * 0.96, n = Math.ceil(len / (1.8 * R)) || 1, j = A.turn || 0
             if (A.met === undefined && j < n && m.x > w.x + (j + 0.5) * len / n - pace / m.quick) A.met = t; const s = A.met === undefined ? -1 : t - A.met; if (s > 15) { A.met = undefined; A.turn = j + 1 }
