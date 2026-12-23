@@ -133,4 +133,10 @@ for (const [W, H] of [[2560, 1440], [1366, 768]]) for (let m = -9; m < 30; m += 
     for (let i = 0; i < 20; i++) { const f = W.foxNew(0, 4900, rnd), a = { x: f.x, dir: f.dir, walked: 0, v: 40, go: 1, quick: 5 }; let t = 0, got = false; while (W.foxStep(f, a, 0.05, [], 0, 4900, A.pace(), A.actor, rnd)) { got = got || Math.abs(a.x - 2600) < 100; f.prey = got ? NaN : 2600; assert((t += 0.05) < 600, "the fennec stays with the storks") } assert(got, "never reaches the storks") }
     { const p = W.bugPath(2560, 1440, () => 1080, rnd), b = W.bugNew("scarab", p, 1.15, rnd); b.foe = true; b.s = 60; let t = 0; while (W.bugStep(b, 0.08, 50, rnd)) assert((t += 0.08) < 60, "the beetle backs for ever") }
     assert(Math.abs(W.aside([0, 0], [0, 0], 1)) > 20 && Math.abs(W.aside([200, 0], [0, 0], 1)) < 0.1) }
+// every gesture of every group reaches the canvas as real numbers (an arm that is not a number is not drawn, and nobody says so)
+{ const N = lib("notice.js", "SIGHTS,gesture,mind"), A = lib("caravans.js", "groups,cast,unitSeed,poseOf,paintPose"); let bad = ""
+    const ctx = new Proxy({}, { get: (t, m) => m in t ? t[m] : (...a) => { if (a.some(v => typeof v === "number" && isNaN(v))) bad = m; return { addColorStop() {} } }, set: (t, m, v) => { t[m] = v; return true } })
+    const look = { k: 0.5, wind: 11, t: 3, sun: 1, dark: [40, 22, 16], haze: [232, 213, 183], rim: [255, 240, 210], rimK: 0.5, lightX: 100, light: [244, 232, 212], beak: [168, 78, 48], sand: [220, 180, 130], crest: [230, 190, 140], glow: 0, dim: 0, ground: () => 0 }
+    for (const kind in N.SIGHTS) for (const g of A.groups()) { const m = Object.assign(N.mind(), { kind, x: 2000, t: 2.2 }), a = { c: g, dir: 1, walked: 300, go: 1, pose: (i, u) => N.gesture(m, u, A.unitSeed(u, i), 1000) }
+        g.units.forEach((u, i) => { bad = ""; A.paintPose(ctx, Object.assign({}, look, A.poseOf(a, i, u) || {}, { dir: 1, yaw: 1 }), a, u, A.unitSeed(u, i), 0, 0); assert.equal(bad, "", `${g.id}: member ${i} noticing "${kind}" is drawn with ${bad} at no place`) }) } }
 console.log("ok")

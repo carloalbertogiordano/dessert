@@ -400,7 +400,7 @@ function paintPerson(ctx, x, o, walked, e, seed) {
     const hand = (u, v) => stroke(ctx, P, [[2, 61], [u * 0.6 + 2, (v + 61) / 2 - 3], [u, v]], 3.4 * k, arm)
     if (o.reach) hand(20, 40)
     const lifted = (q, e, h) => stroke(ctx, P, [[2, 61], [7 + (e[0] - 7) * q, 50 + (e[1] - 50) * q], [8 + (h[0] - 8) * q, 42 + (h[1] - 42) * q]], 3.4 * k, arm)      // from the side of the body up to where it is wanted
-    if (o.point) lifted(o.point, [15, 64 + 12 * o.aim], [29 - 7 * o.aim, 69 + 25 * o.aim])
+    if (o.point) { const aim = o.aim || 0; lifted(o.point, [15, 64 + 12 * aim], [29 - 7 * aim, 69 + 25 * aim]) }      // straight ahead, aim is left out (poseOf)
     if (o.shade) { lifted(o.shade, [15, 68], [9, 81]); if (o.shade > 0.8) stroke(ctx, P, [[7, 82], [14, 82.5]], 2.6 * k, o.dark) }
     if (o.hi) lifted(o.hi, [12, 76], [10 + 5 * Math.sin(turn(o, 8) + seed * 5) * o.hi, 98])
     if (o.hood) lifted(o.hood, [13, 70], [2, 84])
