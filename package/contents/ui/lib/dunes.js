@@ -166,8 +166,14 @@ function tracePolyDir(ctx, L, x0, x1) {
     ctx.lineTo(x1, L.crestAt(x1))
 }
 
-// the sand where the caravans walk, lit and in the shade
-function crestSand(o) { const st = lightState(o), lit = duneMix(st.lit, o.horizon, AERIAL[2]), shade = duneMix(duneMix(st.lit, st.shade, st.k * (1 - 0.6 * AERIAL[2])), o.horizon, AERIAL[2]); return [duneMix(lit, shade, 0.22), duneMix(lit, shade, 0.62)] }
+// where they walk: far, middle, near, front. Which chain, how large they are there, how much haze lies in between
+const PLANES = [{ name: "far", layer: 1, size: 0.5, haze: 0.45 }, { name: "middle", layer: 2, size: 1, haze: 0 }, { name: "near", layer: 3, size: 1.45, haze: 0 }, { name: "front", layer: 4, size: 2.3, haze: 0 }]
+function planes() { return PLANES }
+function planeNamed(s) { return PLANES.findIndex(p => p.name === s) }
+// r = 0..1, odds = one weight for each plane
+function pickPlane(r, odds) { let x = r * odds.reduce((a, b) => a + b, 0); for (let i = 0; i < odds.length; i++) if ((x -= odds[i]) < 0) return i; return 1 }
+// the sand where they walk, lit and in the shade
+function crestSand(o, layer) { const haze = AERIAL[layer]; const st = lightState(o), lit = duneMix(st.lit, o.horizon, haze), shade = duneMix(duneMix(st.lit, st.shade, st.k * (1 - 0.6 * haze)), o.horizon, haze); return [duneMix(lit, shade, 0.22), duneMix(lit, shade, 0.62)] }
 function paintDunes(ctx, W, H, field, o, from, to) {
     const st = o.map ? { lightX: -1e6, rimK: 0, k: 1, map: true } : lightState(o), s = H / 1080
     for (let li = from; li < to && li < field.layers.length; li++) {

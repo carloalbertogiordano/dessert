@@ -4,7 +4,7 @@ const ui = new URL("../package/contents/ui/", import.meta.url)
 const read = f => fs.readFileSync(new URL("lib/" + f, ui), "utf8").replace(".pragma library", "")
 const names = s => [...s.matchAll(/^(?:function|const) (\w+)/gm)].map(m => m[1]).concat([...s.matchAll(/, ([A-Z]+) = /g)].map(m => m[1]))
 const lib = (f, want) => new Function(read(f).replace(/^\.import "(.*)" as (\w+)$/gm, (_, g, as) => `const ${as} = (() => { ${read(g)}; return { ${names(read(g))} } })()`) + `;return {${want}}`)()
-const C = lib("config.js", "defaults,crowd,parse,dayMonth,coords,wants,CARAVANS,ENCOUNTERS,RARE"), T = lib("caravans.js", "groups,scenes,oasisStart,magiNight,feast,BEASTS,cast,sheetFrame,merchants,poseOf,begin,run,gone,bounds,swing,LOADS,accents,sized,halt,close,atPool"), S = lib("sky.js", "eclipse"), D = lib("dunes.js", "makeDunes,findBasin")
+const C = lib("config.js", "defaults,crowd,parse,dayMonth,coords,wants,CARAVANS,ENCOUNTERS,RARE"), T = lib("caravans.js", "groups,scenes,oasisStart,magiNight,feast,BEASTS,cast,sheetFrame,merchants,poseOf,begin,run,gone,bounds,swing,LOADS,accents,sized,halt,close,atPool"), S = lib("sky.js", "eclipse"), D = lib("dunes.js", "makeDunes,findBasin,planes,planeNamed,pickPlane")
 const example = C.parse(fs.readFileSync(new URL("../config.example.yaml", import.meta.url), "utf8"))
 assert.deepEqual(example.notes, []); assert.deepEqual(example.cfg, C.defaults(), "the example file shows the defaults")
 const r = C.parse('birthday: 1990-05-14   # me\nplace: "Lucca"\nrare:\n  duel: no\nfrequency:\n  encounter_every: 0\n  rare_every_hours: 1.5\nnonsense: 3\nrest:\n  on_battery: fast\nbroken line\n')
@@ -69,6 +69,9 @@ for (const c of T.groups()) {
 for (const e of HALTS) { const A = T.begin(e, 1600, -1800, 3100), U = A[1].c.units, drank = new Set(); let t = A.from
     for (; !(t > e.long && T.gone(A)); t += 0.05) { T.run(e, A, t, 0.05, 1600); U.forEach((u, i) => { const q = T.poseOf(A[1], i, u) || {}; if ((q.neck || 0) > 0.6 || (q.kneel || 0) > 0.9) drank.add(i) }) }
     assert.equal(drank.size, U.filter(u => u.t !== "cart").length, e.id + ": somebody goes thirsty"); assert(t < 700, e.id + " takes " + t) }
+// four planes, larger the nearer they are; the odds decide how often each is used
+assert(D.planes().every((p, i, P) => !i || p.size > P[i - 1].size && p.layer > P[i - 1].layer)); assert.equal(D.planeNamed("front"), 3); assert.equal(D.planeNamed("moon"), -1)
+assert.deepEqual([0, 0.3, 0.7, 0.95, 0.99999].map(r => D.pickPlane(r, [2.5, 4, 2.5, 1])), [0, 1, 2, 3, 3]); assert.equal(D.pickPlane(0.5, [0, 1, 0]), 1)
 // more or fewer of them: always the leader and the accents, nobody on top of another, no new sheets
 for (const g of T.groups().concat(T.feast("birthday"))) for (const q of [0.4, 0.65, 1, 1.35, 1.6]) { const c = T.sized(g, q), n = u => u.reduce((a, u) => a + T.accents(u), 0)
     assert.equal(c.units[0], g.units[0]); assert.equal(n(c.units), n(g.units), g.id + " loses its accent"); assert(c.units.every(u => u.gap >= 0 && u.gap < 260)); assert(c.units.length <= 30)

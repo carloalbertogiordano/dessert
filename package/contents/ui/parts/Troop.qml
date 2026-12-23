@@ -8,14 +8,16 @@ import "../lib/life.js" as Life
 Item {
     id: troop
     property var crew: null                        // { units } as in lib/caravans.js
-    property real k: root.lifeK
+    property int plane: 1                          // Dunes.planes()
+    property real k: root.lifeK * root.sizeOn(plane)
+    readonly property real fine: k > root.lifeK ? 1.1 : 1.5      // painted larger than shown, for clean edges; the big ones need less
     property real lead: 0                          // x of the leader
     property real walked: 0
     property int dir: 1
     property real lift: 0
     property real wind: root.wind
     property real edge: 1e9                        // nobody is seen past this x
-    property var ground: x => root.skyline(x)
+    property var ground: x => root.skyline(x, plane)
     property var act: null                         // the actor to follow; without it: the caravan, always walking
     property var pace: ({ v: 1, run: undefined })  // what the sheets are painted for: units per second, share of a gallop
     property bool sheeted: true
@@ -24,7 +26,7 @@ Item {
     signal stir(real dt)
     readonly property var layout: crew ? Tales.cast(crew, 1).units : []
     readonly property var cast: crew ? Tales.cast(crew, pace.v, pace.run) : { sheets: [], units: [] }
-    readonly property var look: Object.assign(Tales.hourLight(root.elev), root.lifeC)
+    readonly property var look: Object.assign(Tales.hourLight(root.elev), root.lifeOn(plane))
     readonly property int sun: look.lightX > root.width / 2 ? 1 : -1
     readonly property string light: JSON.stringify([look.dark, look.rim, Math.round(look.rimK * 10), look.dim.toFixed(2), look.glow.toFixed(1), sun])
 
@@ -51,7 +53,7 @@ Item {
             Canvas {
                 id: sheet
                 property bool drawn: false
-                readonly property real q: troop.k * 1.5
+                readonly property real q: troop.k * troop.fine
                 readonly property string key: q + troop.light + troop.dir
                 width: Math.ceil(page.modelData.cols * page.modelData.w * q); height: Math.ceil(page.modelData.frames / page.modelData.cols * page.modelData.h * q)
                 onKeyChanged: turn.restart()
@@ -119,7 +121,7 @@ Item {
                 active: walker.alive && walker.visible && troop.visible
                 sourceComponent: Canvas {
                     id: still
-                    readonly property real q: walker.k * 1.5
+                    readonly property real q: walker.k * troop.fine
                     readonly property real half: Math.max(walker.s.fx, walker.s.w - walker.s.fx, 100) + 10      // room for whoever lies down
                     property bool begun: false
                     property bool done: false
@@ -128,7 +130,7 @@ Item {
                     property var ties: [0, 0, 0, 0]
                     width: Math.ceil(2 * half * q); height: Math.ceil((walker.s.fy + 24) * q)
                     x: -half * walker.k; y: -walker.s.fy * walker.k
-                    scale: 1 / 1.5; transformOrigin: Item.TopLeft
+                    scale: 1 / troop.fine; transformOrigin: Item.TopLeft
                     function stir(dt) {
                         const a = troop.act, now = [a.walked.toFixed(1), (a.gait || 0).toFixed(1), a.go.toFixed(2), (a.r || 0).toFixed(2), walker.yaw, JSON.stringify(walker.pose, (n, v) => typeof v === "number" ? Math.round(v * 200) : v)].join()
                         age += dt; if (now === key ? age < 0.25 && !walker.pose?.wave : age < 0.09 && troop.layout.length > 12) return      // standing, only the cloth stirs; in a crowd every other beat is enough
@@ -158,7 +160,7 @@ Item {
             readonly property point n: ahead ? ahead.saddle : Qt.point(1, 0)
             readonly property point a: m.x < n.x ? m : n      // left end first, or it would sag upwards
             readonly property point b: m.x < n.x ? n : m
-            readonly property string ink: JSON.stringify(root.lifeC.dark)
+            readonly property string ink: JSON.stringify(troop.look.dark)
             onInkChanged: requestPaint()
             onWidthChanged: requestPaint()
             visible: from !== null && ahead !== null && from.visible && ahead.visible
@@ -171,7 +173,7 @@ Item {
             ]
             onPaint: {
                 const ctx = getContext("2d"); ctx.reset()
-                ctx.strokeStyle = Life.lifeRgb(root.lifeC.dark, 0.85); ctx.lineWidth = Math.max(0.6, 1.1 * troop.k)
+                ctx.strokeStyle = Life.lifeRgb(troop.look.dark, 0.85); ctx.lineWidth = Math.max(0.6, 1.1 * troop.k)
                 ctx.beginPath(); ctx.moveTo(0, 2); ctx.quadraticCurveTo(width / 2, 2 + 20 * troop.k, width, 2); ctx.stroke()
             }
         }

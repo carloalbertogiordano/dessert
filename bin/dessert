@@ -34,15 +34,22 @@ def names():
     return {kind.lower(): re.findall(r'"(\w+)"', re.search(r"const " + kind + r" = \[(.*?)\]", js).group(1)) for kind in ("CARAVANS", "ENCOUNTERS", "RARE")}
 
 
+PLANES = ("far", "middle", "near", "front")
+
+
 def show(what=None):
     known = names()
     if not what:
         for kind, table in known.items():
             print(f"{kind}:\n  " + " ".join(table))
-        print("calendar:\n  magi magi:NIGHT (0-13) birthday\nother:\n  oasis:DAY (1-40)\n\nmagi and oasis stay until: dessert show magi:off, dessert show oasis:off")
+        print("calendar:\n  magi magi:NIGHT (0-13) birthday\nother:\n  oasis:DAY (1-40)\n\nHow far away: dessert show nomads:front (far, middle, near, front; without it, middle.\nOnly caravans come to the front, and scenes with water, cave or carpet keep their place)\nmagi and oasis stay until: dessert show magi:off, dessert show oasis:off")
         return
     name, _, n = what.partition(":")
-    if name in ("magi", "oasis"):
+    if n in PLANES and name in known["caravans"] + ["birthday"] + known["encounters"] + known["rare"]:
+        event = ("caravan:" if name in known["caravans"] + ["birthday"] else "") + what
+    elif n and name not in ("magi", "oasis"):
+        sys.exit(f"{name}: wants one of " + " ".join(PLANES))
+    elif name in ("magi", "oasis"):
         if n not in ("", "off") and not n.isdigit():
             sys.exit(name + ": wants a number, or off")
         event = name + ("" if n == "off" else ":" + (n or {"magi": "6", "oasis": "12"}[name]))

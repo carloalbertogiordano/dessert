@@ -12,6 +12,19 @@ The bottom row is the size on a 1440p screen. That row decides, not the large on
 - At 1080p one pixel is 2.6 units. **Nothing thinner than 2 units**, and nothing that matters thinner than 4: no eyes, fringes, patterns or fingers.
 - Children are 0.52 to 0.7 of an adult, young animals about half. Adults differ by a few per cent (0.93 to 1.06), so that a line never looks stamped.
 
+## Distance
+
+Four planes (`PLANES` in `lib/dunes.js`), each on the crest of its own chain of dunes, at its own pace.
+
+| Plane | Size | |
+|---|---|---|
+| far | 0.5 | Haze in the dark colour; the nearer dunes hide them now and then |
+| middle | 1 | Oasis, cave and camp are here |
+| near | 1.45 | |
+| front | 2.3 | One passage in ten, never a scene |
+
+Every figure must work at all four: recognisable by its outline at half size, not empty at 2.3. Nothing takes the ground from `skyline(x)` without saying which plane.
+
 ## Shape
 
 - Curves everywhere: `lifePath` for bodies, `limb` for what thins towards the end (trunk, tusk, neck), `soft` for cloth. Straight lines are for poles, chests and slabs.
