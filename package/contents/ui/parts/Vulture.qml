@@ -5,7 +5,7 @@ Bird {
     id: vulture
     readonly property bool ok: root.cfg.animations.vulture && !root.calm && root.motion && root.elev > 6 && root.wind < 40 && !root.rain
     property var b: null
-    src: vultureMap.tex; body: 2.2
+    src: vultureMap.texture; body: 2.2
     visible: b !== null
     function start() { b = Life.vultureNew(root.width, root.height, root.height / 1080) }
     Timer {

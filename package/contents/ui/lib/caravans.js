@@ -94,7 +94,7 @@ function turn(o, w) { return o.loop === undefined ? o.t * w : 2 * Math.PI * o.lo
 function tint(o, c) { return bright(c) ? lifeMix(c, o.dark, o.dim * 0.8) : lifeMix([c[0] * 0.74, c[1] * 0.66, c[2] * 0.58], o.dark, 0.08 + 0.7 * o.dim) }
 function stroke(ctx, P, pts, w, col) {
     ctx.strokeStyle = lifeRgb(col); ctx.lineWidth = w; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath()
-    pts.forEach((p, i) => { const q = P(p[0], p[1]); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]) }); ctx.stroke()
+    for (let i = 0; i < pts.length; i++) { const q = P(pts[i][0], pts[i][1]); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]) } ctx.stroke()
 }
 function disc(ctx, P, u, v, r, col) { const q = P(u, v); ctx.fillStyle = lifeRgb(col); ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 6.3); ctx.fill() }
 // a smooth line through the points, and a limb that thins from w0 to w1 along it
@@ -685,7 +685,7 @@ const LONE = group("man", [person(0, man([104, 74, 54], CREAM, { staff: true }))
 function walkTo(a, tx, v, dt) { const d = tx - a.x; if (Math.abs(d) > 7) a.dir = d > 0 ? 1 : -1; actor(a, Math.min(v, Math.max(0, Math.abs(d) - 3) * 1.4), dt); return Math.abs(d) < 9 }
 // the life of a pool, by days since the rain: how much water, green, palms; mud = cracked bed left behind
 function poolLife(day) {
-    return { rain: lifeStep(day, -0.2, 0.2) * (1 - lifeStep(day, 0.8, 1.4)), water: lifeStep(day, 0.2, 1.8) * (1 - 0.35 * lifeStep(day, 6, 15) - 0.65 * lifeStep(day, 14, 28)),
+    return { water: lifeStep(day, 0.2, 1.8) * (1 - 0.35 * lifeStep(day, 6, 15) - 0.65 * lifeStep(day, 14, 28)),
         green: lifeStep(day, 2, 9) * (1 - lifeStep(day, 32, 40)), palm: lifeStep(day, 5, 17), dry: lifeStep(day, 23, 33), mud: lifeStep(day, 9, 20) * (1 - lifeStep(day, 33, 41)) }
 }
 const ENOUGH = { water: 1, green: 1, palm: 1, dry: 0, mud: 0 }
@@ -763,10 +763,11 @@ function paintPalm(ctx, P, k, o, grow, dry, leaf, trunk, seed) {
 function poolPlants(p) {      // [offset / r, kind, seed]: a tall palm with a leaning one and a young one beside it, another alone across the water
     return [[-0.84, "palm", 0.9], [-0.97, "palm", 0.1], [-1.2, "young", 0.6], [0.92, "palm", 0.5], [-1.07, "tuft", 0.3], [-0.91, "tuft", 0.8], [-0.74, "tuft", 0.1], [-0.69, "tuft", 0.62], [0.8, "tuft", 0.5], [0.99, "tuft", 0.9], [1.03, "tuft", 0.25]]
 }
-function paintPlants(ctx, p, o) {
+function paintPlants(ctx, p, o, grass) {      // the grass, or all the rest: the wind moves them in different ways
     const l = p.life, leaf = lifeMix(tint(o, [86, 98, 52]), tint(o, [176, 140, 84]), l.dry), trunk = tint(o, [104, 72, 48]), k = o.k
     for (const [f, kind, seed] of poolPlants(p)) { const x = p.x * k + f * p.r * k, y = o.ground(x) + 1.5 * k
-        if (kind !== "tuft") paintPalm(ctx, (u, v) => [x + u * k, y - v * k], k, o, l.palm * (kind === "young" ? 0.5 : 1 - 0.12 * l.dry), l.dry, leaf, trunk, seed)
+        if ((kind === "tuft") !== grass) continue
+        if (!grass) paintPalm(ctx, (u, v) => [x + u * k, y - v * k], k, o, l.palm * (kind === "young" ? 0.5 : 1 - 0.12 * l.dry), l.dry, leaf, trunk, seed)
         else if (l.green > 0.02) paintTuft(ctx, x, y, k, 34 * l.green * (0.7 + 0.6 * seed), 9, o, leaf, seed) }
 }
 // The bed lies on the viewer's side of the crest line: y0 = far shore, R and D = half width and depth on screen
@@ -780,8 +781,20 @@ function bedPath(ctx, x, y0, R, D) {
     }
     ctx.closePath()
 }
-// mirror(ctx) paints everything that stands on the far shore; it is called upside down inside the water
-function paintPool(ctx, p, o, sky, mirror) {
+// where the water is: middle, far shore, half width, depth; axis = the line it mirrors about. y = the ground there
+function waterline(p, k, y) { const w = p.life.water, D = p.r * 0.15 * k, d = D * Math.pow(w, 0.7), ys = y + 2 * k + (D - d) * 0.35; return { y: ys, r: p.r * k * Math.sqrt(w), d: d, axis: ys - k } }
+// the picture pool.frag is made from: four bands one under the other (palms, grass, bed, water in white), in whole pixels. rows = where they start in it, tall = where they stand in the scene; ground = the shore
+function pondBands(k) {
+    const a = Math.ceil(400 * k), g0 = Math.floor(325 * k), g1 = g0 + Math.ceil(85 * k), b0 = Math.floor(370 * k), high = b0 + Math.ceil(150 * k), ground = Math.round(390 * k), r2 = a + g1 - g0, r3 = r2 + high - b0
+    return { rows: [0, a, r2, r3], tall: [g0, g1, b0, ground], high: high, deep: r3 + high - b0, ground: ground }
+}
+function paintPond(ctx, p, o, sky, B) {
+    const [, a, r2, r3] = B.rows, [g0, , b0] = B.tall, band = (row, from, f) => { ctx.save(); ctx.translate(0, row - from); f(); ctx.restore() }      // no clip: inside another one the canvas forgets it
+    band(0, 0, () => paintPlants(ctx, p, o, false)); band(a, g0, () => paintPlants(ctx, p, o, true))
+    band(r2, b0, () => paintBed(ctx, p, o, sky))
+    if (p.life.water >= 0.02) band(r3, b0, () => { const w = waterline(p, o.k, o.ground(p.x * o.k)); bedPath(ctx, p.x * o.k, w.y, w.r, w.d); ctx.fillStyle = "#fff"; ctx.fill(); ctx.strokeStyle = "#000"; ctx.lineWidth = Math.max(0.7, 1.2 * o.k); ctx.stroke() })
+}
+function paintBed(ctx, p, o, sky) {
     const k = o.k, l = p.life, x = p.x * k, y0 = o.ground(x) + 2 * k, R = p.r * k, D = p.r * 0.15 * k, w = l.water, damp = Math.max(w, 0.9 * l.mud, w > 0.02 ? 0.4 : 0)
     // damp sand, darker towards the water, with no edge of its own
     if (damp > 0.02) for (const [f, g] of [[1.1, 1.3], [1.07, 1.2], [1.045, 1.12], [1.02, 1.05]]) { ctx.fillStyle = lifeRgb(lifeMix(o.sand, o.dark, 0.36), 0.15 * Math.min(1, damp * 1.4)); bedPath(ctx, x, y0 - 1.2 * k * (g - 1), R * f, D * g); ctx.fill() }
@@ -793,14 +806,10 @@ function paintPool(ctx, p, o, sky, mirror) {
         ctx.stroke(); ctx.restore()
     }
     if (w < 0.02) return
-    const r = R * Math.sqrt(w), d = D * Math.pow(w, 0.7), ys = y0 + (D - d) * 0.35
+    const { y: ys, r, d } = waterline(p, k, y0 - 2 * k)
     ctx.save(); bedPath(ctx, x, ys, r, d); ctx.clip()
     const g = ctx.createLinearGradient(0, ys, 0, ys + d); g.addColorStop(0, lifeRgb(lifeMix(sky[1], [120, 130, 128], 0.22))); g.addColorStop(1, lifeRgb(lifeMix(lifeMix(sky[0], sky[1], 0.35), [52, 84, 92], 0.4))); ctx.fillStyle = g; ctx.fillRect(x - r, ys - d, 2 * r, 3 * d)
-    ctx.save(); ctx.globalAlpha = 0.5; ctx.translate(0, 2 * ys - 2 * k); ctx.scale(1, -1); mirror(ctx); ctx.restore()
-    // light lying on the ripples
-    ctx.strokeStyle = lifeRgb(lifeMix(sky[1], [255, 246, 224], 0.6), 0.55); ctx.lineCap = "round"; ctx.lineWidth = Math.max(0.7, 1.3 * k); ctx.beginPath()
-    for (let i = 0; i < 26; i++) { const f = (i * 0.618) % 1, v = 0.12 + 0.8 * ((i * 0.37) % 1), q = Math.sin(o.t * (0.6 + 0.5 * f) + i * 2.4), l2 = (8 + 26 * v) * k * Math.max(0, q), cx = x + (f - 0.5) * 2 * r * 0.95 + 5 * k * Math.sin(turn(o, 0.4) + i); if (q > 0) { ctx.moveTo(cx - l2, ys + v * d); ctx.lineTo(cx + l2, ys + v * d) } }
-    ctx.stroke(); ctx.restore()
+    ctx.restore()
     ctx.strokeStyle = lifeRgb([255, 244, 220], 0.35 * (1 - o.dim)); ctx.lineWidth = Math.max(0.7, 1.2 * k); bedPath(ctx, x, ys, r, d); ctx.stroke()
 }
 // A mirage is a piece of sky lying on hot ground: it trembles in slices, has no shore and mirrors nobody
@@ -881,32 +890,22 @@ function paintStorm(ctx, W, H, o, s) {
     for (let i = 0; i < 70; i++) { const l = (30 + 70 * ((i * 0.41) % 1)) * o.k, x = W + l - ((o.t * W * (0.7 + 0.6 * ((i * 0.77) % 1)) + i * W * 0.137) % (W + 2 * l)), y = H * ((i * 0.618) % 1); ctx.moveTo(x, y); ctx.lineTo(x + l, y - l * 0.06) }
     ctx.stroke()
 }
-function paintRain(ctx, W, H, o, s) {
-    if (s < 0.01) return
-    ctx.fillStyle = lifeRgb(lifeMix(o.dark, [70, 70, 80], 0.5), 0.42 * s); ctx.fillRect(0, 0, W, H); ctx.strokeStyle = lifeRgb([226, 216, 206], 0.34 * s); ctx.lineWidth = Math.max(0.6, o.k); ctx.beginPath()
-    for (let i = 0; i < 130; i++) { const x = ((i * 0.618) % 1) * W * 1.1, y = ((o.t * (1.5 + 0.6 * ((i * 0.31) % 1)) + i * 0.37) % 1.1) * H, l = 20 * o.k; ctx.moveTo(x, y); ctx.lineTo(x - l * 0.22, y + l) } ctx.stroke()
-}
 // ---- one frame of a scene ----
 // A = actors and props; o = light and scale; sky = [top, horizon]
 // layer: "back" or "front" of the actors, which the graphics chip moves (parts/Troop.qml); here only their reflections. Without it: everything
 function paintScene(ctx, W, H, A, o, sky, layer) {
-    const k = o.k, pools = layer === "front" ? [] : A.filter(a => a.prop === "pool"), away = p => (i, x) => Math.abs(x - p.x * k) > (p.r + 160) * k
-    const troop = (c, hide) => { for (const a of A) { if (a.prop || a.hide) continue
-        paintTroop(c, Object.assign({}, o, { x: a.x * k, dir: a.face ? a.dir * a.face : a.dir, walked: a.walked * k, go: a.go, gait: a.gait === undefined ? undefined : a.gait * k, run: a.r === undefined ? a.run || 0 : a.r, wave: a.wave, pose: a.pose || (a.all ? () => a.all : undefined), ground: X => o.ground(X) - (a.lift || 0) * k }), a.c, hide) } }
-    const plants = c => { for (const p of pools) paintPlants(c, p, o) }
-    for (const p of pools) paintPool(ctx, p, o, sky, c => { plants(c); troop(c, away(p)) })
+    const k = o.k
     const drawn = (a, on) => a.prop === "draw" && !a.hide && !!a.front === on && a.draw(ctx, a, o)
     if (layer !== "front") {
         for (const a of A.slice().sort((a, b) => (a.after ? 1 : 0) - (b.after ? 1 : 0))) drawn(a, false)
         for (const a of A) if (!a.hide) { if (a.prop === "mirage") paintMirage(ctx, a, o, sky); if (a.prop === "bones") paintBones(ctx, a, o); if (a.prop === "cairn" && !a.front) paintCairn(ctx, a, o) }
-        plants(ctx); if (!layer) troop(ctx)
     }
     if (layer !== "back") for (const a of A) { drawn(a, true); if (!a.hide && a.prop === "cairn" && a.front) paintCairn(ctx, a, o); if (!a.hide && a.prop === "vulture") paintCircling(ctx, a, o) }
-    paintStorm(ctx, W, H, o, A.storm || 0); if (pools[0]) paintRain(ctx, W, H, o, pools[0].life.rain || 0)
+    paintStorm(ctx, W, H, o, A.storm || 0)
 }
 
 // is there anything to paint on that layer now?
-function onStage(A, layer) { return A.some(a => a.prop && !a.hide && (!layer || (layer === "front") === (!!a.front || a.prop === "vulture"))) }
+function onStage(A, layer) { return A.some(a => a.prop && a.prop !== "pool" && !a.hide && (a.draw !== paintCave || glows(a)) && (a.draw !== paintCaveFront || smokes(a.cave)) && (!layer || (layer === "front") === (!!a.front || a.prop === "vulture"))) }
 // ---- in from the side of the screen, and out again: nobody appears or vanishes in sight ----
 // A.left, A.right = the edges of the screen, in units. Until t = 0 everyone walks to where the script wants them; whoever starts at rest slows down first
 const WING = 150
@@ -945,9 +944,9 @@ function close(A, s) {
 // from where to where the props reach now, in units; null when there is nothing to paint
 function bounds(A) {
     let lo = 1e9, hi = -1e9
-    for (const a of A) { if (!a.prop || a.hide || a.k === 0 || a.a === 0 || a.out === 0 || a.on && a.on.hide || a.s !== undefined && (a.s < 0 || a.s > 1.1)) continue
+    for (const a of A) { if (!a.prop || a.prop === "pool" || a.hide || a.k === 0 || a.a === 0 || a.out === 0 || a.on && a.on.hide || a.s !== undefined && (a.s < 0 || a.s > 1.1)) continue
         const cave = a.rise !== undefined ? a : a.walks ? null : a.cave; if (cave && !cave.rise && !cave.pour) continue
-        const x = (a.on || a).x, m = cave ? 660 : a.prop === "pool" ? Math.max(a.r, 370) + 160 : a.on ? 90 : a.flies ? 150 : 330; lo = Math.min(lo, x - m); hi = Math.max(hi, x + m + (a.away || 0)) }
+        const x = (a.on || a).x, m = cave ? 660 : a.on ? 90 : a.flies ? 150 : 330; lo = Math.min(lo, x - m); hi = Math.max(hi, x + m + (a.away || 0)) }
     return hi > lo ? [lo, hi] : null
 }
 
@@ -1069,49 +1068,21 @@ function paintNightSky(ctx, p, o) {
 // ---- the cave: a tiger's head of sand, sculpted and lit beforehand, coloured here with the light of the hour ----
 // TIGER = { px: ImageData-like atlas in grey, make(w, h) -> canvas }. Per mouth position six maps: light, ambient, fire, cover, near side, teeth
 const TG = { w: 760, h: 350, sw: 260, sh: 210, sx: 140, ox: 330, ops: [0, 0.12, 0.3, 0.5, 0.7, 0.87, 1], size: 1.02 }
-const TIGER = { px: null, make: null, cache: {} }
-function tigerLayers(o) {
-    const key = [o.sand, o.dark, o.dim, o.rimK].join(); if (TIGER.key !== key) { TIGER.key = key; TIGER.cache = {} } return TIGER.cache }
-function tigerFrame(i, o) {
-    const C = tigerLayers(o); if (C[i]) return C[i]
-    const { data, width } = TIGER.px, full = i === TG.ops.length - 1, w = full ? TG.w : TG.sw, h = full ? TG.h : TG.sh, y0 = full ? 0 : 2 * TG.h + i * TG.sh, m = n => full ? [(n % 3) * w, y0 + (n > 2 ? h : 0)] : [n * w, y0]
-    const at = [0, 1, 2, 3, 4, 5].map(m), lit = lifeMix(o.sand, [255, 232, 186], 0.12 + 0.1 * o.rimK), dark = lifeMix(lifeMix(o.sand, [92, 44, 58], 0.62), o.dark, 0.25 + 0.25 * o.dim), tooth = lifeMix([246, 230, 200], o.dark, 0.6 * o.dim), out = []
-    const L = [0, 1, 2].map(() => { const c = TIGER.make(w, h), x = c.getContext("2d"); return { c, x, d: x.createImageData(w, h) } }), V = (n, x, y) => data[((at[n][1] + y) * width + at[n][0] + x) * 4] / 255
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const cov = V(3, x, y); if (cov < 0.02) continue
-        const l = Math.pow(Math.min(1, V(0, x, y) * 1.25), 0.8), a = 0.35 + 0.65 * V(1, x, y), f = V(2, x, y), near = V(4, x, y), tt = V(5, x, y), p = (y * w + x) * 4, low = h - y, fe = Math.min(1, f * 2.2)
-        const X = full ? x : x + TG.sx, al = cov * Math.max(0, Math.min(1, (TG.w - 10 - X) / 130)), base = Math.min(1, low / 34), hole = 1 - fe
-        for (let c = 0; c < 3; c++) { const sand = (dark[c] + (lit[c] - dark[c]) * l) * a, te = tooth[c] * (0.35 + 0.65 * l) * (0.5 + 0.5 * a), v = ((o.sand[c] + (sand - o.sand[c]) * base) * (1 - tt) + te * tt) * hole + [26, 8, 10][c] * fe; L[0].d.data[p + c] = v; L[1].d.data[p + c] = v
-            const s = f < 0.6 ? f / 0.6 : 1 + (f - 0.6) / 0.4; L[2].d.data[p + c] = s < 1 ? [90, 8, 10][c] + ([246, 78, 26][c] - [90, 8, 10][c]) * s : [246, 78, 26][c] + ([255, 214, 120][c] - [246, 78, 26][c]) * (s - 1) }
-        L[0].d.data[p + 3] = 255 * al; L[1].d.data[p + 3] = 255 * al * near * hole; L[2].d.data[p + 3] = 255 * cov * fe
-    }
-    return C[i] = L.map(q => { q.x.putImageData(q.d, 0, 0); return q.c })
-}
-// part 0 = everything, part 1 = only what stands in front of whoever walks in
-function paintCave(ctx, p, o, part) {
-    if (p.rise < 0.01) return      // the head itself is cave.frag; here only its glow on the sand and the dust
-    const k = o.k, q = TG.size * k, x = p.x * k, y = o.ground(x) + 5 * k, sink = (1 - p.rise) * TG.h * q, shake = p.shake ? p.shake * 1.5 * k * Math.sin(turn(o, 47)) : 0, hot = p.glow * (0.86 + 0.14 * Math.sin(turn(o, 5)) * Math.sin(turn(o, 3.1))), X = x - TG.ox * q + shake, Y = y - TG.h * q + sink
-    const n = TG.ops.length - 1; let i = 0; while (i < n && TG.ops[i + 1] <= p.open + 0.001) i++
-    const f = i < n ? (p.open - TG.ops[i]) / (TG.ops[i + 1] - TG.ops[i]) : 0
+// the head itself is cave.frag; here only its glow on the sand
+function paintCave(ctx, p, o) {
+    const hot = p.glow * (0.86 + 0.14 * Math.sin(turn(o, 5)) * Math.sin(turn(o, 3.1))); if (!glows(p)) return
+    const k = o.k, x = p.x * k, y = o.ground(x) + 5 * k, r = 260 * k
     ctx.save(); ctx.beginPath(); ctx.moveTo(x - 500 * k, y - 600 * k); for (let u = -500; u <= 640; u += 20) ctx.lineTo(x + u * k, o.ground(x + u * k) + 5 * k); ctx.lineTo(x + 640 * k, y - 600 * k); ctx.clip()
-    const put = (layer, alpha) => { if (alpha < 0.01 || !TIGER.px) return; const base = ctx.globalAlpha, head = tigerFrame(n, o)[layer], bx = X + TG.sx * q, by = Y + (TG.h - TG.sh) * q, bw = TG.sw * q, bh = TG.sh * q
-        ctx.globalAlpha = base * alpha
-        if (i === n) ctx.drawImage(head, X, Y, TG.w * q, TG.h * q)
-        else { ctx.save(); ctx.beginPath(); ctx.rect(X, Y, TG.w * q, TG.h * q); ctx.moveTo(bx, by); ctx.lineTo(bx, by + bh); ctx.lineTo(bx + bw, by + bh); ctx.lineTo(bx + bw, by); ctx.closePath(); ctx.clip(); ctx.drawImage(head, X, Y, TG.w * q, TG.h * q); ctx.restore()
-            ctx.drawImage(tigerFrame(f > 0.5 ? i + 1 === n ? i : i + 1 : i, o)[layer], bx, by, bw, bh) }
-        ctx.globalAlpha = base }
-    put(part ? 1 : 0, 1)
-    if (!part) put(2, Math.min(1, hot))
-    {   const halo = (u, v, r, a) => { const cx = X + (TG.ox + u) * q, cy = Y + (TG.h - v) * q, R = r * q, g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, "rgba(255,72,28," + a * hot + ")"); g.addColorStop(1, "rgba(220,20,10,0)"); ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R) }
-        if (TIGER.px && hot > 0.01) { if (part) halo(0, 233, 70, 0.4); else { halo(-124, 240, 44, 0.45); halo(-60, 70, 170, 0.34 * p.open) } } }
-    if (TIGER.px && part && p.pour > 0.01) {      // sand running off the skull, dust where it breaks the ground
-        ctx.strokeStyle = lifeRgb(lifeMix(o.sand, [255, 240, 210], 0.45), 0.36 * p.pour); ctx.lineWidth = 1.4 * k; ctx.beginPath()
-        for (let j = 0; j < 60; j++) { const u = -135 + j * 4.6, crown = 312 - Math.pow(Math.abs(u + 10) / 165, 3) * 130, g = (o.t * (0.8 + (j * 0.37) % 0.6) + j * 0.618) % 1, a = X + (TG.ox + u) * q, b = Y + (TG.h - crown * (1 - g)) * q; ctx.moveTo(a, b); ctx.lineTo(a, b + (10 + 16 * ((j * 0.71) % 1)) * k) } ctx.stroke() }
-    ctx.restore()
-    if (part && p.pour > 0.01) for (let j = 0; j < 14; j++) { const u = -300 + j * 50, cx = x + u * k, cy = o.ground(cx), r = (34 + 16 * Math.sin(j * 5 + turn(o, 2))) * k, g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, lifeRgb(o.sand, 0.6 * p.pour)); g.addColorStop(1, lifeRgb(o.sand, 0)); ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r) }
-    if (!part && hot > 0.01 && p.open > 0.05) { ctx.save(); ctx.translate(x - 90 * k, y); ctx.scale(1, 0.17); const r = 260 * k, g = ctx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, "rgba(255,96,36," + 0.55 * hot * p.open + ")"); g.addColorStop(1, "rgba(220,30,10,0)"); ctx.fillStyle = g; ctx.fillRect(-r, 0, 2 * r, r); ctx.restore() }
+    ctx.translate(x - 90 * k, y); ctx.scale(1, 0.17); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, "rgba(255,96,36," + 0.55 * hot * p.open + ")"); g.addColorStop(1, "rgba(220,30,10,0)"); ctx.fillStyle = g; ctx.fillRect(-r, 0, 2 * r, r); ctx.restore()
 }
-const paintCaveFront = (ctx, p, o) => paintCave(ctx, p.cave, o, 1), INSIDE = 40      // past this point whoever walks in is hidden by the near cheek
+function glows(c) { return c.rise > 0.01 && c.glow > 0.01 && c.open > 0.05 }
+function smokes(c) { return c.rise > 0.01 && c.pour > 0.01 }
+// the dust where it breaks the ground
+function paintCaveFront(ctx, p, o) {
+    const c = p.cave, k = o.k; if (!smokes(c)) return
+    for (let j = 0; j < 14; j++) { const x = (c.x - 300 + j * 50) * k, y = o.ground(x), r = (34 + 16 * Math.sin(j * 5 + turn(o, 2))) * k, g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, lifeRgb(o.sand, 0.6 * c.pour)); g.addColorStop(1, lifeRgb(o.sand, 0)); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r) }
+}
+const INSIDE = 40      // past this point whoever walks in is hidden by the near cheek
 const THIEF = [[58, 40, 36], [84, 40, 32], [70, 52, 44], [46, 44, 60], [96, 62, 42]]
 const THIEVES = (() => {      // forty riders, two abreast; five kinds and the chief, so that few sheets are enough
     const kinds = THIEF.map((c, i) => [i === 4 ? "grey" : "horse", seated({ robe: c, scarf: THIEF[(i * 3 + 1) % 5], veil: true, shield: i === 2 ? CLAY : null })]), chief = seated({ robe: THIEF[0], scarf: OCHRE, veil: true })
@@ -1220,7 +1191,6 @@ function oval(ctx, x, y, rx, ry, a) { ctx.save(); ctx.translate(x, y); if (a) ct
 function groups() { return CARAVANS }
 function scenes() { return [].concat(ENCOUNTERS, WATER, TALES, CRUDE) }
 function stride() { return STRIDE }
-function atPool(A) { const [w, m] = A; return m.x > w.x - w.r - 160 && m.x - caravanUnits(m.c) < w.x + w.r + 160 }
 function standing(q) { return { water: q, green: q, palm: q, dry: 0, mud: 0 } }
 // jaw position -> the two frames to blend
 function jaw(open) { const L = TG.ops; let i = 0; while (i < L.length - 2 && L[i + 1] <= open) i++; return [i, i + 1, Math.max(0, Math.min(1, (open - L[i]) / (L[i + 1] - L[i])))] }

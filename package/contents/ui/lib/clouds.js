@@ -63,7 +63,7 @@ function paintClouds(ctx, W, H, o) {
         }
         for (const off of [-W, 0, W]) {
             if (o.virga > 0) virga(ctx, x + off, y, w, circles, base, o, i)
-            cumulus(ctx, x + off, y, w, circles, body, rim, base, o.sunX - ((x + off) % W))
+            cumulus(ctx, x + off, y, w, circles, body, rim, base, o.sunX - x)      // the copies too, or a cloud across the edge would be lit from two sides
         }
     }
 }

@@ -3,7 +3,7 @@ import "../lib/stars.js" as Stars
 
 Canvas {
     id: stars
-    anchors.fill: parent
+    width: root.width; height: Math.ceil(root.horizonY)      // none below the horizon
     opacity: root.nightness * (1 - 0.85 * root.cloud)
     visible: opacity > 0.01
     readonly property var tick: [root.now, root.lat]

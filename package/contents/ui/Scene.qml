@@ -7,7 +7,6 @@ import org.kde.kirigami as Kirigami
 import "parts"
 import "lib/sky.js" as Sky
 import "lib/dunes.js" as Dunes
-import "lib/wind.js" as Wind
 import "lib/life.js" as Life
 import "lib/caravans.js" as Tales
 import "lib/config.js" as Conf
@@ -312,25 +311,25 @@ Item {
         anchors.fill: parent
         Canvas {
             id: backDunes
-            anchors.fill: parent
+            y: Math.floor(root.height * 0.5); width: root.width; height: root.height - y
             readonly property var deps: [root.elev, root.moonLight, root.field]
             onDepsChanged: requestPaint()
-            onPaint: { const ctx = getContext("2d"); ctx.reset(); Dunes.paintDunes(ctx, width, height, root.field, root.duneOpts(), 0, 4) }
+            onPaint: { const ctx = getContext("2d"); ctx.reset(); ctx.translate(0, -y); Dunes.paintDunes(ctx, width, root.height, root.field, root.duneOpts(), 0, 4) }
         }
         Shimmer { id: shimmer }      // of the dunes alone: with walkers in its source every beat would draw two frames
         Item { id: farStage; anchors.fill: parent }
         Canvas {      // the nearer chains once more, over those who walk far away; only while there is somebody
-            anchors.fill: parent
+            y: backDunes.y; width: root.width; height: backDunes.height
             visible: caravan.plane === 0 && caravan.visible && caravan.trod && caravan.over < caravan.wait || show.on && show.plane === 0 || relic.visible && relic.plane === 0
             readonly property var deps: [root.elev, root.moonLight, root.field, visible]
             onDepsChanged: if (visible) requestPaint()
-            onPaint: { const ctx = getContext("2d"); ctx.reset(); Dunes.paintDunes(ctx, width, height, root.field, root.duneOpts(), 2, 4) }
+            onPaint: { const ctx = getContext("2d"); ctx.reset(); ctx.translate(0, -y); Dunes.paintDunes(ctx, width, root.height, root.field, root.duneOpts(), 2, 4) }
         }
     }
     SkinState { id: skin }
-    DuneMap { id: backMap; from: 0; to: 4 }
-    DuneMap { id: frontMap; from: 4; to: 5 }
-    Skin { src: backMap; from: 0.53 }
+    DuneMap { id: backMap; from: 0; to: 4; share: 0.53 }
+    DuneMap { id: frontMap; from: 4; to: 5; share: 0.62; through: Qt.resolvedUrl("shaders/ripples.frag.qsb") }
+    Skin { map: backMap }
     readonly property real localHour: { const d = root.there(root.when()); return d.getUTCHours() + d.getUTCMinutes() / 60 }
 
     Item { id: midStage; anchors.fill: parent }
@@ -346,11 +345,10 @@ Item {
     Camp { id: camp }
 
     Item { id: poolStage; anchors.fill: parent }
-    Still {
+    Pool {
         id: oasis
-        readonly property var life: Tales.poolLife(root.oasisDay)
+        life: Tales.poolLife(root.oasisDay)
         readonly property bool there: root.cfg.animations.oasis && root.oasisDay < 41 && root.oasisDay > 0.2
-        property bool busy: false                      // a scene is drawing it
         // the water stays in its hollow and moves only as far as the dunes push it
         property var bed: null
         plane: root.oasisPlane; parent: plane === 0 ? farStage : poolStage      // far away the walkers of the nearer planes pass in front of it
@@ -358,8 +356,7 @@ Item {
         readonly property var land: there ? root.field : null
         onLandChanged: settle()
         function settle() { if (land && land.layers.length) bed = show.hollow(plane, bed ? bed.x : null) }
-        spot: bed ? bed.x : 0; flat: bed ? bed.y : 0; r: bed ? bed.r : 0; visible: there && !busy && bed !== null
-        props: there && bed ? [{ prop: "pool", r: bed.r, life: Object.assign({}, life, { rain: 0 }) }] : []
+        spot: bed ? bed.x : 0; flat: bed ? bed.y : 0; r: bed ? bed.r : 0; visible: there && bed !== null
     }
     Item { id: nearStage; anchors.fill: parent }
     // what the desert keeps for a day: a cairn, or bones. "kind|share of the width|ms|plane"
@@ -382,7 +379,7 @@ Item {
     // Wind: sand streams off the brinks in gusts (plume.frag) and runs along the front dune (sheet.frag).
     // Sand moves above ~20 km/h; gusts follow a slow 12 s cycle plus a 2.5 s flicker.
     readonly property real windDir: root.windVx < 0 ? -1 : 1
-    readonly property real gust: root.windy ? root.wind * (1 + 0.25 * Wind.windNoise(root.clock / 12, 1) + 0.1 * Wind.windNoise(root.clock / 2.5, 2)) : 0
+    readonly property real gust: root.windy ? root.wind * (1 + 0.25 * Dunes.duneNoise(root.clock / 12, 1) + 0.1 * Dunes.duneNoise(root.clock / 2.5, 2)) : 0
     readonly property color sandColor: Qt.rgba(root.sandC[0] / 255, root.sandC[1] / 255, root.sandC[2] / 255, 1)
     Plumes { from: 1; to: 4 }
 
@@ -390,12 +387,12 @@ Item {
 
     Canvas {
         id: frontDune
-        anchors.fill: parent
+        y: Math.floor(root.height * 0.6); width: root.width; height: root.height - y
         readonly property var deps: [root.elev, root.moonLight, root.field]
         onDepsChanged: requestPaint()
-        onPaint: { const ctx = getContext("2d"); ctx.reset(); Dunes.paintDunes(ctx, width, height, root.field, root.duneOpts(), 4, 5) }
+        onPaint: { const ctx = getContext("2d"); ctx.reset(); ctx.translate(0, -y); Dunes.paintDunes(ctx, width, root.height, root.field, root.duneOpts(), 4, 5) }
     }
-    Skin { src: frontMap; front: 1; from: 0.62 }
+    Skin { map: frontMap; front: 1 }
     Item { id: frontStage; anchors.fill: parent }
     Plumes { from: 4; to: 5 }
     Saltation { id: saltation }

@@ -10,8 +10,8 @@ Item {
     Connections { target: root; enabled: clouds.visible; function onBeat(dt) { clouds.pos += root.windVx * 0.4 * dt * root.height / 1080 } }
     Canvas {
         id: cloudCanvas
-        width: 2 * root.width; height: root.height * 0.62
-        x: ((clouds.pos % root.width) + root.width) % root.width - root.width
+        width: root.width; height: root.height * 0.62
+        x: Math.floor(((clouds.pos % width) + width) % width) - width      // whole pixels: the two halves meet
         readonly property int level: Math.round(root.cloud * 20) + (root.rain ? 100 : 0)
         opacity: 0.92 - 0.12 * root.nightness
         readonly property var tick: [root.now, root.lat]
@@ -28,5 +28,11 @@ Item {
                 sunX: root.skyX(root.sunPos.azimuth), horizonY: root.horizonY
             })
         }
+    }
+    ShaderEffect {      // the same once more, on its right
+        property var src: cloudCanvas
+        property vector4d cell: Qt.vector4d(0, 0, 1, 1)
+        x: cloudCanvas.x + width; width: cloudCanvas.width; height: cloudCanvas.height; opacity: cloudCanvas.opacity
+        fragmentShader: Qt.resolvedUrl("../shaders/sprite.frag.qsb")
     }
 }

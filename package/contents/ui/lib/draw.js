@@ -4,16 +4,15 @@
 
 const STANCE = 0.65, REACH = 17, STRIDE = 2 * REACH / STANCE      // units walked per gait cycle: feet stay planted
 function lifeRgb(c, a) { return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + (a === undefined ? 1 : a) + ")" }
-function lifeMix(a, b, t) { return a.map((v, i) => Math.round(v + (b[i] - v) * t)) }
+function lifeMix(a, b, t) { return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)] }
 // fill a path of [command, numbers...] through a local -> screen map
 function lifePath(ctx, P, path) {
     ctx.beginPath()
-    for (const c of path) {
-        const p = []
-        for (let i = 0; i < c.length; i += 2) { const q = P(c[i], c[i + 1]); p.push(q[0], q[1]) }
-        if (c === path[0]) ctx.moveTo(p[0], p[1])
-        else if (c.length === 2) ctx.lineTo(p[0], p[1])
-        else ctx.bezierCurveTo(p[0], p[1], p[2], p[3], p[4], p[5])
+    for (let n = 0; n < path.length; n++) {
+        const c = path[n], a = P(c[0], c[1])
+        if (n === 0) ctx.moveTo(a[0], a[1])
+        else if (c.length === 2) ctx.lineTo(a[0], a[1])
+        else { const b = P(c[2], c[3]), d = P(c[4], c[5]); ctx.bezierCurveTo(a[0], a[1], b[0], b[1], d[0], d[1]) }
     }
     ctx.closePath(); ctx.fill()
 }

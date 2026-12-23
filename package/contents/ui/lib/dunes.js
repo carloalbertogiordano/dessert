@@ -94,7 +94,9 @@ function chainLayer(W, H, i, m, age) {
         dunes.push(d)
     }
     const step = 2, ys = [], ts = []
-    for (let xx = 0; xx <= W + step; xx += step) { let t = 0; for (const d of dunes) t = Math.max(t, duneProfile(d, xx - d.left)); ts.push(t); ys.push(floor(xx) - t) }
+    for (let xx = 0; xx <= W + step; xx += step) ts.push(0)
+    for (const d of dunes) for (let n = Math.max(0, Math.ceil(d.left / step)), e = Math.min(ts.length - 1, Math.floor((d.left + d.len) / step)); n <= e; n++) ts[n] = Math.max(ts[n], duneProfile(d, n * step - d.left))
+    for (let n = 0; n < ts.length; n++) ys.push(floor(n * step) - ts[n])
     const crest = crestFn(ys, step), top = crestFn(ts, step), seen = []
     for (const d of dunes) {
         // the part of the outline no other dune hides; a buried brink is not drawn
@@ -160,6 +162,13 @@ function lightState(o) {
     return { byDay: byDay, lit: lit, shade: shade, k: k, rim: rim, rimK: rimK, lightX: byDay ? o.sunX : o.moonX }
 }
 
+// from where to where each chain is seen, in shares of the height: [[highest crest, lowest sand in sight]...]
+function strips(field, H) {
+    return [0, 1, 2, 3, 4].map(i => { const L = field.layers[i]; if (!L) return [0, 1]; let top = H, low = 0
+        for (let n = 0; n < L.ys.length; n++) { const y = L.ys[n]; let e = H; for (let j = i + 1; j < field.layers.length; j++) e = Math.min(e, field.layers[j].ys[n]); if (y < e) { top = Math.min(top, y); low = Math.max(low, e) } }
+        return low > top ? [(top - 3) / H, (low + 3) / H] : [0, 1] })
+}
+
 function tracePolyDir(ctx, L, x0, x1) {
     const dir = x1 >= x0 ? 1 : -1
     for (let x = x0; dir > 0 ? x <= x1 : x >= x1; x += dir * L.step) ctx.lineTo(x, L.crestAt(x))
@@ -219,15 +228,18 @@ function within(P, x, y) { let odd = false; for (let i = 0, j = P.length - 1; i 
 // plane = whose crest it lies under (planes()); the front dune has no hollow. k = px per unit there; near = where it was before (it stays there while the dunes let it), or null. Returns {x, y of the far shore, r in units}
 function findBasin(W, field, k, near, plane) {
     const own = plane === undefined || plane === 1 ? -1 : PLANES[plane].layer; if (own > 3) return null
-    const slips = field.layers.slice(0, 4).map(L => L.dunes.map(d => slipOutline(L, d)))
-    const face = (x, y) => { let j = field.layers.length - 1; while (j >= 0 && field.layers[j].crestAt(x) > y) j--; return j < 0 ? -1 : j > 3 ? 900 : j * 100 + 1 + slips[j].findIndex(P => within(P, x, y)) }
+    const slips = field.layers.slice(0, 4).map(L => L.dunes.map(d => { const P = slipOutline(L, d), X = P.map(q => q[0]); P.lo = Math.min(...X); P.hi = Math.max(...X); return P }))
+    const face = (x, y) => { let j = field.layers.length - 1; while (j >= 0 && field.layers[j].crestAt(x) > y) j--; return j < 0 ? -1 : j > 3 ? 900 : j * 100 + 1 + slips[j].findIndex(P => x >= P.lo && x <= P.hi && within(P, x, y)) }
     const crest = x => own >= 0 ? field.layers[own].crestAt(x) : Math.min(field.layers[2].crestAt(x), field.layers[3].crestAt(x))
     let best = null, most = -1e9
-    for (let x = W * 0.16; x < W * 0.86; x += 8) for (let r = 370; r >= 150; r -= 20) {
-        const R = r * k; let low = 0, high = 1e9
-        for (let i = -12; i <= 12; i++) { const y = crest(x + i / 12 * R * 1.12); low = Math.max(low, y); high = Math.min(high, y) }
-        const score = Math.min(r, 340) - 0.9 * (low - high) / k - (near === null ? 0.12 * Math.abs(x - W * 0.5) / k : 1.5 * Math.abs(x - near) / k)
-        if (score <= most) continue
+    // from the likeliest place outwards: most of the others are then ruled out at once
+    const xs = [], mid = near === null ? W * 0.5 : near; for (let x = W * 0.16; x < W * 0.86; x += 8) xs.push(x)
+    xs.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))
+    for (const x of xs) for (let r = 370; r >= 150; r -= 20) {
+        const R = r * k, top = Math.min(r, 340) - (near === null ? 0.12 * Math.abs(x - W * 0.5) / k : 1.5 * Math.abs(x - near) / k); if (top <= most) continue
+        let low = 0, high = 1e9
+        for (let i = -12; i <= 12 && top - 0.9 * (low - high) / k > most; i++) { const y = crest(x + i / 12 * R * 1.12); low = Math.max(low, y); high = Math.min(high, y) }
+        const score = top - 0.9 * (low - high) / k; if (score <= most) continue
         for (const down of [9, 20, 34]) {
             const y = low + down * k, f = face(x, y + 0.06 * R); let one = f >= 0 && f < 900 && (own < 0 || Math.floor(f / 100) === own)
             for (let i = 0; one && i <= 16; i++) { const a = i / 16 * 6.2832; one = face(x + Math.cos(a) * R * 1.12, y + 0.07 * R + Math.sin(a) * 0.12 * R) === f }
