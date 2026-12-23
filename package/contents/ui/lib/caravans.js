@@ -441,7 +441,8 @@ const CARAVANS = [
     { id: "fennecs", name: "Fennecs", text: "A vixen and two cubs, only in the evening.", often: 2, speed: 0.8, dusk: true, units: [beast(0, "fennec"), beast(46, "fennec"), beast(34, "fennec")] },
     { id: "archaeologist", name: "The archaeologist", text: "He took something that was not his. The boulder is right behind him.", often: 0.6, speed: 4.6, dry: true, whole: true, units: [person(0, { paint: paintDigger, idol: true, box: { w: 200, h: 144, fx: 128, fy: 128, len: 92 } }), other(158, { paint: paintBoulder, box: { w: 256, h: 146, fx: 178, fy: 128, len: 58 * Math.PI } })] },
     { id: "gods", name: "Procession of the gods", text: "Anubis, Thoth, Ra, Sobek and Bastet, taller than anyone, at sunset.", often: 0.8, speed: 1.2, dusk: true, dry: true, whole: true, units: [person(0, { paint: paintGod, god: "jackal", fur: [40, 32, 38], skin: [64, 46, 44], staff: true, size: 1.5 }), person(92, { paint: paintGod, god: "ibis", fur: [224, 210, 184], wig: [58, 118, 116], crown: true, size: 1.46 }), person(104, { paint: paintGod, god: "falcon", fur: [150, 96, 54], sun: HOT, staff: true, size: 1.6 }), person(112, { paint: paintGod, god: "crocodile", fur: [84, 104, 70], wig: OCHRE, size: 1.54 }), person(88, { paint: paintGod, god: "cat", fur: [92, 66, 54], gown: [58, 118, 116], wig: [60, 40, 40], size: 1.34 })] },
-    { id: "medjay", name: "The medjay", text: "A white hood, a bow, a camel, and an eagle circling high above him.", often: 0.8, speed: 1.05, whole: true, eagle: true, units: [person(0, { paint: paintMedjay, size: 1.05, sash: HOT }), camel(104, LOADS.bales)] }
+    { id: "medjay", name: "The medjay", text: "A white hood, a bow, a camel, and an eagle circling high above him.", often: 0.8, speed: 1.05, whole: true, eagle: true, units: [person(0, { paint: paintMedjay, size: 1.05, sash: HOT }), camel(104, LOADS.bales)] },
+    { id: "deep_desert", name: "People of the deep desert", text: "Blue eyes, hooks on their backs, and an uneven step: something far away is listening.", often: 0.8, speed: 1.1, dry: true, whole: true, worm: true, units: [person(0, { paint: paintDeepFolk, hooks: true, blue: true }), person(54, { paint: paintDeepFolk, thumper: true, blue: true, cloak: [150, 112, 80], size: 0.96 }), person(74, { paint: paintDeepFolk, blue: true, cloak: [196, 164, 124], size: 1.03 }), person(38, { paint: paintDeepFolk, hooks: true, blue: true, cloak: [140, 104, 78], size: 0.94 })] }
 ]
 function caravanUnits(c) { return c.units.reduce((a, u) => a + u.gap, 0) + 60 }
 function unitSeed(u, i) { return u.seed === undefined ? (i * 0.37) % 1 : u.seed }
@@ -643,6 +644,19 @@ function paintMedjay(ctx, x, o, walked, e, seed) {
     fill(o.dark, [[0, 82], [6, 83, 9.5, 79, 9, 75], [8.5, 71, 6, 69, 5, 65], [0, 64], [0, 82]])      // no face: only the dark under the hood
     fill(W, [[-7, 66], [-8, 76, -6, 86, 1, 87.5], [6, 87, 10, 83, 13, 77.5], [9, 79.5, 6, 79, 4.5, 76], [3.5, 72, 5, 69, 5, 66], [1, 63, -4, 63, -7, 66]]); fill(sh, [[-7, 66], [-8, 76, -6, 85, 0, 87.3], [-3, 80, -3, 72, -2, 64]])
     g.arm(21, 48, 5.2, W, 1); if (o.reach) g.arm(18, 34, 5, sh, 1); ctx.strokeStyle = lifeRgb(L); ctx.lineWidth = 2.8 * g.k; ctx.beginPath(); soft(ctx, g.P, [[17, 74], [27, 65], [22, 48], [27, 30], [17, 20]], true); ctx.stroke(); g.line([[17, 74], [17, 20]], 1.3, o.dark)
+}
+// the people of the deep desert: close-fitting grey suits, a hood, a tube from the nose, blue eyes; hooks on the back, a thumper
+function paintDeepFolk(ctx, x, o, walked, e, seed) {
+    const g = guest(ctx, x, o, walked, e, seed), S = tint(o, [92, 84, 82]), s2 = lifeMix(S, o.dark, 0.4), C = tint(o, e.cloak || [176, 142, 104]), c2 = lifeMix(C, o.dark, 0.32), { fill, sw, blow } = g
+    if (e.hooks) { g.line([[-16, 34], [4, 104]], 2.4, o.dark); g.line([[4, 104], [11, 102], [12, 95]], 2.4, o.dark); g.line([[-20, 38], [-3, 106]], 2.4, s2); g.line([[-3, 106], [4, 105], [5, 98]], 2.4, s2) }
+    g.arm(-11 - 5 * sw, 42, 5, s2, -3); g.legs(S, o.dark, 9, 6)
+    fill(c2, [[-2, 70], [-11, 60, -16 + blow, 42, -20 + 1.8 * blow, 15], [-12 + blow, 18, -6, 13, -1 + sw, 17], [1, 38, 3, 56, 3, 68]])
+    fill(S, [[-6, 66], [-7, 54, -6, 44, -6, 36], [6, 36], [7, 46, 8, 58, 6, 66], [3, 70, -3, 70, -6, 66]]); g.line([[-5, 57], [7, 55]], 2, s2); g.line([[-5, 47], [6.6, 46]], 2, s2); g.line([[-6, 39], [6, 39]], 3.4, s2)
+    fill(C, [[-4, 70], [-10, 58, -12 + blow, 44, -14 + blow, 30], [-8, 32, -5, 40, -3, 50], [-1, 60, 1, 66, 4, 68]])
+    fill(o.dark, [[-3, 82], [5, 84, 8.5, 80, 8, 75], [7.5, 70, 5, 68, 3, 66], [-3, 66], [-3, 82]])
+    fill(C, [[-7, 64], [-9, 76, -5, 87, 2, 86.5], [6, 86, 8, 83, 8.6, 79.5], [5, 80.5, 3, 78, 3, 74], [3, 70, 5, 67, 6, 64], [2, 61, -4, 61, -7, 64]])
+    g.line([[8, 74], [9, 69], [5, 62]], 2, s2); g.dot(6.4, 77.6, 1.7, o.dim > 0.6 ? lifeMix([70, 150, 220], o.dark, 0.3) : [70, 150, 220]); g.arm(12, 48, 5, S, 1)
+    if (e.thumper) { g.line([[13, 30], [13, 74]], 4.4, tint(o, [120, 100, 84])); g.line([[13, 66], [13, 76]], 7.5, s2); g.line([[13, 30], [13, 22]], 2.2, o.dark) }
 }
 // the merchants have as many camels as the screen has room for
 function merchants(n) { const m = CARAVANS[0].units; return Object.assign({}, CARAVANS[0], { units: m.slice(0, 5).concat(n > 3 ? m[5] : [], Array.from({ length: Math.max(0, n - 4) }, (_, i) => camel(i % 2 ? 164 : 140, i % 2 ? LOADS.bales : LOADS.jars, true, i % 2 ? 1 : 0.96)), m[6]) }) }
@@ -1213,6 +1227,13 @@ const TALES = [
           if (t < T) x = cx - (T - t) * v; else if (t < t1) { a = (t - T) / 12 * 6.283; x = cx + R * Math.sin(a) } else x = cx + (t - t1) * v
           const z = (1 - Math.cos(a)) / 2; y = g + 12 * Math.sin(t * 0.7) - 42 * z; c.x = x; c.y = y; c.size = (1 - 0.42 * z) * 1.15; const q = Math.cos(a); c.turn = q; c.far = Math.sin(a); c.pitch = 0.1 * Math.cos(t * 0.7) + 0.12 * Math.sin(a); c.behind = q < 0; c.front = !c.behind
           n.after = c.behind } },
+    { id: "visitors", name: "The visitors", text: "By night. They borrow a goat, have a look at it, and put it back.", light: 2, long: 44,
+      start: W => [newActor(group("herd", [person(0, man([104, 70, 48], CREAM, { staff: true })), beast(52, "goat2")]), W * 0.5, 1, { v: PACE * 0.8 }), newActor(group("borrowed", [beast(0, "goat")]), W * 0.5 - 215, 1, { v: PACE * 0.8 }), { prop: "saucer", x: W * 3, y: 520, beam: 0, tilt: 0, cover: 0 }],
+      step: (A, t, dt, W) => { const [m, g, s] = A, stop = t > 7 && t < 35; if (A.spot === undefined && t > 7) A.spot = g.x + 26
+          actor(m, stop ? 0 : PACE * (t >= 35 ? 1.3 : 0.8), dt); actor(g, stop ? 0 : PACE * (t >= 35 ? 1.45 : 0.8), dt); if (t > 11 && t < 34) m.dir = -1; else m.dir = 1; m.wave = t > 14 && t < 20 || t > 31.5 && t < 34
+          const x = A.spot === undefined ? W : A.spot, come = 1 - lifeStep(t, 3, 11), leave = Math.pow(Math.max(0, t - 34) / 3, 3), from = (A.right - x + 260); s.x = x + from * come - (from + x - A.left) * leave; s.y = 255 + 210 * come + 260 * leave + 5 * Math.sin(t * 1.6); s.tilt = -9 * Math.sin(Math.PI * come) - 14 * Math.min(1, leave * 6); s.hide = t < 3 || leave > 1
+          s.beam = lifeStep(t, 12, 13) * (1 - lifeStep(t, 32.5, 33.5)); const up = lifeStep(t, 14, 20) * (1 - lifeStep(t, 26, 31.5)); if (t > 11 && t < 33) g.x += (x - g.x) * Math.min(1, dt * 1.5)
+          g.lift = 236 * up; s.cover = up; g.hide = up > 0.985; g.all = up > 0.02 && up < 1 ? { neck: 0.35 + 0.3 * Math.sin(t * 3) } : {} } },
     { id: "forty_thieves", name: "The forty thieves", text: "There really are forty: you can count them. By day or by night.", zoom: 0.67, long: 54,
       start: W => { const c = prop(paintCave, W * 0.64, { rise: 0, open: 0, glow: 0, pour: 0 }); return [c, newActor(THIEVES, -120, 1, { gait: 900, r: 0.4, run: 0.75, v: 120, until: c.x + INSIDE }), prop(paintCaveFront, c.x, { cave: c, front: true })] },
       step: (A, t, dt) => { const [c, r] = A, hold = c.x - 290, wait = t < 13.5, v = wait ? Math.min(150, Math.max(0, (hold - r.x) * 1.6)) : 122; r.v += (v - r.v) * Math.min(1, dt * 3); r.x += r.v * dt; r.go = Math.min(1, r.v / 45); r.r += (0.75 * lifeStep(r.v, 60, 118) - r.r) * Math.min(1, dt * 4); r.gait += gaitStep(r.v * dt, r.r)
@@ -1307,6 +1328,72 @@ function paintBug(ctx, x, y, k, o, kind, f) {      // f: which of its four poses
     if (kind === "ants") { for (const u of [-1.5, 0, 1.5]) stroke(ctx, P, [[u, 1.5], [u * 2.2 + g * (u ? 0.5 : -0.5), 0]], 0.7 * k, D); for (const [u, r] of [[-2.6, 1.7], [0, 1.1], [2.2, 1.3]]) disc(ctx, P, u, 2, r * k, D); if (f % 2) disc(ctx, P, 4.4, 4, 1.7 * k, shade([226, 196, 140], 0.1)) }      // some carry a crumb
     if (kind === "hopper") { const C = shade([128, 132, 66], 0.2), d = lifeMix(C, o.dark, 0.4); fill(C, [[-13, 5], [-6, 8, 5, 9, 9, 7], [11, 5, 9, 2, 5, 2], [-2, 2, -8, 3, -13, 5]]); stroke(ctx, P, f > 1 ? [[0, 5], [-10, 3], [-23, 0]] : [[0, 5], [-7, 14], [-11, 0]], 2 * k, d); stroke(ctx, P, f > 1 ? [[4, 3], [0, 0]] : [[4, 3], [6, 0]], 1.4 * k, d); if (f > 1) fill(shade([196, 176, 120], 0.1), [[4, 8], [0, 20, -10, 24, -18, 20], [-10, 14, -4, 10, 4, 8]]); stroke(ctx, P, [[9, 7], [15, 12]], 0.9 * k, d) }
     ctx.restore()
+}
+function glowAt(ctx, x, y, r, c, a) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, "rgba(" + c + "," + a + ")"); g.addColorStop(0.35, "rgba(" + c + "," + a * 0.35 + ")"); g.addColorStop(1, "rgba(" + c + ",0)"); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r) }
+function puff(ctx, x, y, r, c, a) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, "rgba(" + c.map(Math.round) + "," + a + ")"); g.addColorStop(1, "rgba(" + c.map(Math.round) + ",0)"); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r) }
+// the worm: an arch of rings out of the farthest dunes, the round mouth full of bristles
+function paintWorm(ctx, x, o, k) {
+    const y = o.ground(x) + 26 * k, c = lifeMix(tint(o, [150, 112, 88]), o.haze, 0.42), d = lifeMix(c, o.dark, 0.4), l = lifeMix(c, o.light, 0.35), N = 60, B = t => { const u = 1 - t; return [x + (u * u * u * 0 + 3 * u * u * t * 10 + 3 * u * t * t * 60 + t * t * t * 205) * k, y - (3 * u * u * t * 215 + 3 * u * t * t * 285 + t * t * t * 148) * k] }, R = t => (42 - 5 * t + 6 * Math.max(0, t - 0.8) * 5) * k
+    ctx.save(); ctx.beginPath(); ctx.moveTo(x - 500 * k, 0); ctx.lineTo(x + 700 * k, 0); for (let X = x + 700 * k; X >= x - 500 * k; X -= 4) ctx.lineTo(X, o.ground(X)); ctx.closePath(); ctx.clip()
+    const at = t => { const a = B(t), b = B(Math.min(1, t + 0.01)), e = B(Math.max(0, t - 0.01)), n = Math.atan2(b[1] - e[1], b[0] - e[0]); return [a[0], a[1], n] }
+    const side = (t, s, q) => { const [a, b, n] = at(t); return [a + Math.sin(n) * R(t) * s * q, b - Math.cos(n) * R(t) * s * q] }
+    const body = (q0, q1, col) => { ctx.fillStyle = lifeRgb(col); ctx.beginPath(); for (let i = 0; i <= N; i++) { const p = side(i / N, 1, q1); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]) } for (let i = N; i >= 0; i--) { const p = side(i / N, 1, q0); ctx.lineTo(p[0], p[1]) } ctx.closePath(); ctx.fill() }
+    body(-1, 1, c); body(-1, -0.25, d); body(0.72, 1, l)
+    ctx.strokeStyle = lifeRgb(d); ctx.lineWidth = 2.4 * k; for (let i = 1; i < 17; i++) { const t = i / 17.5, a = side(t, 1, 0.98), b = side(t, 1, -0.98), m = side(Math.min(1, t + 0.035), 1, 0); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(m[0], m[1], b[0], b[1]); ctx.stroke() }
+    const [mx, my, n] = at(1), r = R(1); ctx.save(); ctx.translate(mx, my); ctx.rotate(n); ctx.fillStyle = lifeRgb(l); ctx.beginPath(); oval(ctx, 0, 0, r * 0.42, r * 1.04); ctx.fill(); ctx.fillStyle = lifeRgb(lifeMix(o.dark, [70, 24, 16], 0.4)); ctx.beginPath(); oval(ctx, r * 0.04, 0, r * 0.33, r * 0.88); ctx.fill()
+    ctx.strokeStyle = lifeRgb(lifeMix(l, o.dark, 0.15)); ctx.lineWidth = 1.5 * k; for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283; ctx.beginPath(); ctx.moveTo(r * 0.04 + Math.cos(a) * r * 0.32, Math.sin(a) * r * 0.86); ctx.lineTo(r * 0.04 + Math.cos(a) * r * 0.17, Math.sin(a) * r * 0.46); ctx.stroke() } ctx.restore()
+    for (let i = 0; i < 9; i++) { const a = i * 2.4; ctx.fillStyle = lifeRgb(o.sand); const q = B(0.93 - i * 0.02); ctx.fillRect(q[0] + 8 * Math.sin(a) * k, q[1] + (44 + i * 13) * k, 2 * k, (10 + 3 * i) * k) }
+    ctx.restore(); const s = o.sand; for (let i = 0; i < 16; i++) puff(ctx, x + (-75 + i * 10 + 12 * Math.sin(i * 5)) * k, o.ground(x) - (8 + 20 * Math.abs(Math.sin(i * 2.1))) * k, (26 + 14 * Math.abs(Math.sin(i * 3.3))) * k, s, 0.4)
+}
+// the great worm, t seconds after the first tremor: the head runs along an arch out of the sand and back into it, the rings follow. x, y: where it comes out
+function paintWorm(ctx, x, y, o, k, t) {
+    const c = lifeMix(tint(o, [150, 112, 88]), o.haze, 0.42), d = lifeMix(c, o.dark, 0.4), l = lifeMix(c, o.light, 0.35), sand = lifeMix(o.sand, o.light, 0.25), END = 330, puff = (u, v, r, a) => { const q = [x + u * k, y - v * k], g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], r * k), n = sand.map(Math.round).join(); g.addColorStop(0, "rgba(" + n + "," + a + ")"); g.addColorStop(1, "rgba(" + n + ",0)"); ctx.fillStyle = g; ctx.fillRect(q[0] - r * k, q[1] - r * k, 2 * r * k, 2 * r * k) }
+    const s = Math.max(0, t - 3.5), h = s < 5 ? 0.62 * lifeStep(s, -1.5, 5) - 0.13 : s < 7 ? 0.49 + 0.012 * Math.sin((s - 5) * 2.2) * Math.min(1, (7 - s) * 2) : 0.49 + 1.5 * Math.pow((s - 7) / 7, 1.5), LEN = 1.05
+    const B = q => { const a = Math.PI * q; return [END / 2 * (1 - Math.cos(a)), 262 * Math.sin(a) - 26] }, N = 56, from = Math.max(-0.12, h - LEN), to = Math.min(1.12, h)
+    const R = q => 41 * Math.min(1, 0.3 + (q - (h - LEN)) * 2.2) * (1 + 0.1 * Math.max(0, 1 - (h - q) * 14))
+    const at = q => { const a = B(q), b = B(q + 0.004), n = Math.atan2(b[1] - a[1], b[0] - a[0]); return [a[0], a[1], n] }, side = (q, w) => { const [u, v, n] = at(q), r = R(q) * w; return [x + (u - Math.sin(n) * r) * k, y - (v + Math.cos(n) * r) * k] }
+    if (s > 0 && to > from) {
+        const body = (a, b, col) => { ctx.fillStyle = lifeRgb(col); ctx.beginPath(); for (let i = 0; i <= N; i++) { const p = side(from + (to - from) * i / N, b); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]) } for (let i = N; i >= 0; i--) { const p = side(from + (to - from) * i / N, a); ctx.lineTo(p[0], p[1]) } ctx.closePath(); ctx.fill() }
+        body(-1, 1, c); body(-1, -0.25, d); body(0.72, 1, l)
+        ctx.strokeStyle = lifeRgb(d); ctx.lineWidth = 2.2 * k; for (let i = 1; i < 26; i++) { const q = h - i * 0.04; if (q < from || q > to) continue; const a = side(q, 0.98), b = side(q, -0.98), m = side(q + 0.022, 0); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(m[0], m[1], b[0], b[1]); ctx.stroke() }
+        if (h < 1.1) { const [u, v, n] = at(h), r = R(h) * k; ctx.save(); ctx.translate(x + u * k, y - v * k); ctx.rotate(-n); ctx.fillStyle = lifeRgb(l); ctx.beginPath(); oval(ctx, 0, 0, r * 0.42, r * 1.04); ctx.fill(); ctx.fillStyle = lifeRgb(lifeMix(o.dark, [70, 24, 16], 0.4)); ctx.beginPath(); oval(ctx, r * 0.04, 0, r * 0.33, r * 0.88); ctx.fill()
+            ctx.strokeStyle = lifeRgb(lifeMix(l, o.dark, 0.15)); ctx.lineWidth = 1.5 * k; for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283; ctx.beginPath(); ctx.moveTo(r * 0.04 + Math.cos(a) * r * 0.32, Math.sin(a) * r * 0.86); ctx.lineTo(r * 0.04 + Math.cos(a) * r * 0.17, Math.sin(a) * r * 0.46); ctx.stroke() } ctx.restore()
+            for (let i = 0; i < 12; i++) { const f = (t * 0.7 + i * 0.29) % 1, p = B(h - 0.02 - i * 0.03); if (p[1] > 30) stroke(ctx, (a, b) => [x + a * k, y - b * k], [[p[0] + 30 * Math.sin(i * 5), p[1] - 30 - 190 * f * f], [p[0] + 30 * Math.sin(i * 5), p[1] - 36 - 200 * f * f - 12 * f]], 1.8 * k, sand) } }
+    }
+    // the swelling before, the dust while it comes out and where it goes in again
+    const swell = lifeStep(t, 0, 3) * (1 - lifeStep(t, 15, 20)), dip = lifeStep(h, 0.86, 1) * (1 - lifeStep(t, 17, 21))
+    for (let i = 0; i < 18; i++) { const f = (t * 0.33 + i * 0.618) % 1, a = Math.sin(f * Math.PI) * 0.5; puff(-70 + 140 * ((i * 0.377) % 1) - 25 * f, -8 + 58 * f * (0.4 + (i * 0.29) % 1), 22 + 34 * f, a * swell); if (dip > 0) puff(END - 70 + 140 * ((i * 0.377) % 1) + 25 * f, -8 + 80 * f * (0.4 + (i * 0.29) % 1), 24 + 40 * f, a * dip) }
+}
+// flying machines; night: 0-1; f: which beat of the wings
+function paintShip(ctx, x, y, k, o, night, kind, f) {
+    const P = (u, v) => [x + u * k, y - v * k], hull = lifeMix(lifeMix([170, 160, 148], o.haze, kind === "carrier" ? 0.55 : 0.2), [16, 14, 22], 0.78 * night), dk = lifeMix(hull, [18, 14, 20], 0.45), lt = lifeMix(hull, [255, 240, 214], 0.35 * (1 - night)), fill = (c, p) => { ctx.fillStyle = lifeRgb(c); lifePath(ctx, P, p) }, on = (u, v, r, c) => { const q = P(u, v); glowAt(ctx, q[0], q[1], r * 5 * k, c, 0.15 + 0.6 * night); disc(ctx, P, u, v, r * k, c.split(",").map(Number)) }
+    if (kind === "scout") {      // twin booms, a glass nose, a blue-white tail of fire
+        const e = P(-46, 1); ctx.save(); ctx.translate(e[0], e[1]); ctx.scale(4.2, 1); glowAt(ctx, 0, 0, (10 + 7 * night) * k, "150,206,255", 0.5 + 0.4 * night); ctx.restore()
+        fill(dk, [[-40, 6], [-30, 20], [-14, 24], [6, 8]]); fill(hull, [[-46, -4], [-46, 7], [-20, 11, 10, 12, 30, 6], [42, 3, 50, 0, 54, -2], [40, -6, 0, -9, -46, -4]]); fill(lt, [[-44, 6], [-20, 10.5, 10, 11.5, 30, 6], [10, 7.5, -20, 7, -44, 3]])
+        fill(lifeMix([70, 110, 130], [255, 206, 130], night), [[18, 8.6], [26, 9.4, 34, 6, 40, 3], [32, 2.4, 24, 3, 18, 8.6]]); fill(dk, [[-34, -3], [-46, -16], [-22, -14], [8, -6]]); on(-14, 23, 1.6, "120,255,150")
+    } else if (kind === "carrier") {      // long, far and slow: rows of windows
+        for (const v of [4, -4]) { const e = P(-150, v); ctx.save(); ctx.translate(e[0], e[1]); ctx.scale(3, 1); glowAt(ctx, 0, 0, 13 * k, "255,176,96", 0.35 + 0.45 * night); ctx.restore() }
+        const win = (u, v) => disc(ctx, P, u, v, 1.2 * k, lifeMix(dk, [255, 214, 150], 0.25 + 0.75 * night)), box = (u, v, w, h, c) => fill(c, [[u, v], [u, v + h], [u + w, v + h], [u + w, v]])
+        box(-128, -3, 236, 6, dk); fill(hull, [[-150, -15], [-150, 15], [-126, 19], [-108, 12], [-108, -12], [-126, -19]]); fill(dk, [[-150, -15], [-150, -2], [-108, -2], [-108, -12], [-126, -19]])      // a spine, engines behind
+        for (let i = 0; i < 6; i++) { const u = -98 + i * 27, h = [17, 17, 12, 17, 17, 12][i], c = i === 2 ? lifeMix(hull, [168, 74, 48], 0.5 * (1 - night)) : hull; box(u, 2, 23, h, c); box(u, -2 - h, 23, h, lifeMix(c, dk, 0.6)); stroke(ctx, P, [[u + 11.5, 3], [u + 11.5, h + 1]], 1.2 * k, dk) }      // what it carries
+        fill(hull, [[68, -14], [68, 15], [84, 20], [104, 19], [122, 8], [132, -2], [118, -11], [90, -16]]); fill(dk, [[68, -14], [68, -2], [132, -2], [118, -11], [90, -16]]); fill(hull, [[86, 19], [90, 31], [101, 31], [104, 19]]); stroke(ctx, P, [[95, 31], [95, 43]], 1.4 * k, dk)
+        for (let i = 0; i < 6; i++) win(76 + i * 7, 9); for (let i = 0; i < 5; i++) win(76 + i * 7, 3); for (let i = 0; i < 3; i++) win(92 + i * 4, 26); on(-126, 20, 1.6, "120,255,150"); on(130, -2, 1.8, "255,255,255")
+    } else {      // the insect-winged flyer of the deep desert
+        ctx.save(); for (const [a0, s] of [[0.5, 1], [0.2, 0.8], [-0.12, 0.6], [2.7, 0.9], [2.95, 0.7]]) { const a = a0 + [0, 0.13, 0, -0.13][f] * (a0 > 1.6 ? -1 : 1); ctx.fillStyle = lifeRgb(dk, 0.5 * s); lifePath(ctx, P, [[2, 7], [40 * Math.cos(a), 7 + 34 * Math.sin(a) + 4, 62 * Math.cos(a), 7 + 62 * Math.sin(a) + 3, 74 * Math.cos(a), 7 + 74 * Math.sin(a)], [60 * Math.cos(a), 7 + 60 * Math.sin(a) - 4, 34 * Math.cos(a), 7 + 34 * Math.sin(a) - 5, 2, 7]]) } ctx.restore()
+        fill(hull, [[-52, 4], [-30, 4, -20, 8, -8, 10], [6, 13, 20, 11, 28, 3], [30, -2, 22, -8, 10, -9], [-10, -9, -24, -2, -52, 1]]); fill(lifeMix([60, 90, 104], [255, 206, 130], night), [[14, 9.6], [22, 8.6, 27, 4, 28, 0], [22, 0, 16, 2, 14, 9.6]]);
+        stroke(ctx, P, [[4, -8], [8, -16], [16, -16]], 2 * k, dk); stroke(ctx, P, [[-6, -8], [-6, -16], [2, -16]], 2 * k, dk); on(26, -5, 1.6, "255,240,200")
+    }
+}
+// the visitors
+function paintSaucer(ctx, x, y, k) {
+    const P = (u, v) => [x + u * k, y - v * k], fill = (c, p) => { ctx.fillStyle = lifeRgb(c); lifePath(ctx, P, p) }
+    glowAt(ctx, x, y, 115 * k, "150,240,200", 0.22); fill([78, 128, 122], [[-28, 10], [-26, 34, 26, 34, 28, 10]]); fill([150, 214, 196], [[-20, 16], [-18, 29, -6, 31, 0, 31], [-8, 27, -14, 22, -16, 14]]); disc(ctx, P, 6, 17, 5.4 * k, [24, 34, 36]); stroke(ctx, P, [[6, 12], [6, 8]], 3 * k, [24, 34, 36])
+    fill([44, 42, 54], [[-84, 2], [-60, 14, -30, 15, 0, 15], [30, 15, 60, 14, 84, 2], [60, -9, 30, -12, 0, -12], [-30, -12, -60, -9, -84, 2]]); fill([92, 94, 108], [[-84, 2], [-60, 14, -30, 15, 0, 15], [30, 15, 60, 14, 84, 2], [50, 7, -50, 7, -84, 2]])
+    for (let i = -4; i <= 4; i++) { const p = P(i * 17, 0.4 - Math.abs(i) * -0.2), c = i % 2 ? "255,196,110" : "150,255,206"; glowAt(ctx, p[0], p[1], 12 * k, c, 0.7); disc(ctx, P, i * 17, 0.4 + Math.abs(i) * 0.2, 2.6 * k, c.split(",").map(Number)) }
+}
+function paintBeam(ctx, x, y, k, tall) {
+    const P = (u, v) => [x + u * k, y + v * k], b = ctx.createLinearGradient(0, y, 0, y + tall * k); b.addColorStop(0, "rgba(190,255,214,.55)"); b.addColorStop(1, "rgba(190,255,214,.12)"); ctx.fillStyle = b; lifePath(ctx, P, [[-22, 0], [22, 0], [74, tall], [40, tall + 7, -40, tall + 7, -74, tall]])
+    ctx.save(); const q = P(0, tall); ctx.translate(q[0], q[1]); ctx.scale(1, 0.16); glowAt(ctx, 0, 0, 120 * k, "190,255,214", 0.5); ctx.restore()
 }
 // what hangs from the eagle's claws; x, y: where the claws hold it
 function paintPrey(ctx, x, y, k, o) {

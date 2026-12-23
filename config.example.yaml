@@ -32,6 +32,8 @@ animations:
   vulture: true
   insects: true            # on the sand in front
   fennec: true             # by itself, now and then
+  spaceships: true         # with their lights on at night
+  worm: true               # rare, and always far away
   heat_shimmer: true       # hot, calm hours
   dust_devil: true
   blowing_sand: true       # follows the real wind
@@ -65,6 +67,7 @@ caravans:
   archaeologist: true      # The archaeologist
   gods: true               # Procession of the gods
   medjay: true             # The medjay
+  deep_desert: true        # People of the deep desert
 
 encounters:
   greeting: true           # Two caravans meet
@@ -90,3 +93,4 @@ rare:   # some of these are bloody
   flying_carpet: true      # The flying carpet
   forty_thieves: true      # The forty thieves
   cave_of_wonders: true    # Aladdin and the cave
+  visitors: true           # The visitors

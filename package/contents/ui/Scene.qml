@@ -250,7 +250,7 @@ Item {
     readonly property bool birds: storks.busy || vulture.visible
     // three clocks that know nothing of each other: caravans and scenes, birds, small animals. They only meet on the sand
     readonly property bool taken: show.on || caravan.visible && caravan.walking
-    readonly property bool stage: show.on || caravan.visible && caravan.walking || camp.visible || shimmer.visible || windy || storks.flying || fennec.on
+    readonly property bool stage: show.on || caravan.visible && caravan.walking || camp.visible || shimmer.visible || windy || storks.flying || fennec.on || ships.on || worm.on
     // where on the screen those on plane p have their feet
     function folk(p) {
         if (show.on) return show.plane === p ? show.cast.filter(a => !a.hide && a.c).reduce((L, a) => { let x = show.at + a.x * show.k; return L.concat(a.c.units.map(u => x -= a.dir * u.gap * show.k)) }, []) : []
@@ -296,6 +296,8 @@ Item {
 
     // Storks in a V, crossing the sky every few minutes by day
     BirdMap { id: storkMap; stork: true }
+    Ships { id: ships }
+    Worm { id: worm }
     Item { id: sky; anchors.fill: parent }
     Storks { id: storks }
 
@@ -326,7 +328,7 @@ Item {
         Item { id: farStage; anchors.fill: parent }
         Canvas {      // the nearer chains once more, over those who walk far away; only while there is somebody
             y: backDunes.y; width: root.width; height: backDunes.height
-            visible: caravan.plane === 0 && caravan.visible && caravan.trod && caravan.over < caravan.wait || show.on && show.plane === 0 || relic.visible && relic.plane === 0
+            visible: caravan.plane === 0 && caravan.visible && caravan.trod && caravan.over < caravan.wait || show.on && show.plane === 0 || fennec.on && fennec.plane === 0 || storks.phase !== "" && storks.plane === 0 || relic.visible && relic.plane === 0
             readonly property var deps: [root.elev, root.moonLight, root.field, visible]
             onDepsChanged: if (visible) requestPaint()
             onPaint: { const ctx = getContext("2d"); ctx.reset(); ctx.translate(0, -y); Dunes.paintDunes(ctx, width, root.height, root.field, root.duneOpts(), 2, 4) }

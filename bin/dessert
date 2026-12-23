@@ -44,20 +44,22 @@ def show(what=None):
     if not what:
         for kind, table in known.items():
             print(f"{kind}:\n  " + " ".join(table))
-        print("calendar:\n  magi magi:NIGHT (0-13) birthday\nother:\n  oasis:DAY (1-40) oasis:DAY:near storks insects fennec\n\nHow far away: dessert show nomads:front (far, middle, near, front; without it, the middle,\nor where the water is. Only caravans come to the front; scenes with water, cave or carpet keep their place)\nmagi and oasis stay until: dessert show magi:off, dessert show oasis:off")
+        print("calendar:\n  magi magi:NIGHT (0-13) birthday\nother:\n  oasis:DAY (1-40) oasis:DAY:near storks insects fennec worm ship ship:KIND (carrier, scout, thopter)\n\nHow far away: dessert show nomads:front (far, middle, near, front; without it, the middle,\nor where the water is. Only caravans come to the front; scenes with water, cave or carpet keep their place)\nmagi and oasis stay until: dessert show magi:off, dessert show oasis:off")
         return
     name, _, n = what.partition(":")
     if n in PLANES and name in known["caravans"] + ["birthday"] + known["encounters"] + known["rare"]:
         event = ("caravan:" if name in known["caravans"] + ["birthday"] else "") + what
-    elif n and name not in ("magi", "oasis"):
+    elif n and name not in ("magi", "oasis", "ship"):
         sys.exit(f"{name}: wants one of " + " ".join(PLANES))
     elif name in ("magi", "oasis"):
         day, _, plane = n.partition(":")
         if n not in ("", "off") and not (day.isdigit() and (not plane or name == "oasis" and plane in PLANES[:3])):
             sys.exit(name + ": wants a number, or off" + ("; then, if you like, far, middle or near" if name == "oasis" else ""))
         event = name + ("" if n == "off" else ":" + (n or {"magi": "6", "oasis": "12"}[name]))
-    elif name in ("storks", "insects", "fennec"):
-        event = name
+    elif name in ("storks", "insects", "fennec", "worm", "ship"):
+        if n and (name != "ship" or n not in ("carrier", "scout", "thopter")):
+            sys.exit("ship: wants carrier, scout or thopter")
+        event = what
     elif name == "birthday":
         event = "caravan:birthday"
     elif name in known["caravans"]:

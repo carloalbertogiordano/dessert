@@ -10,7 +10,7 @@ A living desert for KDE Plasma 6. The sun, the moon and the stars are where they
 
 ## Caravans
 
-One crosses the desert every five to twelve minutes, on foot, without hurry: far away in the haze, along the middle dunes, nearer, or, now and then, right over the great dune in front. There are 25 kinds, some much rarer than others. How many travel together changes every time: `caravan_size` sets the measure, and on battery they are fewer.
+One crosses the desert every five to twelve minutes, on foot, without hurry: far away in the haze, along the middle dunes, nearer, or, now and then, right over the great dune in front. There are 26 kinds, some much rarer than others. How many travel together changes every time: `caravan_size` sets the measure, and on battery they are fewer.
 
 ![A wedding on the great dune](docs/front.jpg)
 
@@ -133,6 +133,9 @@ From 24 December to 6 January the three kings cross the desert by night, a littl
 - **An oasis** is born after a day of real heavy rain, and dries up in about 40 days. It may lie far away, along the middle dunes or nearer. While there is water, more caravans come that way, and whoever passes beside it stops to drink.
 - **Storks, a vulture, dust devils, heat shimmer** and, at night, a camp around the fire.
 - **Small lives.** Beetles, ants, grasshoppers and scorpions on the sand in front, and a fennec by itself. Caravans, birds and small animals each keep their own time, and they notice each other: the fennec runs from people, storks come down to drink at the oasis and leave when a caravan gets there, the medjay's eagle dives on a fennec, grasshoppers jump away, and whoever walks on the great dune sends the sand sliding down.
+- **A great worm**, rare and always beyond the farthest dunes. It listens for the people of the deep desert, however uneven their step; when it comes out the storks leave, the fennec bolts and the sand slides.
+- **Somebody else's traffic.** A freighter, a small fast ship, a flyer with the wings of an insect, with their lights on at night. When the flyer goes over a caravan, everybody stops to look.
+- **The visitors**, on some clear nights: they borrow a shepherd's goat, have a look at it, and put it back.
 
 ## Install
 
@@ -171,6 +174,7 @@ It understands only what the example shows: sections one level deep and `key: va
 dessert show                 # the names
 dessert show forty_thieves
 dessert show nomads:front    # how far away: far, middle, near, front
+dessert show ship:thopter     # or worm, storks, insects, fennec
 dessert show magi:6          # the seventh night; magi:off goes back to the real date
 ```
 
