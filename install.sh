@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install or update Dessert for this user. ./install.sh [--no-wallpaper]   ./install.sh --uninstall
+# Install or update Dessert for this user. ./install.sh [--no-wallpaper] [--theme]   ./install.sh --uninstall
 set -eu
 cd "$(dirname "$0")"
 ID=io.github.carloalbertogiordano.dessert
@@ -7,7 +7,16 @@ DATA="${XDG_DATA_HOME:-$HOME/.local/share}/plasma/wallpapers"
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}"
 UNITS="$CONF/systemd/user"
 
-if [ "${1:-}" = --uninstall ]; then
+WALLPAPER=1 THEME= UNINSTALL=
+for a; do case "$a" in
+    --no-wallpaper) WALLPAPER= ;;
+    --theme) THEME=1 ;;
+    --uninstall) UNINSTALL=1 ;;
+    *) echo "Unknown option: $a" >&2; exit 1 ;;
+esac; done
+
+if [ "$UNINSTALL" ]; then
+    [ ! -e "$CONF/dessert/theme-before" ] || theme/install.sh --uninstall
     systemctl --user disable --now dessert-locate.timer 2>/dev/null || true
     rm -f "$HOME/.local/bin/dessert" "$UNITS/dessert-locate.service" "$UNITS/dessert-locate.timer"
     rm -rf "${DATA:?}/$ID"
@@ -33,5 +42,6 @@ install -m 644 systemd/dessert-locate.service systemd/dessert-locate.timer "$UNI
 [ -e "$CONF/dessert/config.yaml" ] || cp config.example.yaml "$CONF/dessert/config.yaml"
 systemctl --user daemon-reload && systemctl --user enable --now dessert-locate.timer || echo "No systemd: run 'dessert locate' yourself, or set 'place' in the settings."
 
-if [ "${1:-}" != --no-wallpaper ]; then "$HOME/.local/bin/dessert" set-wallpaper; "$HOME/.local/bin/dessert" reload; fi
+if [ "$WALLPAPER" ]; then "$HOME/.local/bin/dessert" set-wallpaper; "$HOME/.local/bin/dessert" reload; fi
+if [ "$THEME" ]; then theme/install.sh; fi
 echo "Dessert is ready. Settings: $CONF/dessert/config.yaml"

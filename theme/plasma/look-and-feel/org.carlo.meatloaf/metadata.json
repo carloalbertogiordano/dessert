@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Id": "org.carlo.meatloaf",
+        "Name": "Meatloaf",
+        "Description": "Splash screen: dawn over the dunes",
+        "Description[it]": "Splash di avvio: alba sulle dune",
+        "Authors": [{ "Name": "Carlo Alberto Giordano" }],
+        "Version": "1.0",
+        "License": "GPL-3.0"
+    },
+    "X-Plasma-APIVersion": "2"
+}
