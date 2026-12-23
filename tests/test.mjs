@@ -75,7 +75,7 @@ for (const right of [1900, 3900]) { const A = T.begin(HAUL, 1600, -900, right); 
     for (let t = 0; !(t > HAUL.long && T.gone(A)); t += 0.05) { T.run(HAUL, A, t, 0.05, 1600); const m = A[0].me, it = A[0].it
         if (was) { assert(Math.abs(m.dx - was.dx) < 3.9 && Math.abs(m.pull - was.pull) < 0.25 && Math.abs(m.stride - was.stride) < 0.4 && Math.abs(m.leg - was.leg) < 1.1 && Math.abs((m.shout || 0) - (was.shout || 0)) < 0.35, "the pilot jumps at " + t) }
         if (Math.abs(m.leg) > 0.1) assert(m.dx < -53 && m.dir === -1 && m.stride < 0.35, "a kick from afar"); if (it.jolt > 0.5 && !up) kicks++; up = it.jolt > 0.5; was = m }
-    assert(kicks >= (right > 3000 ? 7 : 5), "only " + kicks + " kicks") }
+    assert.equal(kicks, 3, "two kicks, and one on second thoughts") }
 assert.equal(T.called("medjay_shield").id, "medjay_shield"); assert(T.called("medjay_shield").eagle); assert.notEqual(T.called("medjay_shield").units[0], T.called("medjay").units[0]); assert.equal(T.called("nobody"), undefined)
 // at the water everyone who can drink does, whoever they are
 for (const e of HALTS) { const A = T.begin(e, 1600, -1800, 3100), U = A[1].c.units, drank = new Set(); let t = A.from

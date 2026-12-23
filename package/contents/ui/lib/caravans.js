@@ -1570,23 +1570,21 @@ function paintCaptive(ctx, x, o, walked, e) {
     const T = P(74, 13); for (const p of [[14, 17], [25, 12], [17, 5]]) { const q = P(p[0], p[1]); ctx.strokeStyle = lifeRgb(o.dark); ctx.lineWidth = 1.6 * k; ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(T[0], T[1]); ctx.stroke() }
     return { head: T, back: T }
 }
-// the walk of the two. He grumbles as he pulls, and every few hundred units he has had enough. FITS: how that goes, in seconds from when he stops
+// the walk of the two. He grumbles as he pulls, and once, a third of the way across, he has had enough. FIT: how that goes, in seconds from when he stops
 // go: [from, to, where he is then: 0 at his end of the cord, 1 beside it]; turn: when he looks the other way; kick: [when, how long]; shout, puff: [from, to]
-const FITS = [
-    { go: [[2.6, 3.7, 1], [11.4, 12.2, 0.5], [12.8, 13.5, 1], [15.5, 16.9, 0]], turn: [0.8, 11.1, 12.4, 15.2], kick: [[3.9, 1], [5, 0.8], [5.95, 0.8], [6.9, 0.8], [13.7, 1]], shout: [[1.3, 2.7], [7.9, 9.2], [14.7, 15.4]], puff: [[9.3, 11]], end: 16.9 },
-    { go: [[1.2, 2.4, 1], [6.8, 8.2, 0]], turn: [0.8, 6.5], kick: [[2.6, 1], [3.7, 0.8]], shout: [[4.7, 6.3]], puff: [], end: 8.2 }]
+const FIT = { go: [[2.6, 3.7, 1], [9.5, 10.3, 0.5], [10.9, 11.6, 1], [13.6, 15, 0]], turn: [0.8, 9.2, 10.5, 13.3], kick: [[3.9, 1], [5.1, 0.8], [11.8, 1]], shout: [[1.3, 2.7], [6, 7.3], [12.8, 13.5]], puff: [[7.4, 9.1]], end: 15 }
 function haul(c) {
-    const V = PACE * 1.25, EVERY = [460, 540, 420, 600], sum = (L, f) => L.reduce((a, q) => a + f(q), 0), hold = (s, r, a, b) => lifeStep(s, a, a + r) * (1 - lifeStep(s, b - r, b))
+    const V = PACE * 1.25, F = FIT, sum = (L, f) => L.reduce((a, q) => a + f(q), 0), hold = (s, r, a, b) => lifeStep(s, a, a + r) * (1 - lifeStep(s, b - r, b))
     const swing = (s, at, d) => { const q = (s - at) / d; return q < 0 || q > 1.2 ? 0 : q < 0.45 ? -lifeStep(q, 0, 0.45) : q < 0.8 ? -1 + 2.05 * lifeStep(q, 0.45, 0.64) : 1.05 * (1 - lifeStep(q, 0.8, 1.2)) }
     return { id: c.id, long: 40, enter: A => { A[0].x = edge(A); return 0 },
         start: W => { const a = newActor(c, 0, 1, { v: V, quick: 2.6, steps: 0 }); a.me = { pull: 1, stride: 1, steps: 0 }; a.it = { drag: 1 }; a.pose = i => i ? a.it : a.me; return [a] },
-        step: (A, t, dt) => { const a = A[0]; if (A.next === undefined) { A.next = A.left + 300; A.n = 0; A.s = -1 }
-            if (A.s < 0 && a.x > A.next && a.x < A.right - 60) A.s = 0
-            const F = FITS[A.n % FITS.length], s = A.s, busy = s >= 0, was = a.x; let off = 0, at = 0
-            actor(a, busy ? 0 : V, dt); if (busy && (A.s += dt) > F.end + 0.5) { A.s = -1; A.next = a.x + EVERY[A.n++ % EVERY.length] }
+        step: (A, t, dt) => { const a = A[0]; if (A.stop === undefined) { A.stop = A.left + 0.35 * (A.right - A.left); A.done = false; A.s = -1 }
+            if (!A.done && a.x > A.stop) { A.s = 0; A.done = true }
+            const s = A.s, busy = s >= 0, was = a.x; let off = 0, at = 0
+            actor(a, busy ? 0 : V, dt); if (busy && (A.s += dt) > F.end + 0.5) A.s = -1
             if (busy) for (const [p, q, to] of F.go) { off += (to - at) * BACK * lifeStep(s, p, q); at = to }
             const walk = Math.abs(off - (a.off || 0)), last = busy ? F.kick.map(q => q[0] + 0.58 * q[1]).filter(h => s > h).pop() : undefined; a.off = off
-            a.steps += walk + a.x - was; const pace = Math.min(1, walk / dt / 14 + a.go), far = a.x - A.next + 260      // the grumbling: not right after a fit, nor just before
+            a.steps += walk + a.x - was; const pace = Math.min(1, walk / dt / 14 + a.go), gone = a.x - A.stop, far = gone < 0 ? gone + 260 : gone > 180 ? (gone - 180) % 420 : 0      // the grumbling: not just before the fit, nor right after
             a.me = { dir: busy && F.turn.filter(q => s > q).length % 2 ? -1 : 1, dx: -off, steps: a.steps, stride: (a.me.stride || 0) + (pace - (a.me.stride || 0)) * Math.min(1, dt * 7), pull: busy ? 1 - lifeStep(s, 0.1, 0.7) + lifeStep(s, F.end - 0.3, F.end + 0.5) : 1,
                 rant: busy ? 0 : lifeStep(far, 0, 14) * (1 - lifeStep(far, 90, 104)) + lifeStep(far, 170, 184) * (1 - lifeStep(far, 230, 244)),
                 leg: busy ? sum(F.kick, q => swing(s, q[0], q[1])) : 0, shout: busy ? sum(F.shout, q => hold(s, 0.3, q[0], q[1])) : 0, puff: busy ? sum(F.puff, q => hold(s, 0.45, q[0], q[1])) : 0 }
