@@ -267,8 +267,7 @@ Item {
     readonly property var lifeC: {
         const o = root.duneOpts(), ls = Dunes.lightState(o), day = root.elev > -4, hz = o.horizon, m = Dunes.duneMix
         return { dark: m(day ? [40, 22, 16] : [16, 11, 13], hz, day ? 0.1 : 0.04), haze: hz,
-                 cloth: m([122, 52, 38], [30, 18, 20], day ? 0.15 : 0.8), trim: m([222, 184, 132], [40, 28, 28], day ? 0.1 : 0.7),
-                 rim: ls.rim, rimK: day ? ls.rimK * (1 - root.cloud) : 0, lightX: ls.lightX, track: ls.shade,
+                 rim: ls.rim, rimK: ls.rimK * (1 - root.cloud), lightX: ls.lightX, track: ls.shade,
                  light: m([244, 232, 212], [150, 104, 92], root.clamp((6 - root.elev) / 10, 0, 0.7)), beak: [168, 78, 48] }
     }
     // crest of the middle dunes in px, the ground of caravan and camp (on the hazy far ones they seem to float)

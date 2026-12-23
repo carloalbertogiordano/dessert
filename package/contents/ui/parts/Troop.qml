@@ -26,7 +26,7 @@ Item {
     readonly property var cast: crew ? Tales.cast(crew, pace.v, pace.run) : { sheets: [], units: [] }
     readonly property var look: Object.assign(Tales.hourLight(root.elev), root.lifeC)
     readonly property int sun: look.lightX > root.width / 2 ? 1 : -1
-    readonly property string light: JSON.stringify([look.dark, look.cloth, look.trim, look.rim, Math.round(look.rimK * 10), look.dim.toFixed(2), look.glow.toFixed(1), sun])
+    readonly property string light: JSON.stringify([look.dark, look.rim, Math.round(look.rimK * 10), look.dim.toFixed(2), look.glow.toFixed(1), sun])
 
     function follow(a, at, dt) {
         const back = visible; act = a; visible = !a.hide; if (a.hide) return
