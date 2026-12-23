@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Plays every caravan and every scene to the end, off screen, and fails at the first QML warning.
 
-    python3 tests/render.py        needs PySide6 and the Plasma 6 QML modules; about a minute, opens no window
+    python3 tests/render.py        needs PySide6 and the Plasma 6 QML modules; about two minutes, opens no window
 """
 import os, pathlib, subprocess, sys, tempfile
 
@@ -42,10 +42,12 @@ def play(file):
 def main():
     tmp = tempfile.TemporaryDirectory()
     env = {**os.environ, "QT_QPA_PLATFORM": "offscreen", "QT_QUICK_BACKEND": "rhi", "QSG_RHI_BACKEND": "opengl", "XDG_CONFIG_HOME": tmp.name, "XDG_CACHE_HOME": tmp.name}      # default settings; the audio library hangs if it cannot write there
-    runs = [dict(ui=UI, w=1920, h=1080, hour=12.3, plane=1, weather="20,8,270,0"), dict(ui=UI, w=2560, h=1440, hour=21, plane=0, weather="60,30,90,1"), dict(ui=UI, w=1920, h=1080, hour=16.5, plane=2, weather="20,8,270,0")]
+    runs = [dict(ui=UI, w=1920, h=1080, hour=12.3, plane=1, weather="20,8,270,0"), dict(ui=UI, w=2560, h=1440, hour=21, plane=0, weather="60,30,90,1"), dict(ui=UI, w=1920, h=1080, hour=16.5, plane=2, weather="20,8,270,0"),
+            dict(ui=UI, w=1920, h=1080, hour=23.5, plane=1, weather="20,8,270,0", settings="caravans_at_night: true\n")]
     bad = False
     for i, run in enumerate(runs):       # one at a time: together they can hang the graphics chip of a laptop
         file = pathlib.Path(tmp.name, f"{i}.qml"); file.write_text(QML % run)
+        conf = pathlib.Path(tmp.name, "dessert/config.yaml"); conf.parent.mkdir(exist_ok=True); conf.write_text(run.get("settings", ""))
         job = subprocess.Popen([sys.executable, __file__, str(file)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
         lines = job.stdout.read().splitlines(); job.wait(timeout=10)
         known = ("used before its declaration", "platform plugin", "dessert: ")       # the first is noise: the constants are read only when painting

@@ -5,16 +5,19 @@ import "../lib/config.js" as Conf
 import "../lib/dunes.js" as Dunes
 import "../lib/notice.js" as Notice
 
-// Caravan: crosses in two or three minutes, then the next one sets out after 5-12 minutes; by day only
+// Caravan: crosses in two or three minutes, then the next one sets out after 5-12 minutes; by day, or by night too if the settings say so (caravans_at_night)
 Item {
     id: caravan
     parent: root.standOn(plane); anchors.fill: parent
     property int plane: 1                          // how far away they pass, decided when they set out
     property bool trod: true                       // the footprints are theirs
-    visible: out || root.elev > -4
+    visible: out || root.elev > -4 || nights
+    readonly property bool nights: root.cfg.caravans_at_night
+    readonly property bool dark: nights && root.elev < 2      // time to light the lamps
     property bool out: false                       // seen on their way: they finish it, even if night falls
     property var who: null                         // null: the merchants; else one of Tales.groups()
-    readonly property var crew: who || Tales.merchants(n)
+    readonly property var crew: who || equip(Tales.merchants(n))
+    function equip(c) { return dark ? Tales.lamps(c) : c }
     property int toEvent: 3                        // passages before the next encounter
     readonly property real k: root.lifeK * root.sizeOn(plane)
     property real size: 1                          // more or fewer of them, decided when they set out
@@ -38,7 +41,7 @@ Item {
         else { Notice.notice(mind, who?.dry && !who.worm ? [] : root.sights(), walked, walked - len, root.lifeK, dt); gait += (Notice.pace(mind) - gait) * Math.min(1, dt * 2) }
         walked += speed * gait * dt; if (root.asleep) return      // nothing new sets out unseen
         paces = walked; if (walking) react(dt)
-        if (over <= wait || show.on || root.elev < -8 && !root.birthday) return
+        if (over <= wait || show.on || root.elev < -8 && !root.birthday && !nights) return
         if (root.battery === "still") return
         if (root.elev > 0 && !root.calm && --toEvent < 0) { toEvent = Math.round(root.cfg.frequency.encounter_every * (0.8 + 0.4 * Math.random())) - 1; if (show.play(show.choose())) return }
         const g = pickGroup(); if (g !== undefined) depart(g, Dunes.pickPlane(Math.random(), g?.dry ? odds.map((o, i) => wet && i === oasis.plane ? 0 : o) : odds))
@@ -54,14 +57,14 @@ Item {
             pose: (i, u) => hound && i === dog ? { hound: hound, neck: -0.17 * (hound.bark || 0), dir: hound.dir } : Notice.gesture(mind, u, Tales.unitSeed(u, i), X[i]) }, dt)
     }
     readonly property bool wet: oasis.there && oasis.life.water > 0.3
-    readonly property var odds: [2.5, 4, 2.5, 1].map((o, i) => wet && i === oasis.plane ? 9 : wet ? o / 2 : o)      // water draws them
+    readonly property var odds: [2.5, 4, 2.5, 1].map((o, i) => dark && i === 1 ? 0 : wet && i === oasis.plane ? 9 : wet ? o / 2 : o)      // water draws them; after dark not through the camp, or the three kings
     function depart(g, p) {
         recent = recent.concat(g ? g.id : "merchants").slice(-8)
         if (g?.other && Math.random() < 0.5) g = Object.assign({}, g, g.other)      // the same one, dressed differently
-        if (g?.scene && show.play(g.scene(g), p)) return      // they do more than walk: parts/Show.qml plays them
-        const q = Conf.crowd(root.cfg, root.battery) * (0.8 + 0.4 * Math.random()), c = g ? Tales.sized(g, q) : Tales.merchants(count(q))
+        if (g?.scene && show.play(g.scene(equip(g)), p)) return      // they do more than walk: parts/Show.qml plays them
+        const q = Conf.crowd(root.cfg, root.battery) * (0.8 + 0.4 * Math.random()), c = equip(g ? Tales.sized(g, q) : Tales.merchants(count(q)))
         if (wet && p === oasis.plane && !g?.dry && show.play(Tales.halt(c, Dunes.planes()[p].haste))) return      // nobody walks past water, but those who never drink (they keep to the other planes)
-        plane = p; trod = true; size = q; who = g ? c : null; walked = 0; mind = Notice.mind(); hound = null; gait = 1; troop.gesture(null); wait = 300 + Math.random() * 420
+        plane = p; trod = true; size = q; who = g || nights ? c : null; walked = 0; mind = Notice.mind(); hound = null; gait = 1; troop.gesture(null); wait = 300 + Math.random() * 420
         console.warn("dessert: caravan", g ? g.id : "merchants", Dunes.planes()[p].name)
     }
     property var recent: []                        // who passed lately: nobody comes twice in a row
@@ -70,8 +73,8 @@ Item {
     function under(a, b) { let x = walked; return crew.units.map((u, i) => (x -= u.gap * k) + (hound && i === dog ? hound.step * k : 0)).filter(x => x > a && x < b) }
     function pickGroup() {
         if (root.birthday && (party = !party)) return Tales.feast("birthday")
-        if (root.calm) return root.elev > -1 && Conf.wants(root.cfg, "merchants") ? null : undefined
-        let L = Tales.groups().filter(g => Conf.wants(root.cfg, g.id)).filter(g => g.dusk ? root.elev < 5 : root.elev > -1), fresh = L.filter(g => !recent.includes(g.id)); if (fresh.length) L = fresh
+        if (root.calm) return (root.elev > -1 || nights) && Conf.wants(root.cfg, "merchants") ? null : undefined
+        let L = Tales.groups().filter(g => Conf.wants(root.cfg, g.id)).filter(g => g.dusk ? root.elev < 5 : root.elev > -1 || nights), fresh = L.filter(g => !recent.includes(g.id)); if (fresh.length) L = fresh
         let x = Math.random() * L.reduce((a, g) => a + g.often, 0)
         for (const g of L) if ((x -= g.often) < 0) return g.id === "merchants" ? null : g
         return undefined
