@@ -56,7 +56,7 @@ One crosses the desert every five to twelve minutes, on foot, without hurry: far
 <td width="33%" valign="top"><img src="docs/gallery/gods.jpg" alt="Procession of the gods"><br><b>Procession of the gods</b><br>Anubis, Thoth, Ra, Sobek and Bastet, taller than anyone, at sunset.</td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="docs/gallery/medjay.jpg" alt="The medjay"><br><b>The medjay</b><br>A white hood, a bow, a camel, and an eagle that sees everything first.</td>
+<td width="33%" valign="top"><img src="docs/gallery/medjay.jpg" alt="The medjay"><br><b>The medjay</b><br>A white hood, a bow, a camel, and an eagle circling high above him.</td>
 </tr>
 </table>
 

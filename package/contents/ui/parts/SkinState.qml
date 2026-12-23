@@ -28,14 +28,15 @@ Item {      // moves with the common clock and never keeps it running on its own
     }
     ShaderEffectSource { id: strip; sourceItem: sheet; hideSource: true; visible: false; live: false; smooth: true; width: 1024; height: 800; textureSize: Qt.size(1024, 800) }
     property real rip: 0
-    property real next: 8
+    property real next: 60
+    property real tread: 0
     property int k: 0
     property vector4d av0: Qt.vector4d(0, 0, -1, 0)
     property vector4d av1: Qt.vector4d(0, 0, -1, 0)
     property vector4d av2: Qt.vector4d(0, 0, -1, 0)
     function older(a, dt) { return a.z < 0 || a.z > 110 ? Qt.vector4d(0, 0, -1, 0) : Qt.vector4d(a.x, a.y, a.z + dt, a.w) }
-    function slide() {
-        const s = root.height / 1080, F = root.field.layers[4], x = F.summit[0] + root.width * (0.012 + 0.13 * Math.random())
+    function slide(at) {
+        const s = root.height / 1080, F = root.field.layers[4], x = at ?? F.summit[0] + root.width * (0.012 + 0.13 * Math.random())
         const a = Qt.vector4d(x / s, F.crestAt(x) / s + 2, 0, Math.random() * 90), i = k++ % 3
         if (i === 0) av0 = a; else if (i === 1) av1 = a; else av2 = a
     }
@@ -49,8 +50,13 @@ Item {      // moves with the common clock and never keeps it running on its own
             if (skin.av0.z >= 0) skin.av0 = skin.older(skin.av0, dt)
             if (skin.av1.z >= 0) skin.av1 = skin.older(skin.av1, dt)
             if (skin.av2.z >= 0) skin.av2 = skin.older(skin.av2, dt)
-            skin.next -= dt * (0.3 + root.wind / 30)
-            if (skin.next < 0) { skin.slide(); skin.next = 14 + 22 * Math.random() }
+            // by itself it only slides when a strong wind has piled up too much at the crest
+            if (root.wind > 18) skin.next -= dt * root.wind / 30
+            if (skin.next < 0) { skin.slide(); skin.next = 50 + 80 * Math.random() }
+            // whoever walks on the crest of the front dune sends it down
+            if (caravan.plane !== 3 || !caravan.visible || !caravan.walking || (skin.tread -= dt) > 0) return
+            const a = root.field.layers[4].summit[0], L = caravan.under(a + root.width * 0.006, a + root.width * 0.15)
+            if (L.length) { skin.slide(L[Math.floor(Math.random() * L.length)]); skin.tread = 1.5 + 3 * Math.random() }
         }
     }
 }
