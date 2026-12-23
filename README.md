@@ -1,6 +1,6 @@
 # Dessert
 
-> **This is the `gnome` branch**, an experimental version for GNOME 50 that has not been tested in depth. How to install it and how to report bugs: [gnome/README.md](gnome/README.md). For KDE Plasma use the [`main` branch](https://github.com/carloalbertogiordano/dessert).
+> **This is the `gnome` branch**, an experimental version for GNOME 49, 50 and 51 that has not been tested in depth. How to install it and how to report bugs: [gnome/README.md](gnome/README.md). For KDE Plasma use the [`main` branch](https://github.com/carloalbertogiordano/dessert).
 
 A living desert for KDE Plasma 6. The sun, the moon and the stars are where they really are above you; the wind, the clouds and the rain are those outside your window; the dunes move with that wind, day after day.
 
@@ -231,7 +231,7 @@ To change a colour, edit the files in `theme/` and run it again: it overwrites t
 
 Icons and cursors keep their licence, the GPL 3 like Dessert; the authors of Papirus are in `theme/icons/Meatloaf/AUTHORS`.
 
-On GNOME 50 there is an experimental version, in the [`gnome` branch](https://github.com/carloalbertogiordano/dessert/tree/gnome/gnome#readme).
+On GNOME 49, 50 and 51 there is an experimental version, in the [`gnome` branch](https://github.com/carloalbertogiordano/dessert/tree/gnome/gnome#readme).
 
 ## Settings
 
@@ -300,7 +300,7 @@ The three kings and your birthday are kept in `slow` and `saver`.
 
 ## Development
 
-`tests/theme.sh` and `tests/theme-gnome.sh` install and remove the themes in an empty home. `node tests/test.mjs` checks the settings, the calendar, the eclipses, that every animal exists, that no actor ever jumps and a few rules of the drawing. `python3 tests/render.py` (needs PySide6) plays every scene and every caravan off screen, by day and by night, and fails at the first QML warning. `Scene.qml` holds the settings, the weather and the clock, `parts/` what is seen, `lib/` how it is painted. After changing a shader: `qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o X.frag.qsb X.frag`. The cave is sculpted in `tools/cave` (PyTorch) and drawn from `images/cave.png`.
+`tests/theme.sh` and `tests/theme-gnome.sh` install and remove the themes in an empty home. `tests/gnome.sh 45` tries the GNOME version in containers with the GNOME of that Fedora (43, 44, 45, rawhide), whole and with pieces of the shell missing: run it on every new GNOME. `node tests/test.mjs` checks the settings, the calendar, the eclipses, that every animal exists, that no actor ever jumps and a few rules of the drawing. `python3 tests/render.py` (needs PySide6) plays every scene and every caravan off screen, by day and by night, and fails at the first QML warning. `Scene.qml` holds the settings, the weather and the clock, `parts/` what is seen, `lib/` how it is painted. After changing a shader: `qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o X.frag.qsb X.frag`. The cave is sculpted in `tools/cave` (PyTorch) and drawn from `images/cave.png`.
 
 How the figures are drawn, and the rules for adding one: [docs/DRAWING.md](docs/DRAWING.md).
 

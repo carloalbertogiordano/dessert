@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install or update Dessert on GNOME 50 for this user (experimental). gnome/install.sh [--theme]   gnome/install.sh --uninstall
+# Install or update Dessert on GNOME 49, 50 or 51 for this user (experimental). gnome/install.sh [--theme]   gnome/install.sh --uninstall
 set -eu
 cd "$(dirname "$0")"
 ID=dessert@carloalbertogiordano.github.io

@@ -8,5 +8,5 @@ Window {
     flags: Qt.FramelessWindowHint | Qt.WindowTransparentForInput | Qt.WindowDoesNotAcceptFocus
     color: "black"
     QtObject { id: wall; property var configuration: desk.settings; property color accentColor }
-    Loader { anchors.fill: parent; Component.onCompleted: setSource("scene/Scene.qml", { wall: wall }) }
+    Loader { anchors.fill: parent; Component.onCompleted: setSource("scene/Scene.qml", { wall: wall }); onStatusChanged: if (status === Loader.Error) Qt.exit(1) }      // better no window than a black one
 }

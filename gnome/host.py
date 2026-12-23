@@ -103,6 +103,7 @@ def main():
     app.setDesktopFileName(ID)
     app.setQuitOnLastWindowClosed(False)      # a monitor may go and come back
     host, engine = Host(), QQmlEngine()
+    engine.exit.connect(lambda code: QTimer.singleShot(0, lambda: app.exit(code)))      # the scene does not load
     engine.addImportPath(os.path.join(HERE, "qml"))
     engine.rootContext().setContextProperty("host", host)
     page = QQmlComponent(engine, QUrl.fromLocalFile(os.path.join(HERE, "Desk.qml")))
