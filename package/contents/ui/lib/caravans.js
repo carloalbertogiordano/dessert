@@ -569,6 +569,8 @@ function paintAhead(ctx, x, y, o, u, c) {
     const z = u.t === "beast" ? BEASTS[u.kind].s : (u.t === "camel" ? u.size : u.e.size) || 1, k = o.k * z, low = 25 * (o.kneel || 0), P = (a, b) => [x + a * k, y - Math.max(0, b - low) * k], fill = (col, path) => { ctx.fillStyle = lifeRgb(col); lifePath(ctx, P, path) }
     const blob = (a, b, rx, ry, col) => { const q = P(a, b); ctx.fillStyle = lifeRgb(col); ctx.beginPath(); oval(ctx, q[0], q[1], rx * k, ry * k); ctx.fill() }, both = f => { f(-1); f(1) }
     const face = (v, e) => { disc(ctx, P, 0, v, 5.7 * k, o.dark); const col = tint(o, e.scarf); fill(col, [[-6.8, v - 1], [-7.5, v + 10, 7.5, v + 10, 6.8, v - 1], [3, v + 3.5, -3, v + 3.5, -6.8, v - 1]]); if (e.veil) fill(col, [[-6.6, v], [-8, v - 8, -5, v - 13, 0, v - 13], [5, v - 13, 8, v - 8, 6.6, v], [3, v - 2.5, -3, v - 2.5, -6.6, v]]) }
+    // a banner keeps to its side of the body, narrower as it turns
+    const banner = (at, from, to, col) => { const s = c < 0 ? -1 : 1, n = Math.max(0.25, Math.abs(c)), L = (a, v) => P(a * s, v), q = at * Math.abs(c); stroke(ctx, L, [[q * 1.4, from], [q, to]], 2 * k, o.dark); disc(ctx, L, q, to + 2, 2.6 * k, tint(o, OCHRE)); flag(ctx, L, Object.assign({}, o, { k: k }), q, to - 3, 42 * n, 28, tint(o, col), false) }
     if (u.t === "person") {
         const e = u.e; if (e.front) return e.front(ctx, P, o, k)
         const robe = tint(o, e.robe), arm = lifeMix(robe, o.dark, 0.3)
@@ -578,6 +580,9 @@ function paintAhead(ctx, x, y, o, u, c) {
         const q = o.shrug || 0, h = Math.max(o.rage || 0, o.joy || 0), A = (a, b, z) => a + (b - a) * q + (z - a) * h      // arms spread to say "who knows", or up in the air
         both(d => stroke(ctx, P, [[6 * d, 62], [A(9.5, 15, 13) * d, A(51, 50, 77)], [A(8, 23, 13) * d, A(42, 61, 95)]], 3.4 * k, arm)); face(75, e)
         if (e.staff) { const m = 24 * q; stroke(ctx, (a, b) => [x + a * k, y - b * k], [[15 * c + m, 1 + 55 * h], [10 * c + m, 88 + 55 * h]], 2 * k, o.dark) }
+        if (e.banner) banner(8, 22, 142, e.banner)
+        if (e.parasol) { stroke(ctx, P, [[11 * c, 40], [6 * c, 134]], 2 * k, o.dark); fill(tint(o, e.parasol), [[6 * c - 34, 127], [6 * c - 26, 147, 6 * c + 26, 147, 6 * c + 34, 127], [6 * c + 18, 131, 6 * c - 18, 131, 6 * c - 34, 127]]) }
+        if (e.lamp) lamp(ctx, P, Object.assign({}, o, { k: k }), 15 * c, 38)
         if (e.spear) { stroke(ctx, P, [[15 * c, 4], [11 * c, 118]], 2 * k, o.dark); fill(tint(o, SALT), [[11 * c - 1.7, 117], [11 * c, 129], [11 * c + 1.7, 117]]) }
         if (e.shield) { blob(-4 * (1 - Math.abs(c)), 43, 9, 19, tint(o, e.shield)); disc(ctx, P, -4 * (1 - Math.abs(c)), 43, 2.2 * k, tint(o, OCHRE)) }
         return
@@ -590,22 +595,27 @@ function paintAhead(ctx, x, y, o, u, c) {
     const pile = camel ? u.load : u.top, cloth = pile && pile !== LOADS.bare && tint(o, pile.hot ? HOT : RUST)
     if (cloth) fill(cloth, [[-w - 1, body - 4], [-w, body + ry, -8, body + ry + (camel ? 14 : 2), 0, body + ry + (camel ? 14 : 2)], [8, body + ry + (camel ? 14 : 2), w, body + ry, w + 1, body - 4], [w - 4, body + 4, 4 - w, body + 4, -w - 1, body - 4]])
     if (camel && !who && u.load !== LOADS.bare) { const [bag, top] = u.load === LOADS.litter ? [HOT, HOT] : u.load === LOADS.rugs ? [INDIGO, HOT] : u.load === LOADS.salt ? [SALT, INDIGO] : [OCHRE, OLIVE]; both(d => blob(17 * d, 80, 9, 14, tint(o, bag))); blob(0, 107, 15, u.load === LOADS.litter ? 34 : 10, tint(o, top)) }
+    if (u.load === LOADS.lampPacks) lamp(ctx, P, Object.assign({}, o, { k: k }), -26 * c, 104)
     if (who) {
         const robe = tint(o, who.robe); both(d => stroke(ctx, P, [[6 * d, seat + 4], [(w + 2) * d, seat - 4], [(w + 2) * d, seat - 20]], 6 * k, robe))
         fill(robe, [[-10, seat - 3], [-11, seat + 14, -8, seat + 30, -3, seat + 35], [3, seat + 35], [8, seat + 30, 11, seat + 14, 10, seat - 3]]); face(seat + 41, who)
+        if (who.banner) banner(13, seat - 14, seat + 98, who.banner)
         if (who.lance) { const L = (a, v) => P(a * c, seat + v); stroke(ctx, L, [[20, -26], [12, 78]], 2 * k, o.dark); flag(ctx, L, Object.assign({}, o, { k: k }), 12.4, 74, 24, 10, tint(o, who.lance), true) }
     }
     fill(lifeMix(col, o.dark, 0.18), [[-w * 0.55, body + 4 - drop * 0.2], [-w * 0.5, body + 16 - drop * 0.5, -4.5, top - 10, -4, top], [4, top], [4.5, top - 10, w * 0.5, body + 16 - drop * 0.5, w * 0.55, body + 4 - drop * 0.2]])
     if (dog) both(d => stroke(ctx, P, [[4.5 * d, top + 1], [7.5 * d, top - 9], [7 * d, top - 18]], 5 * k, tint(o, [142, 88, 54]))); else both(d => fill(col, [[2 * d, top + 1], [3 * d, top + 9], [5.5 * d, top + 8], [5.5 * d, top]]))
     blob(0, top - 6, dog ? 4.4 : 5.2, dog ? 9 : 11, col); disc(ctx, P, 0, top - (dog ? 13 : 15), (dog ? 2 : 3.4) * k, dk); if (b && b.mane) fill(dk, [[-3, top + 5], [0, top + 8], [3, top + 5], [0, top - 5]])
 }
+// who has a front view: the others turn round in profile
+function faces(u) { return u.t === "camel" || u.t === "beast" || u.t === "person" && !(u.e.paint && !u.e.front) }
 // one member as it stands now, its feet at x, y of a small canvas; returns its rope points in units from the feet: muzzle, then saddle
 function paintPose(ctx, o, a, u, seed, x, y) {
-    const c = Math.sin((o.yaw === undefined ? o.dir : o.yaw) * Math.PI / 2), wide = Math.abs(c), thin = Math.max(u.t === "person" ? 0.8 : 0.4, wide), ahead = 1 - lifeStep(wide, 0.35, 0.62)
+    const c = Math.sin((o.yaw === undefined ? o.dir : o.yaw) * Math.PI / 2), wide = Math.abs(c), thin = Math.max(u.t === "person" ? 0.8 : 0.4, wide), ahead = faces(u) ? 1 - lifeStep(wide, 0.35, 0.62) : 0
     Object.assign(o, { walked: a.walked * o.k, run: a.r === undefined ? a.run || 0 : a.r, go: a.go, ground: () => y, lightX: x + o.sun * 1e5 }, a.gait === undefined ? {} : { gait: a.gait * o.k }, o.hound ? { gait: o.hound.gait * o.k, run: o.hound.run, go: o.hound.go } : {})
     const k = o.k; let r = null
-    if (ahead < 1) { ctx.save(); ctx.globalAlpha *= Math.min(1, 2 - 2 * ahead); if (thin < 1) { ctx.translate(x, 0); ctx.scale(thin, 1); ctx.translate(-x, 0) } r = paintUnit(ctx, x, o, u, seed); ctx.restore() }
-    if (ahead > 0) { ctx.save(); ctx.globalAlpha *= Math.min(1, 2 * ahead); lit(ctx, x, o, () => paintAhead(ctx, x, y, o, u, c)); paintLight(ctx, x, o, u); ctx.restore() }
+    if (ahead < 1) { ctx.save(); ctx.globalAlpha *= Math.min(1, 2 - 2 * ahead); if (thin < 1) { ctx.translate(x, 0); ctx.scale(thin, 1); ctx.translate(-x, 0) } r = lit(ctx, x, o, () => paintBare(ctx, x, o, u, seed)); ctx.restore() }
+    if (ahead > 0) { ctx.save(); ctx.globalAlpha *= Math.min(1, 2 * ahead); lit(ctx, x, o, () => paintAhead(ctx, x, y, o, u, c)); ctx.restore() }
+    const side = thin + (wide - thin) * ahead; paintLight(ctx, x, Object.assign({}, o, { dir: c < 0 ? -side : side }), u)      // once, or there would be two lamps half way round
     const at = c => c ? [(c[0] - x) / k * o.dir * thin, (y - c[1]) / k] : [0, 0]
     return r ? at(r.head).concat(at(r.back)) : u.t === "camel" ? [0, 88, 0, 80] : [0, 46, 0, 46]      // seen from the front
 }

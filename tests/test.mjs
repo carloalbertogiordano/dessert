@@ -140,7 +140,7 @@ for (const [W, H] of [[2560, 1440], [1366, 768]]) for (let m = -9; m < 30; m += 
     for (const kind in N.SIGHTS) for (const g of A.groups()) { const m = Object.assign(N.mind(), { kind, x: 2000, t: 2.2 }), a = { c: g, dir: 1, walked: 300, go: 1, pose: (i, u) => N.gesture(m, u, A.unitSeed(u, i), 1000) }
         g.units.forEach((u, i) => { bad = ""; A.paintPose(ctx, Object.assign({}, look, A.poseOf(a, i, u) || {}, { dir: 1, yaw: 1 }), a, u, A.unitSeed(u, i), 0, 0); assert.equal(bad, "", `${g.id}: member ${i} noticing "${kind}" is drawn with ${bad} at no place`) }) } }
 // by night every group has a light, on the sheets of whoever carries it, and it is painted at a real place
-{ const A = lib("caravans.js", "groups,feast,called,lamps,cast,sized,paintUnit"); let bad = ""
+{ const A = lib("caravans.js", "groups,feast,called,lamps,cast,sized,paintUnit,paintPose"); let bad = ""
     let deep = 0, halos = []
     const ctx = new Proxy({}, { get: (t, m) => m in t ? t[m] : (...a) => { if (a.some(v => typeof v === "number" && isNaN(v))) bad = m; if (m === "save") deep++; if (m === "restore") deep--; if (m === "fillRect" && !deep) halos.push(a); return { addColorStop() {} } }, set: (t, m, v) => { t[m] = v; return true } })
     const o = { k: 0.5, wind: 11, t: 0, loop: 0.3, secs: 2, walked: 200, dir: 1, dark: [40, 22, 16], haze: [60, 48, 60], rim: [150, 140, 170], rimK: 0.3, lightX: 100, sand: [70, 54, 58], crest: [70, 54, 58], glow: 1, dim: 0.62, ground: () => 0 }
@@ -149,5 +149,6 @@ for (const [W, H] of [[2560, 1440], [1366, 768]]) for (let m = -9; m < 30; m += 
         assert(c.units.some(u => u.light || u.e && u.e.lamp), g.id + " walks in the dark"); assert(!g.units.some(u => u.light), "the lamps stay on by day")
         assert.equal(A.cast(c, 1).units.length, c.units.length)
         const K = A.cast(c, 1); c.units.forEach((u, i) => { bad = ""; halos = []; const s = K.sheets[K.units[i].sheet]; assert.deepEqual(s.u.light, u.light); A.paintUnit(ctx, 0, o, u, 0); assert.equal(bad, "", `${g.id}: the light of member ${i} is at no place`)
-            if (u.light) for (const [x, y, w, h] of halos) assert(x >= -s.fx * o.k && x + w <= (s.w - s.fx) * o.k && y >= -s.fy * o.k && y + h <= (s.h - s.fy) * o.k, `${g.id}: the halo of member ${i} is cut by the edge of its sheet`) }) } }
+            for (const yaw of [-0.5, 0.1, 0.4]) { A.paintPose(ctx, Object.assign({}, o, { sun: 1, dir: yaw < 0 ? -1 : 1, yaw }), { walked: 200, go: 1 }, u, 0, 0, 0); assert.equal(bad, "", `${g.id}: member ${i} turns round and is at no place`) }
+            A.paintUnit(ctx, 0, o, u, (halos = [], 0)); if (u.light) for (const [x, y, w, h] of halos) assert(x >= -s.fx * o.k && x + w <= (s.w - s.fx) * o.k && y >= -s.fy * o.k && y + h <= (s.h - s.fy) * o.k, `${g.id}: the halo of member ${i} is cut by the edge of its sheet`) }) } }
 console.log("ok")
