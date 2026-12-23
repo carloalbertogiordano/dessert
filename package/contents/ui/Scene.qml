@@ -18,7 +18,10 @@ Item {
     property var wall
     readonly property bool motion: Kirigami.Units.longDuration > 1 && !asleep && !frozen
     // ---- rest: still while a maximised window covers this screen, half the frames on battery ----
-    property bool asleep: false
+    property bool resting: false
+    property bool asked: false                     // "dessert show": it is played even under a window, to its end
+    readonly property bool asleep: resting && !asked
+    Timer { interval: 2000; repeat: true; running: root.asked; onTriggered: root.asked = root.taken }
     readonly property bool covered: cfg.rest.when_covered && !!(windowsWatch.item && windowsWatch.item.covered)
     readonly property bool unplugged: !!(powerWatch.item && powerWatch.item.unplugged)      // never call a property "on...": QML takes it for a signal handler
     readonly property string battery: unplugged ? cfg.rest.on_battery : "full"
@@ -27,10 +30,11 @@ Item {
     onBatteryChanged: { frozen = false; console.warn("dessert: power", battery) }
     Timer { interval: 2000; repeat: true; running: root.battery === "still" && !root.frozen; onTriggered: root.frozen = !root.taken }
     Loader { id: windowsWatch; anchors.fill: parent; source: "watch/Windows.qml" }      // where a module is missing the scene just never rests
+    Binding { target: windowsWatch.item; property: "through"; value: root.cfg.rest.see_through; when: windowsWatch.item?.through !== undefined }
     Loader { id: powerWatch; source: "watch/Power.qml" }
-    onCoveredChanged: if (covered) nap.restart(); else { nap.stop(); asleep = false }
+    onCoveredChanged: if (covered) nap.restart(); else { nap.stop(); resting = false }
     onAsleepChanged: console.warn("dessert:", asleep ? "asleep" : "awake", width + "x" + height)
-    Timer { id: nap; interval: 2000; onTriggered: root.asleep = root.covered }
+    Timer { id: nap; interval: 2000; onTriggered: root.resting = root.covered }
 
     // ---- settings: ~/.config/dessert/config.yaml (lib/config.js) ----
     property var cfg: Conf.defaults()
@@ -259,8 +263,8 @@ Item {
         }
     }
 
-    // under a window the caravan keeps its pace, one step a second and legs at rest: uncovered, it is where it should be
-    Timer { interval: 1000; repeat: true; running: root.asleep && !root.frozen; onTriggered: caravan.advance(1) }
+    // under a window caravan and scenes keep their pace, one step a second and legs at rest: uncovered, it is where it should be
+    Timer { interval: 1000; repeat: true; running: root.asleep && !root.frozen; onTriggered: { for (let i = 0; i < 4 && show.on; i++) show.advance(0.25 * show.tempo); caravan.advance(1) } }
 
     // ---- living things (lib/life.js): painted once, then moved and bent by the GPU (shaders/, compiled with qsb) ----
     readonly property real lifeK: Life.lifeScale(height)

@@ -8,6 +8,8 @@ Item {
     id: root
     readonly property bool covered: !KWindowSystem.showingDesktop && n > 0
     property int n: 0
+    property string through: ""                    // apps one can see through: "konsole, kitty"
+    readonly property var clear: through.toLowerCase().split(/[\s,]+/).filter(s => s !== "")
     TaskManager.VirtualDesktopInfo { id: desks }
     TaskManager.ActivityInfo { id: acts }
     TaskManager.TasksModel {
@@ -22,7 +24,7 @@ Item {
         model: tasks
         delegate: QtObject {
             required property var model
-            readonly property bool full: !model.IsHidden && (model.IsMaximized === true || model.IsFullScreen === true)
+            readonly property bool full: !model.IsHidden && (model.IsMaximized === true || model.IsFullScreen === true) && !root.clear.some(s => String(model.AppId ?? "").toLowerCase().includes(s))
             onFullChanged: root.n += full ? 1 : -1
             Component.onDestruction: if (full) root.n--
         }

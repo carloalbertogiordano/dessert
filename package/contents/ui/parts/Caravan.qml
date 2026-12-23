@@ -40,6 +40,7 @@ Item {
         const q = Conf.crowd(root.cfg, root.battery) * (0.8 + 0.4 * Math.random()), c = g ? Tales.sized(g, q) : Tales.merchants(count(q))
         if (wet && p === 1 && show.play(Tales.halt(c, Dunes.planes()[1].haste))) return      // nobody walks past water
         plane = p; trod = true; size = q; who = g ? c : null; walked = 0; wait = 300 + Math.random() * 420
+        console.warn("dessert: caravan", g ? g.id : "merchants", Dunes.planes()[p].name)
     }
     property bool party: false                     // on the birthday, every other passage is the feast
     function pickGroup() {
