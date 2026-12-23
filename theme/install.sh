@@ -6,7 +6,7 @@ DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}"
 BEFORE="$CONF/dessert/theme-before"      # what was in use, to go back to it
 PARTS="color-schemes/MeatloafDark.colors konsole/Meatloaf.profile konsole/MeatloafTramonto.colorscheme
-plasma/desktoptheme/meatloaf plasma/look-and-feel/org.carlo.meatloaf plasma/plasmoids/org.carlo.sysmonitor plasma/plasmoids/org.carlo.gnomon"
+plasma/desktoptheme/meatloaf plasma/look-and-feel/org.carlo.meatloaf plasma/plasmoids/org.carlo.sysmonitor"
 . ./shared.sh
 
 # name | file | group | key | ours | Plasma's own
@@ -70,5 +70,5 @@ echo "$SETTINGS" | while IFS='|' read -r name file group key ours own; do
 done
 # the desert shows through this Konsole, so a maximised one must not stop it
 if [ -e "$CONF/dessert/config.yaml" ]; then sed -i 's/^\( *see_through: \)""/\1konsole/' "$CONF/dessert/config.yaml"; fi
-echo "Theme installed. Open a new Konsole to see it; the system monitor and the sundial are among the widgets."
+echo "Theme installed. Open a new Konsole to see it; the system monitor is among the widgets."
 echo "For the login screen too (SDDM): sudo theme/login.sh"
