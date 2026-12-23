@@ -3,7 +3,6 @@
     The parts use this file's names directly (root, show, caravan, oasis, moonItem...), so they only work inside it.
 */
 import QtQuick
-import org.kde.kirigami as Kirigami
 import "parts"
 import "lib/sky.js" as Sky
 import "lib/dunes.js" as Dunes
@@ -15,7 +14,7 @@ Item {
     id: root
     Component.onCompleted: console.warn("dessert: scene loaded, life", root.lifeK, "caravan", caravan.n, "sand", root.sandM.toFixed(2))
     property var wall
-    readonly property bool motion: Kirigami.Units.longDuration > 1 && !asleep && !frozen
+    readonly property bool motion: (motionWatch.item?.wanted ?? true) && !asleep && !frozen
     // ---- rest: still while a maximised window covers this screen, half the frames on battery ----
     property bool resting: false
     property bool asked: false                     // "dessert show": it is played even under a window, to its end
@@ -31,6 +30,7 @@ Item {
     Loader { id: windowsWatch; anchors.fill: parent; source: "watch/Windows.qml" }      // where a module is missing the scene just never rests
     Binding { target: windowsWatch.item; property: "through"; value: root.cfg.rest.see_through; when: windowsWatch.item?.through !== undefined }
     Loader { id: powerWatch; source: "watch/Power.qml" }
+    Loader { id: motionWatch; source: "watch/Motion.qml" }
     onCoveredChanged: if (covered) nap.restart(); else { nap.stop(); resting = false }
     onAsleepChanged: console.warn("dessert:", asleep ? "asleep" : "awake", width + "x" + height)
     Timer { id: nap; interval: 2000; onTriggered: root.resting = root.covered }
