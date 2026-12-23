@@ -30,6 +30,8 @@ animations:
   eclipses: true           # of the Moon, when they really happen
   storks: true
   vulture: true
+  insects: true            # on the sand in front
+  fennec: true             # by itself, now and then
   heat_shimmer: true       # hot, calm hours
   dust_devil: true
   blowing_sand: true       # follows the real wind

@@ -1,0 +1,34 @@
+import QtQuick
+import "../lib/caravans.js" as Tales
+import "../lib/wild.js" as Wild
+
+// A fennec on its own business, on a clock of its own: it runs from the caravans, and from the eagle
+Item {
+    id: fennec
+    readonly property bool ok: root.cfg.animations.fennec && root.motion && !root.calm && root.battery === "full"
+    readonly property bool on: act !== null
+    property int plane: 1
+    property var act: null
+    property var mind: null
+    property real next: 60
+    property real hunter: NaN                      // px: the eagle that is after it
+    readonly property real k: root.lifeK * root.sizeOn(plane)
+    readonly property real px: { troop.tick; return act ? act.x * k : NaN }
+    parent: root.standOn(plane, true); anchors.fill: parent
+    function start(p) {
+        if (on || !root.field.layers.length) return
+        plane = p ?? Math.floor(Math.random() * 3); mind = Wild.foxNew(0, root.width / k, Math.random); hunter = NaN
+        const a = Object.assign({}, { c: Tales.little(), x: mind.x, dir: mind.dir, walked: 900, v: 40, go: 1, quick: 5 }); act = a; troop.follow(a, 0, 0.05)
+    }
+    function taken() { act = null; mind = null }
+    Timer { running: fennec.ok && !fennec.on; repeat: true; interval: 2000; onTriggered: if ((fennec.next -= 2) < 0) { fennec.next = 90 + 200 * Math.random(); fennec.start(eagle.out ? eagle.plane : undefined) } }
+    Troop { id: troop; plane: fennec.plane; crew: fennec.act?.c ?? null; sheeted: false; steady: false; visible: false }
+    onActChanged: if (!act) troop.visible = false
+    Connections {
+        target: root; enabled: fennec.on
+        function onBeat(dt) {
+            const f = fennec, folk = root.folk(f.plane).concat(isNaN(f.hunter) ? [] : [f.hunter]).map(x => x / f.k)
+            if (Wild.foxStep(f.mind, f.act, dt, folk, 0, root.width / f.k, Tales.pace(), Tales.actor, Math.random)) troop.follow(f.act, 0, dt); else f.taken()
+        }
+    }
+}

@@ -86,4 +86,11 @@ assert.equal(C.crowd(C.defaults(), "full"), 1); assert(C.crowd(C.defaults(), "sa
 // the canvases of the dunes begin just above them (Scene.qml: 0.5 and 0.6; the maps: 0.53 and 0.62), and every chain has a strip for its cloud shadows
 for (const [W, H] of [[2560, 1440], [1366, 768]]) for (let m = -9; m < 30; m += 1.3) { const f = D.makeDunes(W, H, m, Math.abs(m)), t = f.layers.map(l => Math.min(...l.ys) / H)
     assert(Math.min(...t.slice(0, 4)) > 0.53 && t[4] > 0.62, "a dune is cut at the top"); for (const [a, b] of D.strips(f, H)) assert(b > a && b - a < 0.6, "strip") }
+// small lives: nobody appears in sight, nobody stays for ever, and the fennec keeps away from people
+{ const N = lib("wild.js", "bugPath,bugAt,bugNew,bugStep,foxNew,foxStep,dive"), A = lib("caravans.js", "actor,little,pace"); let seed = 5; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, W = 2560, H = 1440
+    for (let i = 0; i < 40; i++) for (const kind of ["scarab", "ants", "scorpion", "hopper"]) { const p = N.bugPath(W, H, () => H * 0.75, rnd), b = N.bugNew(kind, p, 1.15, rnd); assert(N.bugAt(p, 0)[1] > H && N.bugAt(p, p.len)[1] > H, "an insect appears in sight"); let t = 0; while (N.bugStep(b, 0.08, i % 3 ? 1e9 : 60, rnd)) { assert((t += 0.08) < 900, kind + " never leaves"); assert(N.bugAt(p, b.s)[1] > H * 0.75) } }
+    assert.equal(N.bugPath(W, H, () => H * 0.99, rnd), null)
+    for (let i = 0; i < 60; i++) { const R = 4900, f = N.foxNew(0, R, rnd), a = { c: A.little(), x: f.x, dir: f.dir, walked: 0, v: 40, go: 1, quick: 5 }; assert(a.x < -60 || a.x > R + 60); let t = 0, man = i % 2 ? -200 : -1e6, was = a.x
+        while (N.foxStep(f, a, 0.05, [man], 0, R, A.pace(), A.actor, rnd)) { man += A.pace() * 0.05; assert((t += 0.05) < 900, "the fennec never leaves"); assert(Math.abs(a.x - was) < 14); was = a.x; if (i % 2 && a.x > 0) assert(Math.abs(a.x - man) > 60, "walks into people") } }
+    assert.deepEqual(N.dive([0, 0], [10, 20], 0), [0, 0]); assert.deepEqual(N.dive([0, 0], [10, 20], 1), [10, 20]) }
 console.log("ok")
