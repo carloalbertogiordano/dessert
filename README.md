@@ -229,7 +229,7 @@ To change a colour, edit the files in `theme/` and run it again: it overwrites t
 
 Icons and cursors keep their licence, the GPL 3 like Dessert; the authors of Papirus are in `theme/icons/Meatloaf/AUTHORS`.
 
-On GNOME 50 there is an experimental version, in the [`gnome` branch](https://github.com/carloalbertogiordano/dessert/tree/gnome/gnome#readme).
+On GNOME 49, 50 and 51 there is an experimental version, in the [`gnome` branch](https://github.com/carloalbertogiordano/dessert/tree/gnome/gnome#readme).
 
 ## Settings
 
