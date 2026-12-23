@@ -6,6 +6,7 @@ Item {
     property var paint: null                       // function (ctx)
     property var key: null                         // a new value: paint it again
     property bool on: true                         // false: not needed now, nothing is painted
+    property bool keep: false                      // it is about to change again: do not throw the canvas away
     property int delay: 1                          // ms before painting, so that many of them do not come all together
     property url through: ""                       // a shader the picture passes through on its way, and what it wants to know (ripples.frag)
     property real y0: 0
@@ -16,6 +17,7 @@ Item {
     readonly property alias texture: tex
     onKeyChanged: turn.restart()
     onOnChanged: turn.restart()
+    onKeepChanged: if (!keep) turn.restart()
     onWidthChanged: turn.restart()
     onHeightChanged: turn.restart()
     Timer { id: turn; interval: baked.delay; running: true; onTriggered: { if (!baked.on || !baked.paint || baked.width < 2 || baked.height < 2) return; if (easel.item) easel.item.requestPaint(); else easel.active = true } }
@@ -50,6 +52,6 @@ Item {
         id: tex
         sourceItem: box; hideSource: true; visible: false; live: false; smooth: true
         width: baked.width; height: baked.height; textureSize: Qt.size(Math.ceil(baked.width), Math.ceil(baked.height))
-        onScheduledUpdateCompleted: if (baked.ready && !turn.running) Qt.callLater(() => { easel.active = false })
+        onScheduledUpdateCompleted: if (baked.ready && !turn.running && !baked.keep) Qt.callLater(() => { easel.active = false })
     }
 }

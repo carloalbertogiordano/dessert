@@ -20,7 +20,7 @@ Item {
     Repeater {
         id: flock
         model: 9
-        Bird { src: storkMap.tex; body: 1.8; k: storks.k * 0.8; heading: 0.1 }
+        Bird { src: storkMap.texture; body: 1.8; k: storks.k * 0.8; heading: 0.1 }
     }
     Connections {
         target: root; enabled: storks.flying

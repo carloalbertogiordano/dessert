@@ -44,28 +44,14 @@ Item {
     Repeater {
         id: sheets
         model: troop.sheeted ? troop.cast.sheets : []
-        Item {
-            id: page
+        Baked {
             required property var modelData
             required property int index
-            readonly property alias texture: tex
-            property bool ready: false
-            Canvas {
-                id: sheet
-                property bool drawn: false
-                readonly property real q: troop.k * troop.fine
-                readonly property string key: q + troop.light + troop.dir
-                width: Math.ceil(page.modelData.cols * page.modelData.w * q); height: Math.ceil(page.modelData.frames / page.modelData.cols * page.modelData.h * q)
-                onKeyChanged: turn.restart()
-                Timer { id: turn; interval: 1 + 60 * page.index; running: true; onTriggered: sheet.requestPaint() }      // one at a time: no hiccup
-                onPaint: {
-                    if (turn.running) return
-                    const ctx = getContext("2d"); ctx.reset(); drawn = true
-                    Tales.paintSheet(ctx, Object.assign({}, troop.look, { k: q, wind: root.wind, t: 0, sun: troop.sun * troop.dir }), page.modelData)
-                }
-                onPainted: if (drawn) page.ready = true
-            }
-            ShaderEffectSource { id: tex; sourceItem: sheet; hideSource: true; visible: false; smooth: true; width: sheet.width; height: sheet.height }
+            readonly property real q: troop.k * troop.fine
+            width: Math.ceil(modelData.cols * modelData.w * q); height: Math.ceil(modelData.frames / modelData.cols * modelData.h * q)
+            key: q + troop.light + troop.dir
+            delay: 1 + 60 * index      // one at a time: no hiccup
+            paint: ctx => Tales.paintSheet(ctx, Object.assign({}, troop.look, { k: q, wind: root.wind, t: 0, sun: troop.sun * troop.dir }), modelData)
         }
     }
     ShaderEffectSource { id: blank; width: 1; height: 1; visible: false }      // a shader wants a texture even while it is not seen

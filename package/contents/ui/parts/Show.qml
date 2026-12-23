@@ -28,6 +28,9 @@ Item {
     property rect board: Qt.rect(0, 0, 0, 0)       // the part of the screen the props need, beat by beat
     // the scripts are written at a true pace: played a little faster, to go with the caravans. The halt has its haste already
     readonly property real tempo: !ev || ev.id === "halt" || ev.id === "flying_carpet" ? 1 : plane === 2 ? 1.2 : 1.4
+    readonly property alias company: company
+    property bool basin: false                     // whoever plays stands beside water (parts/Pool.qml)
+    property var pond: null                        // the life of a lake that is there only for the scene
     property bool soft: false                      // there is no lake here: one rises for the scene, and dries up after it
     property var seen: { try { return JSON.parse(root.wall.configuration.Seen || "{}") } catch (e) { return {} } }
     opacity: 0
@@ -39,7 +42,7 @@ Item {
     // the ground made level around x: it takes the lowest height there, so that nothing floats
     function level(x, r, p) { if (!(r > 0)) return root.skyline(x, p); let m = 0; for (let i = -8; i <= 8; i++) m = Math.max(m, root.skyline(x + i / 8 * r * 1.05 * root.lifeK * root.sizeOn(p ?? 1), p)); return m }
     // where the water lies on plane p; near: where it was before
-    function hollow(p, near) { const x = place(0, undefined, p); return Dunes.findBasin(root.width, root.field, root.lifeK * root.sizeOn(p), near, p) || { x: x, y: level(x, 240, p), r: 240 } }
+    function hollow(p, near) { const b = Dunes.findBasin(root.width, root.field, root.lifeK * root.sizeOn(p), near, p); if (b) return b; const x = place(0, undefined, p); return { x: x, y: level(x, 240, p), r: 240 } }
     function levelled(X, x, y, r, p) { const q = Tales.lifeStep(Math.abs(X - x) / (root.lifeK * root.sizeOn(p ?? 1)), r * 1.1, r * 1.8), g = root.skyline(X, p); return q >= 1 ? g : y + (g - y) * q }
     // the flattest stretch in sight, clear of the front dune and of the camp; chance > 0 lets other good places win now and then; to: no further right than this
     function place(chance, to, p) {
@@ -91,7 +94,8 @@ Item {
         if (id === "flying_carpet") tall = Math.ceil(330 * k)
         A = Tales.begin(e, span, -at / k, (root.width - at) / k); soft = false
         if (id === "flying_carpet") A[0].hide = true
-        if (pool) { const w = A.find(a => a.prop === "pool"); w.r = r; w.life = oasis.there ? Object.assign({}, oasis.life, { rain: 0 }) : Tales.standing(0); oasis.busy = oasis.there; soft = !oasis.there }
+        if (pool) { const w = A.find(a => a.prop === "pool"); w.r = r; w.life = oasis.there ? oasis.life : Tales.standing(0); soft = !oasis.there; pond = w.life }
+        basin = !!pool
         board = Qt.rect(0, y0, 0, tall)
         const s = Object.assign({}, seen), now = Date.now(); if (rare.includes(id)) s[id] = s.last = now; else if (id !== "halt") s.common = id
         seen = s; root.keep("Seen", JSON.stringify(s))
@@ -108,14 +112,14 @@ Item {
         const A = acts; t += dt; if (A.ended === undefined) Tales.run(ev, A, t, dt, span)
         if (A.ended === undefined && (t > ev.long && Tales.gone(A) || t > ev.long + 900)) A.ended = t
         const s = A.ended === undefined ? 0 : t - A.ended
-        if (soft) A.find(a => a.prop === "pool").life = Tales.standing(Tales.lifeStep((t - A.from) / 8, 0, 1) * (1 - Tales.lifeStep(s / 8, 0, 1)))
+        if (soft) pond = A.find(a => a.prop === "pool").life = Tales.standing(Tales.lifeStep((t - A.from) / 8, 0, 1) * (1 - Tales.lifeStep(s / 8, 0, 1)))
         if (A.ended === undefined || Tales.close(A, s) || soft && s < 8) return true
         finish(); return false
     }
     function finish() {
         const c = acts.find(a => (a.prop === "cairn" || a.prop === "bones") && !a.hide)
         if (c && (c.k === undefined || c.k > 0.5)) root.keep("Relic", [c.prop, ((at + c.x * k) / root.width).toFixed(4), Date.now(), plane].join("|"))
-        ev = null; acts = null; cast = []; storm = 0; oasis.busy = false; opacity = 0
+        ev = null; acts = null; cast = []; storm = 0; basin = soft = false; pond = null; opacity = 0
         if (caravan.walking) return      // the scene was asked for while they were crossing: they are still on their way
         caravan.trod = false; caravan.who = null; caravan.wait = 150 + Math.random() * 300; caravan.walked = root.width + caravan.len + 1
     }
@@ -149,16 +153,21 @@ Item {
     }
     Image { id: caveTex; source: show.cave ? "../images/cave.png" : ""; visible: false; smooth: true }
     Cave {}
+    Pool { visible: show.soft; plane: show.plane; life: show.soft ? show.pond : null; spot: show.spot; flat: show.flat; r: show.r; changing: life !== null && life.water < 1 }
     Board { id: back; plane: show.cast.length ? "back" : "" }
-    Repeater {
-        id: troops
-        model: show.cast.length
-        Troop {
-            plane: show.plane
-            required property int index
-            crew: show.cast[index]?.c ?? null; sheeted: false; steady: false; visible: false
-            ground: X => show.r > 0 ? show.levelled(X, show.spot, show.flat, show.r, show.plane) : root.skyline(X, show.plane)
-            wind: root.wind + 45 * show.storm
+    Item {
+        id: company
+        anchors.fill: parent
+        Repeater {
+            id: troops
+            model: show.cast.length
+            Troop {
+                plane: show.plane
+                required property int index
+                crew: show.cast[index]?.c ?? null; sheeted: false; steady: false; visible: false
+                ground: X => show.r > 0 ? show.levelled(X, show.spot, show.flat, show.r, show.plane) : root.skyline(X, show.plane)
+                wind: root.wind + 45 * show.storm
+            }
         }
     }
     Board { id: front; plane: "front"; idle: !show.cast.length }

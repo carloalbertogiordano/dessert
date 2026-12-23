@@ -5,10 +5,7 @@ import "../lib/caravans.js" as Tales
 Canvas {
     property string plane: ""                      // "back", "front", or "" for both
     property bool idle: false
-    property real last: 0
-    // a pool alone hardly changes: often only while somebody is reflected in it
-    function stir() { if (visible && show.ev.id === "halt" && !Tales.atPool(show.acts) && Math.abs(show.t - last) < 0.6) return
-        last = show.t; visible = !idle && width > 0 && Tales.onStage(show.acts, plane); if (visible) requestPaint() }
+    function stir() { visible = !idle && width > 0 && Tales.onStage(show.acts, plane); if (visible) requestPaint() }
     visible: false
     x: show.board.x; y: show.board.y; width: show.board.width; height: show.board.height
     onPaint: {

@@ -2,9 +2,9 @@ import QtQuick
 
 ShaderEffect {
     id: saltation
-    y: Math.round(root.height * 0.6); width: root.width; height: root.height - y
+    anchors.fill: frontDune
     visible: root.windy && power > 0.01
-    property var src: ShaderEffectSource { sourceItem: saltation.visible ? frontDune : null; sourceRect: Qt.rect(0, saltation.y, saltation.width, saltation.height) }
+    property var src: frontDune
     property real t: root.clock
     property real dir: root.windDir
     property real power: Math.min(1.4, Math.max(0, (root.gust - 24) / 22)) * (1 - 0.7 * root.nightness)
