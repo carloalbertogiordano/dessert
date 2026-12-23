@@ -34,7 +34,7 @@ for (const [W, H] of [[1366, 768], [1920, 1080], [2560, 1440]]) for (let m = 0, 
     for (let u = -1; u <= 1; u += 0.1) { const X = b.x + u * b.r * k; assert(Math.min(f.layers[2].crestAt(X), f.layers[3].crestAt(X)) < b.y - 2, "the lake stands against the sky") }
     if (was !== null && Math.abs(b.x - was) > W * 0.05) assert(++hops <= 3, "the lake hops"); was = b.x }
 // whatever the width: no actor ever jumps, appears or vanishes in sight, no gesture snaps, and in the end everyone has left
-const HALTS = T.groups().map(g => Object.assign(T.halt(g, D.planes()[1].haste), { id: "halt " + g.id }))
+const HALTS = T.groups().filter(g => !g.dry).map(g => Object.assign(T.halt(g, D.planes()[1].haste), { id: "halt " + g.id }))
 for (const e of T.scenes().concat(HALTS)) for (const [left, right] of [[-300, 1900], [-900, 4000], [-2900, 2000]]) { const A = T.begin(e, 1600, left, right), dt = 0.05, was = new Map(); let t = A.from; const cast = A.length
     const seen = a => !a.hide && a.x > left - 60 && a.x < right + 60, say = (m, a) => `${e.id}, ${left}..${right}: ${a?.c?.id ?? ""} ${m} at ${t.toFixed(1)}`
     A.forEach(a => assert(!(a.c || a.walks) || !seen(a), say("starts in sight", a)))
@@ -61,14 +61,14 @@ for (const [when, mag] of [["2025-03-14T06:59", 1.18], ["2025-09-07T18:12", 1.36
 assert.equal(S.eclipse(new Date("2026-12-24T01:28Z")), null)      // a full moon without an eclipse
 // docs/DRAWING.md: whoever travels has one accent (two at most, a feast may have more), and nobody walks at even distances
 for (const c of T.groups()) {
-    const n = c.units.reduce((a, u) => a + T.accents(u), 0), people = c.units.some(u => ["person", "cart"].includes(u.t) || u.load && u.load.who || u.top && u.top.who), light = c.units.some(u => u.load === T.LOADS.salt || u.e && u.e.lamp)
+    const n = c.units.reduce((a, u) => a + T.accents(u), 0), people = c.units.some(u => ["person", "cart"].includes(u.t) || u.load && u.load.who || u.top && u.top.who), light = c.units.some(u => u.load === T.LOADS.salt || u.e && (u.e.lamp || u.e.idol))
     if (people && !light) assert.ok(n >= 1, c.id + " has no accent"); if (!["wedding", "royal_procession"].includes(c.id)) assert.ok(n <= 2, c.id + " has " + n + " accents")
     const gaps = c.units.slice(1).map(u => u.gap); if (gaps.length > 3) assert.ok(new Set(gaps).size > 2, c.id + " walks at even distances")
 }
 // at the water everyone who can drink does, whoever they are
 for (const e of HALTS) { const A = T.begin(e, 1600, -1800, 3100), U = A[1].c.units, drank = new Set(); let t = A.from
     for (; !(t > e.long && T.gone(A)); t += 0.05) { T.run(e, A, t, 0.05, 1600); U.forEach((u, i) => { const q = T.poseOf(A[1], i, u) || {}; if ((q.neck || 0) > 0.6 || (q.kneel || 0) > 0.9) drank.add(i) }) }
-    assert.equal(drank.size, U.filter(u => u.t !== "cart").length, e.id + ": somebody goes thirsty"); assert(t < 700, e.id + " takes " + t) }
+    assert.equal(drank.size, U.filter(u => !["cart", "other"].includes(u.t)).length, e.id + ": somebody goes thirsty"); assert(t < 700, e.id + " takes " + t) }
 // four planes, larger the nearer they are; the odds decide how often each is used
 assert(D.planes().every((p, i, P) => !i || p.size > P[i - 1].size && p.layer > P[i - 1].layer)); assert.equal(D.planeNamed("front"), 3); assert.equal(D.planeNamed("moon"), -1)
 assert.deepEqual([0, 0.3, 0.7, 0.95, 0.99999].map(r => D.pickPlane(r, [2.5, 4, 2.5, 1])), [0, 1, 2, 3, 3]); assert.equal(D.pickPlane(0.5, [0, 1, 0]), 1)

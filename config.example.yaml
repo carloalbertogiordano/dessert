@@ -60,6 +60,9 @@ caravans:
   ostriches: true          # Ostriches
   gazelles: true           # Gazelles
   fennecs: true            # Fennecs
+  archaeologist: true      # The archaeologist
+  gods: true               # Procession of the gods
+  medjay: true             # The medjay
 
 encounters:
   greeting: true           # Two caravans meet

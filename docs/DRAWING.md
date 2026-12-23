@@ -10,7 +10,7 @@ The bottom row is the size on a 1440p screen. That row decides, not the large on
 
 - One unit is `height × 0.00036` pixels. A camel is 100 units to the head, 52 pixels at 1440p; a standing person is 85, a horse 100 to the ears, an elephant 150.
 - At 1080p one pixel is 2.6 units. **Nothing thinner than 2 units**, and nothing that matters thinner than 4: no eyes, fringes, patterns or fingers.
-- Children are 0.52 to 0.7 of an adult, young animals about half. Adults differ by a few per cent (0.93 to 1.06), so that a line never looks stamped.
+- Children are 0.52 to 0.7 of an adult, young animals about half. Adults differ by a few per cent (0.93 to 1.06), so that a line never looks stamped. Only the gods are larger, 1.34 to 1.6.
 
 ## Distance
 
@@ -60,7 +60,7 @@ An oasis lies on one of the first three, a different one each time (`poolPlane`)
 - Uneven distances: two or three close together, then a gap. Only an army keeps step.
 - One small gesture for each caravan: a child beside the mother, a dog ahead, the soldier who cannot keep up.
 - Nobody appears or vanishes in sight: they come in from one side and leave from the other. No fades either: every step is played. What stays on the sand is covered by the sand (`drift`), a newborn comes out from behind its mother.
-- The number changes at every passage (`sized`): the leader, the accent and whoever is the only one of a kind always come, the others may stay at home or bring a twin.
+- The number changes at every passage (`sized`): the leader, the accent and whoever is the only one of a kind always come, the others may stay at home or bring a twin. A group marked `whole` never changes: there is only one Anubis.
 
 ## Adding a figure
 
