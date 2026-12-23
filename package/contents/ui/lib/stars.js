@@ -86,3 +86,17 @@ function shower(date) {
     }
     return best;
 }
+
+// a comet now and then: eight nights out of forty, brightest in the middle. "asked": one for tonight. { ra hours, dec degrees, big 0.35-1 } or null
+function comet(date, lon, asked) {
+    const EVERY = 40, NIGHTS = 8, days = (date.getTime() - J2000) / 86400000 + lon / 360, n = Math.floor(days / EVERY), r = s => { const v = Math.sin(n * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v) };      // days begin at local noon
+    const first = Math.floor(r(1) * (EVERY - NIGHTS)), night = Math.floor(days - n * EVERY) - first; if (!asked && (night < 0 || night >= NIGHTS)) return null
+    const q = asked ? 0.5 : (night + 0.5) / NIGHTS, mid = new Date(J2000 + (Math.floor(days) + 0.5 - lon / 360) * 86400000);      // the coming local midnight
+    return { ra: ((lst(mid, lon) / 15 + (r(2) - 0.5) * 4 + (r(3) - 0.5) * q) % 24 + 24) % 24, dec: 8 + 22 * r(4) + 6 * (q - 0.5), big: 0.35 + 0.65 * Math.sin(Math.PI * q) };
+}
+// which way its tail points on the screen, radians clockwise from the right: away from the sun, along the sphere
+function tail(alt, az, sunAlt, sunAz) {
+    const v = (h, a) => [Math.cos(h * RAD) * Math.sin(a * RAD), Math.cos(h * RAD) * Math.cos(a * RAD), Math.sin(h * RAD)], s = v(sunAlt, sunAz), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const side = [Math.cos(az * RAD), -Math.sin(az * RAD), 0], up = [-Math.sin(alt * RAD) * Math.sin(az * RAD), -Math.sin(alt * RAD) * Math.cos(az * RAD), Math.cos(alt * RAD)];
+    return Math.atan2(dot(s, up), -dot(s, side));
+}

@@ -37,8 +37,8 @@ Item {
                 readonly property var b: party.bug
                 readonly property bool ball: index === 1 && b?.kind === "scarab"
                 readonly property real back: ball ? -22 : index * 15 + 4 * ((index * 0.618) % 1)
-                readonly property var p: { party.tick; return b ? Wild.bugAt(b.path, b.s - back * b.k) : [0, 0, 0] }
-                readonly property int pose: { party.tick; return !b || ball ? 0 : b.kind === "hopper" ? (b.hop > 0 ? 2 : 0) : (Math.floor(b.s / (4.5 * b.k)) + index) % 4 }
+                readonly property var p: { party.tick; if (!b) return [0, 0, 0]; const p = Wild.bugAt(b.path, b.s - back * b.k), q = b.kind === "ants" ? party.other.at : null; if (q) p[1] += Wild.aside(p, q, b.k); return p }
+                readonly property int pose: { party.tick; return !b || ball ? 0 : b.kind === "hopper" ? (b.hop > 0 ? 2 : 0) : (Math.floor(b.s / (4.5 * b.k)) + index + 400) % 4 }
                 property var src: sheet.texture
                 property vector4d cell: { const r = bugs.rows.indexOf(ball ? "ball" : b?.kind ?? "ants") / 5; return (b?.path.dir ?? 1) > 0 ? Qt.vector4d(pose / 4, r, 0.25, 0.2) : Qt.vector4d((pose + 1) / 4, r, -0.25, 0.2) }
                 width: 72 * bugs.k; height: 44 * bugs.k
@@ -49,6 +49,7 @@ Item {
         }
         function step(dt) {
             const p = at, q = other.at; let near = worm.out && worm.t < 6 ? 0 : q ? Math.hypot(p[0] - q[0], p[1] - q[1]) : 1e9
+            bug.foe = q !== null && other.bug.kind === "scorpion" && near < 130 * bugs.k
             for (const x of root.folk(3)) near = Math.min(near, Math.hypot(p[0] - x, p[1] - root.skyline(x, 3)) * 0.5)
             if (!Wild.bugStep(bug, dt, near, Math.random)) bug = null; tick++
         }

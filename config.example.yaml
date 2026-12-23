@@ -6,6 +6,8 @@ place: auto             # auto (found from nearby WiFi), a town ("Lucca"), or "4
 
 caravan_size: normal    # small, normal, large: how many travel together, give or take; fewer on battery
 
+check_updates: true     # once a day it reads the version number published on GitHub; if yours is older, a boy with a sign tells you. It installs nothing
+
 rest:
   when_covered: true    # under a maximised window only the caravan goes on, one step a second
   see_through: ""       # translucent apps that do not count as a cover, e.g. "konsole, kitty" (Plasma only)
@@ -27,6 +29,7 @@ calendar:
 animations:
   clouds: true             # follow the real cloud cover
   shooting_stars: true     # more of them on the nights of the real showers
+  comets: true             # some nights, every month or two
   eclipses: true           # of the Moon, when they really happen
   storks: true
   vulture: true
@@ -68,6 +71,7 @@ caravans:
   gods: true               # Procession of the gods
   medjay: true             # The medjay
   deep_desert: true        # People of the deep desert
+  pilot: true              # The pilot and his prisoner
 
 encounters:
   greeting: true           # Two caravans meet
@@ -94,3 +98,4 @@ rare:   # some of these are bloody
   forty_thieves: true      # The forty thieves
   cave_of_wonders: true    # Aladdin and the cave
   visitors: true           # The visitors
+  impostor: true           # The impostor

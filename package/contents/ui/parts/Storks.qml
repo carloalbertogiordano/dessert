@@ -18,9 +18,10 @@ Item {
     readonly property var spots: [[-0.36, 1], [0.6, -1], [-0.56, 1], [0.8, -1], [-0.76, 1]]
     readonly property real pk: oasis.k * 1.05
     readonly property int plane: oasis.plane
-    readonly property bool calmWater: oasis.there && oasis.life.water > 0.3 && !worm.out && !root.folk(plane).some(x => Math.abs(x - oasis.spot) < (oasis.r + 260) * oasis.k)
+    readonly property bool calmWater: oasis.there && oasis.life.water > 0.3 && !worm.out && !(fennec.on && fennec.plane === plane && Math.abs(fennec.px - oasis.spot) < (oasis.r + 60) * oasis.k) && !root.folk(plane).some(x => Math.abs(x - oasis.spot) < (oasis.r + 260) * oasis.k)
     parent: phase === "" ? sky : root.standOn(plane, true); z: 1
     visible: flying
+    onPhaseChanged: if (phase === "drink" && Math.random() < 0.5) fennec.next = Math.min(fennec.next, 2)      // it has seen them come down
     function start(drink) {
         thirsty = (drink || Math.random() < 0.6) && calmWater && oasis.spot > root.width * 0.2; phase = ""; flock.model = thirsty ? 5 : 9
         lead = -30 * k; y0 = 0.32 + Math.random() * 0.12; flying = true

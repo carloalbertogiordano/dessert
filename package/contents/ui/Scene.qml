@@ -223,6 +223,7 @@ Item {
     function starY(alt) { return horizonY * (1 - alt / 90) }
     StarField { id: stars }
 
+    Comet { id: comet }
     Meteors { id: meteor }
 
     // Maps a horizontal position (azimuth) and altitude to screen coordinates
@@ -249,18 +250,33 @@ Item {
     property real clock: 0
     readonly property bool birds: storks.busy || vulture.visible
     // three clocks that know nothing of each other: caravans and scenes, birds, small animals. They only meet on the sand
-    readonly property bool taken: show.on || caravan.visible && caravan.walking
-    readonly property bool stage: show.on || caravan.visible && caravan.walking || camp.visible || shimmer.visible || windy || storks.flying || fennec.on || ships.on || worm.on
+    readonly property bool taken: show.on || herald.on || caravan.visible && caravan.walking
+    readonly property bool stage: show.on || caravan.visible && caravan.walking || camp.visible || shimmer.visible || windy || storks.flying || fennec.on || ships.on || worm.on || herald.on
     // where on the screen those on plane p have their feet
     function folk(p) {
         if (show.on) return show.plane === p ? show.cast.filter(a => !a.hide && a.c).reduce((L, a) => { let x = show.at + a.x * show.k; return L.concat(a.c.units.map(u => x -= a.dir * u.gap * show.k)) }, []) : []
-        return caravan.plane === p && caravan.visible && caravan.walking ? caravan.under(-1e9, 1e9) : []
+        return caravan.plane === p && caravan.visible && caravan.walking ? caravan.under(-1e9, 1e9) : p === 3 && herald.on ? [herald.px] : []
     }
+    // what there is to be seen just now: who cares, and what they do about it, is in lib/notice.js. n tells one from the next
+    property var flash: ({ kind: "", x: 0, n: 0, until: 0 })
+    function tell(kind, x, secs) { flash = { kind: kind, x: x, n: flash.n + 1, until: Date.now() + secs * 1000 } }      // something that lasts but a moment
+    function sights() {
+        const L = []
+        if (worm.out) L.push({ kind: "worm", x: worm.at, n: 0 })
+        if (ships.on) L.push({ kind: ships.low ? "flyer" : "ship", x: ships.px, n: 0 })
+        if (vulture.visible) L.push({ kind: "vulture", x: vulture.px, n: 0 })
+        if (storks.phase === "up") L.push({ kind: "flush", x: oasis.spot, n: 0 })
+        if (fennec.on && fennec.plane === caravan.plane) L.push({ kind: "fennec", x: fennec.px, n: 0 })
+        if (flash.kind && Date.now() < flash.until) L.push(flash)
+        return L
+    }
+    Timer { running: root.motion && root.wind > 26 && caravan.visible && caravan.walking && !show.on; repeat: true; interval: 25000; onTriggered: if (Math.random() < 0.6) root.tell("gust", 0, 1) }
+    Connections { target: meteor; ignoreUnknownSignals: true; function onSeenChanged() { root.tell("star", root.width * 0.6, 1); camp.wonder() } }
     readonly property bool windy: root.cfg.animations.blowing_sand && !root.calm && root.wind > 16 && root.field.layers.length > 0
     Timer {
         property real last: 0
         running: root.motion && (root.birds || root.stage || clouds.visible || magi.visible || bugs.on)
-        repeat: true; interval: root.calm && !root.taken ? 200 : (root.birds ? 33 : root.stage ? 50 : 80) * (root.battery === "full" ? 1 : 2)
+        repeat: true; interval: root.calm && !root.taken ? 200 : (root.birds || show.flight ? 33 : root.stage ? 50 : 80) * (root.battery === "full" ? 1 : 2)
         onTriggered: {
             const n = Date.now(), dt = Math.min(0.25, (n - last) / 1000); last = n
             root.clock = (root.clock + dt) % 5000
@@ -269,7 +285,7 @@ Item {
     }
 
     // under a window caravan and scenes keep their pace, one step a second and legs at rest: uncovered, it is where it should be
-    Timer { interval: 1000; repeat: true; running: root.asleep && !root.frozen; onTriggered: { for (let i = 0; i < 4 && show.on; i++) show.advance(0.25 * show.tempo); caravan.advance(1) } }
+    Timer { interval: 1000; repeat: true; running: root.asleep && !root.frozen; onTriggered: { for (let i = 0; i < 4 && show.on; i++) show.advance(0.25 * show.tempo); caravan.advance(1); if (herald.on) herald.step(1) } }
 
     // ---- living things (lib/life.js): painted once, then moved and bent by the GPU (shaders/, compiled with qsb) ----
     readonly property real lifeK: Life.lifeScale(height)
@@ -338,6 +354,7 @@ Item {
     DuneMap { id: backMap; from: 0; to: 4; share: 0.53 }
     DuneMap { id: frontMap; from: 4; to: 5; share: 0.62; through: Qt.resolvedUrl("shaders/ripples.frag.qsb") }
     Skin { map: backMap }
+    Item { id: lightStage; anchors.fill: parent }      // light of the ships on the sand (parts/Glow.qml)
     readonly property real localHour: { const d = root.there(root.when()); return d.getUTCHours() + d.getUTCMinutes() / 60 }
 
     Item { id: midStage; anchors.fill: parent }
@@ -403,8 +420,10 @@ Item {
         onPaint: { const ctx = getContext("2d"); ctx.reset(); ctx.translate(0, -y); Dunes.paintDunes(ctx, width, root.height, root.field, root.duneOpts(), 4, 5) }
     }
     Skin { map: frontMap; front: 1 }
+    Item { id: frontLight; anchors.fill: parent }
     Bugs { id: bugs }
     Item { id: frontStage; anchors.fill: parent }
+    Herald { id: herald }
     Plumes { from: 4; to: 5 }
     Saltation { id: saltation }
 

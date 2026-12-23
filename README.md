@@ -10,7 +10,7 @@ A living desert for KDE Plasma 6. The sun, the moon and the stars are where they
 
 ## Caravans
 
-One crosses the desert every five to twelve minutes, on foot, without hurry: far away in the haze, along the middle dunes, nearer, or, now and then, right over the great dune in front. There are 26 kinds, some much rarer than others. How many travel together changes every time: `caravan_size` sets the measure, and on battery they are fewer.
+One crosses the desert every five to twelve minutes, on foot, without hurry: far away in the haze, along the middle dunes, nearer, or, now and then, right over the great dune in front. There are 27 kinds, some much rarer than others. How many travel together changes every time: `caravan_size` sets the measure, and on battery they are fewer.
 
 ![A wedding on the great dune](docs/front.jpg)
 
@@ -58,6 +58,10 @@ One crosses the desert every five to twelve minutes, on foot, without hurry: far
 <tr>
 <td width="33%" valign="top"><img src="docs/gallery/medjay.jpg" alt="The medjay"><br><b>The medjay</b><br>A white hood, a bow, a camel, and an eagle circling high above him.</td>
 <td width="33%" valign="top"><img src="docs/gallery/deep_desert.jpg" alt="People of the deep desert"><br><b>People of the deep desert</b><br>Blue eyes, hooks on their backs, and an uneven step: something far away is listening.</td>
+<td width="33%" valign="top"><img src="docs/gallery/medjay_shield.jpg" alt="The medjay, without the hood"><br><b>The medjay, without the hood</b><br>The same man on another day: leather, a round shield, the curved sword.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/pilot.jpg" alt="The pilot and his prisoner"><br><b>The pilot and his prisoner</b><br>It fell out of the sky and he is dragging it home. Every now and then he goes back to tell it what he thinks.</td>
 </tr>
 </table>
 
@@ -109,7 +113,8 @@ At least three hours apart, and each one stays away for three days after you see
 <td width="33%" valign="top"><img src="docs/gallery/cave_of_wonders.jpg" alt="Aladdin and the cave"><br><b>Aladdin and the cave</b><br>He walks in and flies out. With the lamp, and just in time.</td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="docs/gallery/visitors.jpg" alt="The visitors"><br><b>The visitors</b><br>By night. They borrow a goat, have a look at it, and put it back.</td>
+<td width="33%" valign="top"><img src="docs/gallery/visitors.jpg" alt="The visitors"><br><b>The visitors</b><br>By night. They borrow a goat, and its shepherd does not take it well. Then they put it back.</td>
+<td width="33%" valign="top"><img src="docs/gallery/impostor.jpg" alt="The impostor"><br><b>The impostor</b><br>By night. What they put back is not quite a goat.</td>
 </tr>
 </table>
 
@@ -131,15 +136,33 @@ From 24 December to 6 January the three kings cross the desert by night, a littl
 
 ![An oasis](docs/oasis.jpg)
 
-- **Sun, Moon and stars** are where they are in your sky, with the Moon's real phase. Shooting stars multiply on the nights of the real meteor showers.
+- **Sun, Moon and stars** are where they are in your sky, with the Moon's real phase. Shooting stars multiply on the nights of the real meteor showers. Every month or two a comet stays for eight nights, its tail always away from the sun.
 - **Clouds, wind and rain** follow the weather at your place, in its own time zone.
 - **The dunes** move with the real wind, day after day. Strong wind lifts the sand.
 - **An oasis** is born after a day of real heavy rain, and dries up in about 40 days. It may lie far away, along the middle dunes or nearer. While there is water, more caravans come that way, and whoever passes beside it stops to drink.
 - **Storks, a vulture, dust devils, heat shimmer** and, at night, a camp around the fire.
 - **Small lives.** Beetles, ants, grasshoppers and scorpions on the sand in front, and a fennec by itself. Caravans, birds and small animals each keep their own time, and they notice each other: the fennec runs from people, storks come down to drink at the oasis and leave when a caravan gets there, the medjay's eagle dives on a fennec, grasshoppers jump away, and whoever walks on the great dune sends the sand sliding down.
 - **A great worm**, rare and always beyond the farthest dunes. It listens for the people of the deep desert, however uneven their step; when it comes out the storks leave, the fennec bolts and the sand slides.
-- **Somebody else's traffic.** A freighter, a small fast ship, a flyer with the wings of an insect, with their lights on at night. When the flyer goes over a caravan, everybody stops to look.
-- **The visitors**, on some clear nights: they borrow a shepherd's goat, have a look at it, and put it back.
+- **Somebody else's traffic.** A freighter, a small fast ship, a flyer with the wings of an insect, with their lights on at night, and the sand below them lit up. When the flyer goes over a caravan, everybody stops to look.
+- **The visitors**, on some clear nights: they borrow a shepherd's goat, have a look at it, and put it back, whatever the shepherd shouts. Or they send down one of their own, dressed as a goat.
+- **A boy with a sign** runs in, twice a day at most, when a newer version is out (see [Privacy](#privacy)). `git pull && ./install.sh` sends him home.
+
+### Who notices whom
+
+Nobody here is alone. What happens is seen by whoever is near enough, each in their own way, and then left in peace for a while.
+
+| What happens | What they do |
+|---|---|
+| The great worm comes out | People stop, turn, point or shade their eyes, camels toss their heads, elephants raise their trunks. Then everybody hurries away. The people of the deep desert crouch and keep still. |
+| A flyer comes over low | They stop and look up; the children point, the dog barks |
+| Other ships, a vulture | A hand over the eyes, without stopping; the children wave at the ships |
+| A shooting star | Whoever is on the way points at it, and so does somebody by the camp fire |
+| A fennec near the caravan | The children wave, and the dog runs at it, barks, and comes back to its place |
+| A caravan has gone by | The fennec follows its tracks with its nose to the sand |
+| Storks at the water | The fennec creeps up on them, then dashes. They take off, and the people passing look up |
+| A gust of strong wind | People bend and hold their hoods, the animals lower their heads |
+| A dust devil | They stop until they are sure it is going the other way |
+| A scorpion in the way | The beetle drags its ball away backwards, the ants go round |
 
 ## Install
 
@@ -178,7 +201,7 @@ It understands only what the example shows: sections one level deep and `key: va
 dessert show                 # the names
 dessert show forty_thieves
 dessert show nomads:front    # how far away: far, middle, near, front
-dessert show ship:thopter     # or worm, storks, insects, fennec
+dessert show ship:thopter     # or worm, storks, insects, fennec, update
 dessert show magi:6          # the seventh night; magi:off goes back to the real date
 ```
 
@@ -215,6 +238,7 @@ The three kings and your birthday are kept in `slow` and `saver`.
 
 - **Open-Meteo** receives the coordinates, rounded to about 1 km, to answer with the weather and the time zone. If you write a town in `place`, it also receives that name.
 - **GeoClue** finds the position from nearby WiFi networks, through the service your distribution has chosen. With `place` set, it is not used.
+- **GitHub** is asked once a day, for each screen, for one small public file, [`package/metadata.json`](package/metadata.json), to read the version number in it. The request carries nothing about you or this computer; like any web server, GitHub sees the address it comes from. If your version is older, a boy runs in with a sign; nothing is downloaded or installed. `check_updates: false` in the settings turns it off.
 - Nothing else leaves the computer.
 
 ## Development

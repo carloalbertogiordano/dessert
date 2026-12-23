@@ -17,6 +17,7 @@ Item {
     property real flat: 0
     property real r: 0
     readonly property bool on: ev !== null
+    readonly property bool flight: on && !!acts?.some(a => a.prop === "saucer")      // something large that glides: it wants more beats
     readonly property real span: 1600              // scene units the scripts reckon with
     readonly property var cave: acts ? acts.find(a => a.rise !== undefined) || null : null
     property real rise: 0
@@ -62,7 +63,7 @@ Item {
         const day = root.elev > 4, pool = oasis.there && oasis.life.water > 0.3
         if (id === "flying_carpet") return root.nightness > 0.6 && moonItem.visible && root.cloud < 0.7
         if (id === "forty_thieves" || id === "cave_of_wonders") return day || root.elev < -8
-        if (id === "visitors") return root.elev < -10 && root.cloud < 0.85
+        if (id === "visitors" || id === "impostor") return root.elev < -10 && root.cloud < 0.85
         if (id === "sunbather") return root.elev > 10 && root.cloud < 0.6 && !root.rain
         if (id === "sandstorm") return day && root.wind > 22
         if (id === "mirage" || id === "camel_knows") return shimmer.heat > 0 && root.cloud < 0.25 && (id === "mirage" || pool)
@@ -136,12 +137,15 @@ Item {
             if (a === "oasis") { root.oasisTry = b === undefined || b === "" ? -1 : Number(b); root.oasisPlane = root.oasisTry < 0 ? Dunes.poolPlane(root.oasisSince) : c === undefined ? Math.floor(Math.random() * 3) : Math.max(0, Dunes.planeNamed(c)); return }
             if (a === "magi") { root.magiTry = b === undefined || b === "" ? -1 : Number(b); return }
             if (a === "storks") { if (!storks.flying) storks.start(true); return }
+            if (a === "meteor") { meteor.launch(); return }
+            if (a === "comet") { comet.asked = b !== "off"; return }
             if (a === "worm") { worm.start(); return }
+            if (a === "update") { root.asked = true; herald.start(); return }
             if (a === "ship") { ships.start(b); return }
             if (a === "insects") { bugs.start(); bugs.start(); return }
             if (a === "fennec") { fennec.start(b === undefined ? undefined : Math.min(2, Math.max(0, Dunes.planeNamed(b)))); return }
             root.asked = true; if (show.on) show.finish()      // what was asked for takes the place of what is there
-            if (a === "caravan") { const g = Tales.groups().concat(Tales.feast("birthday")).find(g => g.id === b); if (g) caravan.depart(b === "merchants" ? null : g, Math.max(0, c === undefined ? (caravan.wet ? oasis.plane : 1) : Dunes.planeNamed(c))); return }
+            if (a === "caravan") { const g = Tales.called(b); if (g) caravan.depart(b === "merchants" ? null : g, Math.max(0, c === undefined ? (caravan.wet ? oasis.plane : 1) : Dunes.planeNamed(c))); return }
             show.play(a, b === undefined ? 1 : Dunes.planeNamed(b))
         }
     }

@@ -130,7 +130,7 @@ function rider(c, u, v, e) {
     ctx.fillStyle = lifeRgb(tint(o, e.robe))
     lifePath(ctx, Q, [[-10, -6], [-11, 12, -7, 30, -1, 35], [6, 33, 10, 22, 11, 12], [18, 5, 20, -10, 17, -25], [12, -28, 6, -22, 3, -8]])
     ctx.fillStyle = lifeRgb(lifeMix(tint(o, e.robe), o.dark, 0.45)); lifePath(ctx, Q, [[-1, 36], [-8, 32, -13, 14, -18 - 0.25 * o.wind, -8], [-12, -13, -5, -11, -1, -7], [2, 8, 4, 22, 5, 33]])      // the cloak
-    stroke(ctx, Q, [[4, 26], [13, 14], [17, 10]], 4.2 * k, tint(o, lifeMix(e.robe, o.dark, 0.2)))
+    const up = o.point || o.shade || o.hood || 0, E = o.point ? [16, 36] : o.hood ? [12, 36] : [15, 32], F = o.point ? [27 - 5 * o.aim, 40 + 20 * o.aim] : o.hood ? [3, 48] : [9, 46]; stroke(ctx, Q, [[4, 26], [13 + (E[0] - 13) * up, 14 + (E[1] - 14) * up], [17 + (F[0] - 17) * up, 10 + (F[1] - 10) * up]], 4.2 * k, tint(o, lifeMix(e.robe, o.dark, 0.2)))
     disc(ctx, Q, 1.5, 41, 5.6 * k, o.dark)
     ctx.fillStyle = lifeRgb(tint(o, e.scarf))
     lifePath(ctx, Q, [[-5.5, 39.5], [-8, 49, 4, 52, 8, 44.5], [6, 42.5, 1, 44, -5.5, 39.5]])
@@ -242,23 +242,23 @@ function paintFennec(ctx, P, o, k, col, tw, x, run, seed) {
 const BEASTS = {
     horse: { s: 1, reach: 16, col: [88, 48, 32], tail: "long", mane: true, thick: 1 },
     grey: { s: 1, reach: 16, col: [255, 238, 214], tail: "long", mane: true, thick: 1 },
-    donkey: { s: 0.74, reach: 11, col: [120, 104, 92], tail: "tuft", ears: 17, thick: 1.05, low: 9 },
+    donkey: { s: 0.74, reach: 13, col: [120, 104, 92], tail: "tuft", ears: 17, thick: 1.05, low: 9 },
     oryx: { s: 0.84, body: ORYX, reach: 13, col: [255, 232, 196], tail: "tuft", horns: "long", thick: 0.85, low: 3, legs: [96, 62, 46] },
-    calf: { s: 0.52, body: ORYX, reach: 9, col: [196, 158, 120], tail: "tuft", horns: "bud", thick: 0.9, legs: [120, 82, 60] },
-    goat: { s: 0.44, body: GOAT, reach: 7, col: [62, 42, 34], tail: "up", horns: "back", thick: 1.15, shag: true },
-    goat2: { s: 0.42, body: GOAT, reach: 7, col: [206, 188, 164], tail: "up", horns: "back", thick: 1.15, shag: true },
-    kid: { s: 0.27, body: GOAT, reach: 5, col: [170, 130, 96], tail: "up", thick: 1.1 },
+    calf: { s: 0.52, body: ORYX, reach: 13, col: [196, 158, 120], tail: "tuft", horns: "bud", thick: 0.9, legs: [120, 82, 60] },
+    goat: { s: 0.44, body: GOAT, reach: 14, col: [62, 42, 34], tail: "up", horns: "back", thick: 1.15, shag: true },
+    goat2: { s: 0.42, body: GOAT, reach: 14, col: [206, 188, 164], tail: "up", horns: "back", thick: 1.15, shag: true },
+    kid: { s: 0.27, body: GOAT, reach: 16, col: [170, 130, 96], tail: "up", thick: 1.1 },
     gazelle: { s: 0.44, body: GAZELLE, reach: 11, col: [150, 92, 56], tail: "tuft", horns: "lyre", thick: 0.75, belly: [236, 218, 190] },
     fennec: { s: 0.33, reach: 9, col: [218, 168, 106], legs: [196, 146, 94], hip: [40, 38], bone: [21, 20], piv: [20, 50], drop: 27, lw: 0.75, paint: paintFennec },
     dog: { s: 0.44, reach: 13, col: [232, 192, 150], legs: [226, 184, 142], hip: [58, 50], bone: [30.5, 27], piv: [26, 64], drop: 40, lw: 0.68, paint: paintSaluki }
 }
 function paintBeast(ctx, x, o, walked, e, top, seed) {
     const b = BEASTS[e], k = o.k * b.s, dir = o.dir, g = o.ground, phase = (o.gait === undefined ? walked / ((1 + (o.run || 0) * 0.55) * STANCE / (STANCE - 0.27 * (o.run || 0))) : o.gait) / (2 * b.reach / STANCE * k) + seed
-    const go = o.go === undefined ? 1 : o.go, run = o.run || 0, stance = STANCE - 0.27 * run, reach = b.reach * (1 + 0.55 * run)
+    const go = o.go === undefined ? 1 : o.go, run = o.run || 0, stance = STANCE - 0.27 * run, reach = b.reach * (1 + 0.55 * run), sway = Math.min(1, b.s * b.reach / 8)      // quick little steps rock the body less: else it trembles
     const col = tint(o, b.col), legCol = tint(o, b.legs || lifeMix(b.col, [30, 18, 14], 0.35)), far = lifeMix(legCol, o.dark, 0.45)
-    const yb = g(x - dir * 28 * k), yf = g(x + dir * 28 * k), pitch = Math.atan2(yf - yb, 56 * k) * 0.8 + 0.012 * Math.sin(4 * Math.PI * phase) + run * 0.13 * Math.sin(2 * Math.PI * (phase - 0.15)) + 0.2 * (o.neck || 0) * (1 - (o.sit || 0))
+    const yb = g(x - dir * 28 * k), yf = g(x + dir * 28 * k), pitch = Math.atan2(yf - yb, 56 * k) * 0.8 + 0.012 * sway * Math.sin(4 * Math.PI * phase) + run * 0.13 * Math.sin(2 * Math.PI * (phase - 0.15)) + 0.2 * (o.neck || 0) * (1 - (o.sit || 0))
     const sit = o.sit || 0, neck = o.neck || 0, piv = b.piv || [26, 58], lw = b.lw || 1
-    const y = (yb + yf) / 2, bob = 0.9 * Math.sin(4 * Math.PI * phase) + run * 7 * Math.sin(2 * Math.PI * (phase + 0.1)), nod = 2.4 * Math.sin(4 * Math.PI * phase + 0.6) - (b.low || 0), cp = Math.cos(pitch), sp = Math.sin(pitch)
+    const y = (yb + yf) / 2, bob = 0.9 * sway * Math.sin(4 * Math.PI * phase) + run * 7 * Math.sin(2 * Math.PI * (phase + 0.1)), nod = 2.4 * sway * Math.sin(4 * Math.PI * phase + 0.6) - (b.low || 0), cp = Math.cos(pitch), sp = Math.sin(pitch)
     const at = neck => (u, v) => { const w = Math.max(0, (u - 24) / 36) * (1 - neck); if (neck) { const q = lifeBend(u, v, piv[0], piv[1], piv[0] - 3, 18, 2.1 * neck, b.body ? 24 : 13); u = q[0]; v = q[1] } const a = u * k, c = (v + bob * (1 - sit) + w * nod - (b.drop || 36) * sit) * k; return [x + dir * (a * cp + c * sp), y + a * sp - c * cp] }, P = at(neck)
     const leg = (u, v, l1, l2, bend, w, ph) => {
         const p = phase + ph, q = p - Math.floor(p), st = q < stance, m = (q - stance) / (1 - stance), z = m * m * (3 - 2 * m)
@@ -309,8 +309,8 @@ function paintElephant(ctx, x, o, walked, e, seed) {
     ctx.fillStyle = lifeRgb(col)
     lifePath(ctx, P, [[-60, 74], [-66, 102, -50, 124, -22, 126], [-4, 127, 10, 117, 26, 122], [36, 130, 52, 128, 59, 116], [65, 106, 66, 96, 64, 86], [58, 76, 50, 74, 42, 78], [36, 62, 26, 56, 12, 54], [-12, 49, -32, 52, -46, 56], [-56, 60, -60, 66, -60, 74]])
     leg(-42, 66, 0); leg(20, 66, 0.25)
-    const sw = 7 * Math.sin(turn(o, 1.1) + seed * 9) + 4 * Math.sin(2 * Math.PI * phase) * go, tr = []
-    for (let i = 0; i <= 9; i++) { const f = i / 9; tr.push([56 + 13 * Math.sin(f * 2) + sw * f * f, 104 - 90 * f + 6 * f * f * f - 15 * (o.neck || 0) * f * f]) }
+    const sw = 7 * Math.sin(turn(o, 1.1) + seed * 9) + 4 * Math.sin(2 * Math.PI * phase) * go, tr = [], up = Math.max(0, -(o.neck || 0))      // up: the trunk raised
+    for (let i = 0; i <= 9; i++) { const f = i / 9; tr.push([56 + 13 * Math.sin(f * 2) + (sw + 9 * up) * f * f, 104 - 90 * f + 6 * f * f * f - 15 * (o.neck || 0) * f * f + 10 * up * f * f * f]) }
     limb(ctx, P, tr, 16, 5, k, col)
     if (!e.young) limb(ctx, P, [[56, 82], [65, 73], [77, 71], [88, 78]], 4.6, 1.6, k, tint(o, SUN))
     const fan = 5 * Math.sin(turn(o, 1.6) + seed * 5)
@@ -389,15 +389,21 @@ function paintPerson(ctx, x, o, walked, e, seed) {
     ctx.fillStyle = lifeRgb(robe)
     lifePath(ctx, P, [[-5, 68], [-8, 50, -11, 30, -12 + hem + blow, 11], [-4, 8, 5, 8, 11 + hem, 11], [10, 32, 8.5, 52, 6.5, 67], [3, 72, -2, 72, -5, 68]])
     if (!e.veil && !e.pack) { ctx.fillStyle = lifeRgb(lifeMix(robe, o.dark, 0.5)); lifePath(ctx, P, [[4, 70], [0, 74, -5, 72, -7, 66], [-11, 52, -14, 40, -17 + hem * 0.6 + blow * 1.7, 24], [-11, 20, -4, 23, -1 + hem * 0.4, 28], [1, 44, 3, 58, 4, 70]]) }      // the cloak
-    disc(ctx, P, 1, 76, 5.4 * k, o.dark)
+    const la = 0.62 * (o.look || 0), lk = Math.cos(la), ln = Math.sin(la), H = la ? (u, v) => v > 71 ? P(-1 + (u + 1) * lk - (v - 71) * ln, 71 + (u + 1) * ln + (v - 71) * lk) : P(u, v) : P      // the head thrown back
+    disc(ctx, H, 1, 76, 5.4 * k, o.dark)
     ctx.fillStyle = lifeRgb(scarf)
-    if (e.veil) lifePath(ctx, P, [[-15 + blow * 2.2, 38], [-12 + blow, 56, -11, 82, 0, 84.5], [7, 84.5, 9, 79, 5.5, 76.5], [3, 70, 5, 60, 4, 50], [-2, 46, -8 + blow, 44, -15 + blow * 2.2, 38]])
+    if (e.veil) lifePath(ctx, H, [[-15 + blow * 2.2, 38], [-12 + blow, 56, -11, 82, 0, 84.5], [7, 84.5, 9, 79, 5.5, 76.5], [3, 70, 5, 60, 4, 50], [-2, 46, -8 + blow, 44, -15 + blow * 2.2, 38]])
     else {
-        lifePath(ctx, P, [[-5.5, 74.5], [-8, 84, 4, 87, 7.8, 79.5], [6, 77.5, 1, 79, -5.5, 74.5]])
-        if (!(e.size < 0.8)) { const w = blow * (1 + 0.5 * Math.sin(turn(o, 5) + seed * 9)); lifePath(ctx, P, [[-5.5, 79], [-8 + w, 77, -9 + w, 70, -9 + w * 1.6, 63], [-6 + w, 67, -4.5, 71, -3, 74]]) }      // its loose end
+        lifePath(ctx, H, [[-5.5, 74.5], [-8, 84, 4, 87, 7.8, 79.5], [6, 77.5, 1, 79, -5.5, 74.5]])
+        if (!(e.size < 0.8)) { const w = blow * (1 + 0.5 * Math.sin(turn(o, 5) + seed * 9)); lifePath(ctx, H, [[-5.5, 79], [-8 + w, 77, -9 + w, 70, -9 + w * 1.6, 63], [-6 + w, 67, -4.5, 71, -3, 74]]) }      // its loose end
     }
     const hand = (u, v) => stroke(ctx, P, [[2, 61], [u * 0.6 + 2, (v + 61) / 2 - 3], [u, v]], 3.4 * k, arm)
     if (o.reach) hand(20, 40)
+    const lifted = (q, e, h) => stroke(ctx, P, [[2, 61], [7 + (e[0] - 7) * q, 50 + (e[1] - 50) * q], [8 + (h[0] - 8) * q, 42 + (h[1] - 42) * q]], 3.4 * k, arm)      // from the side of the body up to where it is wanted
+    if (o.point) { const aim = o.aim || 0; lifted(o.point, [15, 64 + 12 * aim], [29 - 7 * aim, 69 + 25 * aim]) }      // straight ahead, aim is left out (poseOf)
+    if (o.shade) { lifted(o.shade, [15, 68], [9, 81]); if (o.shade > 0.8) stroke(ctx, P, [[7, 82], [14, 82.5]], 2.6 * k, o.dark) }
+    if (o.hi) lifted(o.hi, [12, 76], [10 + 5 * Math.sin(turn(o, 8) + seed * 5) * o.hi, 98])
+    if (o.hood) lifted(o.hood, [13, 70], [2, 84])
     if (e.staff && !lie) { hand(11, 50); staff() }
     if (e.lamp) { hand(14, 48); lamp(ctx, P, Object.assign({}, o, { k: k }), 15 + sw, 38) }
     if (e.jar) { hand(4, 82); ctx.fillStyle = lifeRgb(tint(o, CLAY)); lifePath(ctx, P, [[-3, 83], [-10, 86, -10, 98, -3, 100], [-3, 104], [4, 104], [4, 100], [11, 98, 11, 86, 4, 83]]) }
@@ -411,10 +417,58 @@ function paintPerson(ctx, x, o, walked, e, seed) {
     if (e.flute) { hand(14, 67); stroke(ctx, P, [[4, 73], [20, 64]], 2 * k, tint(o, OCHRE)) }
 }
 
+// the shepherd of the visitors: he can run, rage at the sky with his staff in the air, jump for joy, scratch his head. o = {rage, joy, scratch: 0-1, shake: -1..1}
+function paintHerder(ctx, x, o, walked, e, seed) {
+    const k = o.k, dir = o.dir, y = o.ground(x), go = o.go === undefined ? 1 : o.go, r = Math.min(1, (o.run || 0) * 1.15), rage = o.rage || 0, joy = o.joy || 0, sh = o.shake || 0, up = Math.max(rage, joy), kneel = o.kneel || 0, bow = o.bow || 0
+    const phase = walked / (46 * k) + seed, sw = Math.sin(2 * Math.PI * phase), mid = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], bob = 0.8 * Math.cos(4 * Math.PI * phase) * go + 4 * r * Math.max(0, Math.sin(4 * Math.PI * phase)), lean = 3 * go + 11 * r - 4 * rage * (1 - r)
+    const P = (u, v) => { const q = kneel ? Math.max(1, v - 25 * kneel) : v, h = Math.max(0, q - 28); return [x + dir * (u + lean * q / 80 + bow * h * 0.75) * k, y - (q - bow * h * 0.32 + bob) * k] }, G = (u, v) => [x + dir * u * k, y - v * k]
+    const robe = tint(o, e.robe), scarf = tint(o, e.scarf), arm = lifeMix(robe, o.dark, 0.3), fill = (col, F, p) => { ctx.fillStyle = lifeRgb(col); lifePath(ctx, F, p) }, hand = (u, v) => stroke(ctx, P, [[2, 61], [u * 0.6 + 2 + 5 * (v > 80), (v + 61) / 2 - 3], [u, v]], 3.4 * k, arm)
+    if (r > 0.3) kick(ctx, x - dir * 6 * k, o, Math.round(10 * r), 60, 20, 14)
+    if (up > 0.02) { const f = mid([5, 46], [20 + 3 * sh, 72 - 8 * sh], up); hand(f[0], f[1]); disc(ctx, P, f[0], f[1], 2.5 * k, o.dark) }      // the fist
+    if (kneel < 0.5) for (const s of [1, -1]) {
+        const g = runLeg(phase - 0.25 * s), stamp = 9 * rage * (1 - go) * Math.max(0, s * sh), F = mid([12 * go * s * sw + s * 2.5 * (1 - go), 2 + Math.max(0, s * Math.cos(2 * Math.PI * phase)) * 4 * go + stamp], [g.foot[0] + 3, 38 + g.foot[1] + bob], r), K = mid([F[0] / 2 + stamp * 0.6, 18 + stamp * 0.5], [g.knee[0] + 3, 38 + g.knee[1] + bob], r)
+        stroke(ctx, G, [[lean * 0.45, 34 + bob], K, F, [F[0] + 4 * r, F[1] + 1]], (4 + 1.6 * r) * k, s < 0 ? lifeMix(o.dark, robe, 0.12) : o.dark) }
+    const hem = 3.5 * sw * go * (1 + r), blow = -0.12 * o.wind * (1 + 0.4 * Math.sin(turn(o, 4) + seed * 7)) - 9 * r, low = 11 + 13 * r
+    fill(robe, P, [[-5, 68], [-8, 50, -11, 30 + 5 * r, -12 + hem + blow, low], [-4, low - 3, 5, low - 3, 11 + hem, low + 2 * r], [10, 32, 8.5, 52, 6.5, 67], [3, 72, -2, 72, -5, 68]])
+    fill(lifeMix(robe, o.dark, 0.5), P, [[4, 70], [0, 74, -5, 72, -7, 66], [-11, 52, -14, 40 + 6 * r, -17 + hem * 0.6 + blow * 1.7, 24 + 14 * r], [-11, 20 + 14 * r, -4, 23 + 8 * r, -1 + hem * 0.4, 28 + 5 * r], [1, 44, 3, 58, 4, 70]])
+    // the head goes back to shout, and looks down at what he examines
+    const w = -0.5 * rage - 0.3 * joy - 0.05 * rage * sh, c = Math.cos(w), n = Math.sin(w), H = (u, v) => P(u * c + (v - 71) * n, 71 + (v - 71) * c - u * n), blw = blow * (1 + 0.5 * Math.sin(turn(o, 5) + seed * 9))
+    disc(ctx, H, 1, 76, 5.4 * k, o.dark)
+    fill(scarf, H, [[-5.5, 74.5], [-8, 84, 4, 87, 7.8, 79.5], [6, 77.5, 1, 79, -5.5, 74.5]]); fill(scarf, H, [[-5.5, 79], [-8 + blw, 77, -9 + blw, 70, -9 + blw * 1.6, 63], [-6 + blw, 67, -4.5, 71, -3, 74]])
+    if (up > 0.3) { fill(o.dark, H, [[2, 73], [5, 74], [8.5, 71 - 1.5 * rage], [5, 68.5 - 1.5 * rage]]); disc(ctx, H, 5.6, 73, (1.1 + 0.8 * Math.abs(sh)) * k, tint(o, HOT)) }      // a mouth wide open
+    if (o.scratch) { const f = mid([9, 50], [4 + 2 * sh, 85 + sh], o.scratch); hand(f[0], f[1]) }
+    if (o.reach) hand(20 + 5 * sh, 41 + 1.5 * sh)
+    const st = 9 * Math.cos(2 * Math.PI * phase) * go, q = 1.05 * rage + 0.35 * joy * (1 - rage) + 0.3 * sh * up, h = mid([11, 50], [13 + 3 * sh, 101 + 2 * sh], up), F = kneel ? G : P
+    if (!kneel) hand(h[0], h[1])
+    stroke(ctx, F, [mid([15 - st * 0.6, 1], [h[0] - 20 * Math.sin(q), h[1] - 20 * Math.cos(q)], up), mid([10 + st * 0.4, 88], [h[0] + 66 * Math.sin(q), h[1] + 66 * Math.cos(q)], up)], 2 * k, o.dark)
+}
+// what comes back in place of the goat: a costume with the stitches in sight, horns on a strap, two eyes too large, an antenna. o.tall: 0 on four legs, 1 when it forgets, on two
+function paintImpostor(ctx, x, o, walked) {
+    const k = o.k, dir = o.dir, y = o.ground(x), T = o.tall || 0, go = o.go === undefined ? 1 : o.go, ph = 2 * Math.PI * walked / (30 * k), th = 1.32 * T, c = Math.cos(th), n = Math.sin(th), hop = 1.6 * Math.abs(Math.sin(ph)) * go
+    const G = (u, v) => [x + dir * u * k, y - v * k], hx = -11 + 9 * T, hy = 20 + 2 * T + hop, B = (a, b) => G(hx + a * c - b * n, hy + a * n + b * c), at = (a, b) => [hx + a * c - b * n, hy + a * n + b * c]
+    const W = tint(o, [226, 208, 180]), D = lifeMix(W, o.dark, 0.6), S = lifeMix([124, 206, 146], o.dark, 0.45 * o.dim), S2 = lifeMix(S, o.dark, 0.35), fill = (col, F, p) => { ctx.fillStyle = lifeRgb(col); lifePath(ctx, F, p) }
+    // legs of its own under the cloth, both of one side together: no goat walks like that
+    for (const s of [-1, 1]) { const col = s < 0 ? S2 : S, a = Math.sin(ph + (s < 0 ? Math.PI : 0)) * go, l = Math.max(0, Math.cos(ph + (s < 0 ? Math.PI : 0))) * go, f = hx + 6 * a + 1.5 * s, m = at(23, -3)
+        stroke(ctx, G, [[hx, hy - 3], [f * 0.5 + hx * 0.5 + 2, 11 + l * 2], [f, 1.2 + 4 * l], [f + 4, 1.2 + 4 * l]], 2.8 * k, col)
+        const g = [m[0] + 6 * a + s, 1.2 + 4 * l], q = [m[0] + 10 + 3 * a, m[1] - 9 + 3 * s], e = [g[0] + (q[0] - g[0]) * T, g[1] + (q[1] - g[1]) * T]; stroke(ctx, G, [m, [(m[0] + e[0]) / 2 - 1.5 + 3 * T, (m[1] + e[1]) / 2 - 3 * T], e, [e[0] + 3, e[1] + 2 * T]], 2.6 * k, col) }
+    stroke(ctx, B, [[-5, 5], [-10, 10], [-9, 15]], 1.4 * k, o.dark); disc(ctx, B, -9, 15.5, 2.8 * k, W)
+    fill(W, B, [[-7, 4], [-6, 11, 4, 10, 12, 10], [20, 10, 28, 12, 30, 6], [32, -2, 29, -6, 25, -7], [21, -4, 18, -8, 14, -6], [9, -9, 6, -5, 1, -7], [-3, -8, -8, -5, -7, 4]])
+    stroke(ctx, B, [[12, 10], [11, 3], [13, -6]], 1 * k, D); for (const v of [7, 3.5, 0, -3.5]) stroke(ctx, B, [[9.6, v], [14, v + 0.6]], 1 * k, D); fill(D, B, [[17, 5], [22, 6], [23, 1], [18, 0]])      // a seam and a patch
+    // the head: always level, whatever the body does
+    const N = at(29, 7), nod = 1.4 * Math.sin(ph * 2) * go, H = (u, v) => G(N[0] + 3 + u, N[1] + 6 + v + nod)
+    limb(ctx, G, [at(26, 3), [N[0] + 1, N[1] + 2], [N[0] + 3, N[1] + 5 + nod]], 10, 8, k, W)
+    stroke(ctx, H, [[-2, 7], [-5, 14], [-3 + Math.sin(turn(o, 5)), 19]], 1.1 * k, S); disc(ctx, H, -3 + Math.sin(turn(o, 5)), 20, 2 * k, lifeMix([170, 255, 200], o.dark, 0.1))
+    fill(o.dark, H, [[1, 7], [0, 13, -4, 16, -8, 16], [-4, 13, -3, 10, -2, 7]]); fill(o.dark, H, [[4, 7], [8, 11, 13, 12, 15, 9], [11, 9, 8, 7, 7, 5]])      // one horn has slipped
+    fill(W, H, [[-7, 1], [-7, 9, 6, 11, 8, 4], [10, 2, 15, 0, 15, -3], [14, -6, 8, -6, 4, -6], [-3, -7, -7, -5, -7, 1]]); fill(W, H, [[-5, 4], [-11, 4, -13, 0, -12, -3], [-8, -2, -6, 0, -4, 2]]); stroke(ctx, H, [[-6, -3], [-1, 8]], 1 * k, D)
+    stroke(ctx, H, [[13, -4], [14, -9]], 1.6 * k, D)
+    for (const u of [0.6, 7.4]) { const q = H(u, 2.4); ctx.fillStyle = lifeRgb(lifeMix([14, 20, 22], o.dark, 0.3)); ctx.beginPath(); oval(ctx, q[0], q[1], 3 * k, 4.2 * k); ctx.fill(); disc(ctx, H, u + 1, 4, 1.1 * k, lifeMix([210, 255, 226], o.dark, 0.1)) }
+}
+
 // ======== the caravans ========
 // each unit: [what, distance behind the one ahead (units), details...]; speed 1 = the pace of a loaded camel; often = how likely it is
 const person = (gap, e) => ({ t: "person", gap: gap, e: e }), camel = (gap, load, rope, size) => ({ t: "camel", gap: gap, load: load, rope: rope !== false, size: size }), beast = (gap, kind, top) => ({ t: "beast", gap: gap, kind: kind, top: top })
 const elephant = (gap, e) => ({ t: "elephant", gap: gap, e: e }), ostrich = (gap, e) => ({ t: "ostrich", gap: gap, e: e }), cart = (gap, e) => ({ t: "cart", gap: gap, e: e }), other = (gap, e) => ({ t: "other", gap: gap, e: e })      // other: draws itself (e.paint) on a sheet with cells of e.box, and has no gestures
+const CORD = 138, BACK = 40      // from the pilot to his prisoner; how much of it he walks back
 const man = (robe, scarf, more) => Object.assign({ robe: robe, scarf: scarf }, more)
 const CARAVANS = [
     { id: "merchants", name: "Merchants", text: "Cloth and spices, the owner in the saddle and the guide in front.", often: 5, speed: 1, units: [person(0, man([70, 44, 34], CREAM, { staff: true })), camel(100, LOADS.bales), camel(146, mounted({ robe: INDIGO, scarf: SUN }, true), true, 1.06), person(96, man(OCHRE, CREAM, { size: 0.7 })), camel(72, LOADS.rugs, true, 0.95), camel(178, LOADS.bales), person(88, man([80, 52, 40], INDIGO, { staff: true }))] },
@@ -441,9 +495,14 @@ const CARAVANS = [
     { id: "fennecs", name: "Fennecs", text: "A vixen and two cubs, only in the evening.", often: 2, speed: 0.8, dusk: true, units: [beast(0, "fennec"), beast(46, "fennec"), beast(34, "fennec")] },
     { id: "archaeologist", name: "The archaeologist", text: "He took something that was not his. The boulder is right behind him.", often: 0.6, speed: 4.6, dry: true, whole: true, units: [person(0, { paint: paintDigger, idol: true, box: { w: 200, h: 144, fx: 128, fy: 128, len: 92 } }), other(158, { paint: paintBoulder, box: { w: 256, h: 146, fx: 178, fy: 128, len: 58 * Math.PI } })] },
     { id: "gods", name: "Procession of the gods", text: "Anubis, Thoth, Ra, Sobek and Bastet, taller than anyone, at sunset.", often: 0.8, speed: 1.2, dusk: true, dry: true, whole: true, units: [person(0, { paint: paintGod, god: "jackal", fur: [40, 32, 38], skin: [64, 46, 44], staff: true, size: 1.5 }), person(92, { paint: paintGod, god: "ibis", fur: [224, 210, 184], wig: [58, 118, 116], crown: true, size: 1.46 }), person(104, { paint: paintGod, god: "falcon", fur: [150, 96, 54], sun: HOT, staff: true, size: 1.6 }), person(112, { paint: paintGod, god: "crocodile", fur: [84, 104, 70], wig: OCHRE, size: 1.54 }), person(88, { paint: paintGod, god: "cat", fur: [92, 66, 54], gown: [58, 118, 116], wig: [60, 40, 40], size: 1.34 })] },
-    { id: "medjay", name: "The medjay", text: "A white hood, a bow, a camel, and an eagle circling high above him.", often: 0.8, speed: 1.05, whole: true, eagle: true, units: [person(0, { paint: paintMedjay, size: 1.05, sash: HOT }), camel(104, LOADS.bales)] },
-    { id: "deep_desert", name: "People of the deep desert", text: "Blue eyes, hooks on their backs, and an uneven step: something far away is listening.", often: 0.8, speed: 1.1, dry: true, whole: true, worm: true, units: [person(0, { paint: paintDeepFolk, hooks: true, blue: true }), person(54, { paint: paintDeepFolk, thumper: true, blue: true, cloak: [150, 112, 80], size: 0.96 }), person(74, { paint: paintDeepFolk, blue: true, cloak: [196, 164, 124], size: 1.03 }), person(38, { paint: paintDeepFolk, hooks: true, blue: true, cloak: [140, 104, 78], size: 0.94 })] }
+    { id: "medjay", name: "The medjay", text: "A white hood, a bow, a camel, and an eagle circling high above him.", often: 0.8, speed: 1.05, whole: true, eagle: true, units: [person(0, { paint: paintMedjay, size: 1.05, sash: HOT }), camel(104, LOADS.bales)],
+      other: { id: "medjay_shield", units: [person(0, { paint: paintWarden, size: 1.05, sash: HOT }), camel(104, LOADS.bales)] } },
+    { id: "deep_desert", name: "People of the deep desert", text: "Blue eyes, hooks on their backs, and an uneven step: something far away is listening.", often: 0.8, speed: 1.1, dry: true, whole: true, worm: true, units: [person(0, { paint: paintDeepFolk, hooks: true, blue: true }), person(54, { paint: paintDeepFolk, thumper: true, blue: true, cloak: [150, 112, 80], size: 0.96 }), person(74, { paint: paintDeepFolk, blue: true, cloak: [196, 164, 124], size: 1.03 }), person(38, { paint: paintDeepFolk, hooks: true, blue: true, cloak: [140, 104, 78], size: 0.94 })] },
+    { id: "pilot", name: "The pilot and his prisoner", text: "It fell out of the sky and he is dragging it home. Every now and then he goes back to tell it what he thinks.", often: 0.8, speed: 1.3, dry: true, whole: true, scene: haul,
+      units: [person(0, { paint: paintPilot, front: pilotAhead, box: { w: 150, h: 130, fx: 75, fy: 112, len: 46 } }), Object.assign(other(CORD, { paint: paintCaptive, stripe: HOT, box: { w: 270, h: 100, fx: 180, fy: 76, len: 46, lean: 34 } }), { rope: true })] }
 ]
+// a group by its name, or by the name of its other look
+function called(id) { const L = CARAVANS.concat(feast("birthday")), g = L.find(g => g.id === id || g.other && g.other.id === id); return g && g.id !== id ? Object.assign({}, g, g.other) : g }
 function caravanUnits(c) { return c.units.reduce((a, u) => a + u.gap, 0) + 60 }
 function unitSeed(u, i) { return u.seed === undefined ? (i * 0.37) % 1 : u.seed }
 // one member; returns where its rope is tied
@@ -453,14 +512,14 @@ function paintBare(ctx, x, o, u, seed) {
     if (u.t === "elephant") paintElephant(ctx, x, o, o.walked, u.e, seed)
     else if (u.t === "ostrich") paintOstrich(ctx, x, o, o.walked, u.e, seed)
     else if (u.t === "cart") paintCart(ctx, x, o, o.walked, u.e)
-    else if (u.t === "other") u.e.paint(ctx, x, o, o.walked, u.e, seed)
+    else if (u.t === "other") return u.e.paint(ctx, x, o, o.walked, u.e, seed)
     else if (u.t === "beast") paintBeast(ctx, x, o, o.walked, u.kind, u.top, seed)
-    else { paintPerson(ctx, x, o, o.walked, u.e, seed); return { back: [x - o.dir * 4 * o.k, o.ground(x) - 46 * o.k] } }
+    else { return paintPerson(ctx, x, o, o.walked, u.e, seed) || { back: [x - o.dir * 4 * o.k, o.ground(x) - 46 * o.k] } }
 }
 // ---- sheets: every pose of a member painted once, for the graphics chip to move ----
 // size of a cell and where the feet stand in it, length of a stride (all in units), half the distance between the feet if the body leans with the ground
 function unitSpec(u, run) {
-    const z = u.t === "beast" ? BEASTS[u.kind].s : (u.t === "camel" ? u.size : u.e.size) || 1, big = { w: 232 * z, h: 228 * z, fx: 118 * z, fy: 212 * z, lean: 28 * z }
+    const z = u.t === "beast" ? BEASTS[u.kind].s : (u.t === "camel" ? u.size : u.e.size) || 1, big = { w: 232 * z, h: 228 * z, fx: 118 * z, fy: 212 * z, lean: Math.max(28 * z, 21) }      // the small ones feel the ground a little further away: else every bump makes them rear
     if (u.e && u.e.box) return Object.assign({ lean: 0 }, u.e.box)
     if (u.t === "person") return { w: 128 * z, h: 168 * z, fx: 62 * z, fy: 156 * z, lean: 0, len: 46 * z }
     if (u.t === "camel") return Object.assign(big, { len: STRIDE * z })
@@ -479,7 +538,7 @@ function cast(c, pace, gallop) {
             const spec = unitSpec(u, run), once = spec.len / pace, loops = Math.max(1, Math.min(4, Math.round(1.3 / once)))      // short strides: several on a sheet, or flags and arms would move too fast
             s = keys.push(key) - 1; sheets.push(Object.assign(spec, { u: u, run: run, loops: loops, secs: loops * once, cols: 8, frames: Math.max(8, Math.min(48, Math.ceil(loops * once * 17 / 8) * 8)) }))
         }
-        return { sheet: s, off: off, seed: unitSeed(u, i), rope: u.t === "camel" && u.rope && i > 0 && ["camel", "person"].includes(c.units[i - 1].t) }
+        return { sheet: s, off: off, seed: unitSeed(u, i), rope: !!u.rope && i > 0 && ["camel", "person"].includes(c.units[i - 1].t) }
     })
     return { sheets: sheets, units: units }
 }
@@ -498,7 +557,7 @@ function nobody() { return NOBODY }
 function poseOf(a, i, u) {
     const p = a.pose ? a.pose(i, u) : a.all || {}, out = {}; let any = false
     if (a.wave && (i === 0 || a.pose || a.all)) out.wave = any = true
-    for (const n in p) if (n === "dir" ? p.dir !== a.dir : p[n] === true || Math.abs(p[n]) > 0.004) { out[n] = p[n]; any = true }
+    for (const n in p) if (n === "dir" ? p.dir !== a.dir : p[n] === true || typeof p[n] === "object" || Math.abs(p[n]) > 0.004) { out[n] = p[n]; any = true }
     return any ? out : null
 }
 // ---- turning round: the body narrows, faces us, and widens the other way ----
@@ -510,12 +569,14 @@ function paintAhead(ctx, x, y, o, u, c) {
     const blob = (a, b, rx, ry, col) => { const q = P(a, b); ctx.fillStyle = lifeRgb(col); ctx.beginPath(); oval(ctx, q[0], q[1], rx * k, ry * k); ctx.fill() }, both = f => { f(-1); f(1) }
     const face = (v, e) => { disc(ctx, P, 0, v, 5.7 * k, o.dark); const col = tint(o, e.scarf); fill(col, [[-6.8, v - 1], [-7.5, v + 10, 7.5, v + 10, 6.8, v - 1], [3, v + 3.5, -3, v + 3.5, -6.8, v - 1]]); if (e.veil) fill(col, [[-6.6, v], [-8, v - 8, -5, v - 13, 0, v - 13], [5, v - 13, 8, v - 8, 6.6, v], [3, v - 2.5, -3, v - 2.5, -6.6, v]]) }
     if (u.t === "person") {
-        const e = u.e, robe = tint(o, e.robe), arm = lifeMix(robe, o.dark, 0.3)
+        const e = u.e; if (e.front) return e.front(ctx, P, o, k)
+        const robe = tint(o, e.robe), arm = lifeMix(robe, o.dark, 0.3)
         if (!low) both(d => stroke(ctx, P, [[3.5 * d, 16], [4 * d, 1.5]], 4 * k, o.dark))
         if (!e.veil && !e.pack) fill(lifeMix(robe, o.dark, 0.5), [[-7, 67], [-12, 50, -14, 36, -15, 24], [-5, 20, 5, 20, 15, 24], [14, 36, 12, 50, 7, 67], [3, 73, -3, 73, -7, 67]])
         fill(robe, [[-5.5, 68], [-8, 48, -10, 30, -10.5, 11], [-5, 8, 5, 8, 10.5, 11], [10, 30, 8, 48, 5.5, 68], [3, 72, -3, 72, -5.5, 68]])
-        both(d => stroke(ctx, P, [[6 * d, 62], [9.5 * d, 51], [8 * d, 42]], 3.4 * k, arm)); face(75, e)
-        if (e.staff) stroke(ctx, (a, b) => [x + a * k, y - b * k], [[15 * c, 1], [10 * c, 88]], 2 * k, o.dark)
+        const q = o.shrug || 0, h = Math.max(o.rage || 0, o.joy || 0), A = (a, b, z) => a + (b - a) * q + (z - a) * h      // arms spread to say "who knows", or up in the air
+        both(d => stroke(ctx, P, [[6 * d, 62], [A(9.5, 15, 13) * d, A(51, 50, 77)], [A(8, 23, 13) * d, A(42, 61, 95)]], 3.4 * k, arm)); face(75, e)
+        if (e.staff) { const m = 24 * q; stroke(ctx, (a, b) => [x + a * k, y - b * k], [[15 * c + m, 1 + 55 * h], [10 * c + m, 88 + 55 * h]], 2 * k, o.dark) }
         if (e.spear) { stroke(ctx, P, [[15 * c, 4], [11 * c, 118]], 2 * k, o.dark); fill(tint(o, SALT), [[11 * c - 1.7, 117], [11 * c, 129], [11 * c + 1.7, 117]]) }
         if (e.shield) { blob(-4 * (1 - Math.abs(c)), 43, 9, 19, tint(o, e.shield)); disc(ctx, P, -4 * (1 - Math.abs(c)), 43, 2.2 * k, tint(o, OCHRE)) }
         return
@@ -540,12 +601,12 @@ function paintAhead(ctx, x, y, o, u, c) {
 // one member as it stands now, its feet at x, y of a small canvas; returns its rope points in units from the feet: muzzle, then saddle
 function paintPose(ctx, o, a, u, seed, x, y) {
     const c = Math.sin((o.yaw === undefined ? o.dir : o.yaw) * Math.PI / 2), wide = Math.abs(c), thin = Math.max(u.t === "person" ? 0.8 : 0.4, wide), ahead = 1 - lifeStep(wide, 0.35, 0.62)
-    Object.assign(o, { walked: a.walked * o.k, run: a.r === undefined ? a.run || 0 : a.r, go: a.go, ground: () => y, lightX: x + o.sun * 1e5 }, a.gait === undefined ? {} : { gait: a.gait * o.k })
+    Object.assign(o, { walked: a.walked * o.k, run: a.r === undefined ? a.run || 0 : a.r, go: a.go, ground: () => y, lightX: x + o.sun * 1e5 }, a.gait === undefined ? {} : { gait: a.gait * o.k }, o.hound ? { gait: o.hound.gait * o.k, run: o.hound.run, go: o.hound.go } : {})
     const k = o.k; let r = null
     if (ahead < 1) { ctx.save(); ctx.globalAlpha *= Math.min(1, 2 - 2 * ahead); if (thin < 1) { ctx.translate(x, 0); ctx.scale(thin, 1); ctx.translate(-x, 0) } r = paintUnit(ctx, x, o, u, seed); ctx.restore() }
     if (ahead > 0) { ctx.save(); ctx.globalAlpha *= Math.min(1, 2 * ahead); lit(ctx, x, o, () => paintAhead(ctx, x, y, o, u, c)); ctx.restore() }
     const at = c => c ? [(c[0] - x) / k * o.dir * thin, (y - c[1]) / k] : [0, 0]
-    return r ? at(r.head).concat(at(r.back)) : [0, 0, 0, 0]
+    return r ? at(r.head).concat(at(r.back)) : u.t === "camel" ? [0, 88, 0, 80] : [0, 46, 0, 46]      // seen from the front
 }
 // where the rope is tied in a pose, in units from the feet: muzzle, then saddle (or the guide's hand)
 function sheetTies(s, frame) {
@@ -598,6 +659,34 @@ function paintDigger(ctx, x, o, walked, e, seed) {
     const q = (8 - 48 * sw) * Math.PI / 180, E = [1 - 14 * Math.sin(q), 63 - 14 * Math.cos(q)], f = q - 1.5, W = [E[0] - 13 * Math.sin(f), E[1] - 13 * Math.cos(f)], w = turn(o, 7), U = i => 4 * Math.sin(w - i * 1.1)
     ctx.strokeStyle = lifeRgb(o.dark); ctx.lineWidth = 2 * k; ctx.lineCap = "round"; ctx.beginPath(); soft(ctx, P, [W, [W[0] - 7, W[1] + 3], [-26, 58 + U(1)], [-39, 62 + 1.3 * U(2)], [-52, 57 + 1.6 * U(3)], [-64, 60 + 1.8 * U(4)]], true); ctx.stroke()
     limb(ctx, P, [[1, 63], E, W], 6, 4.6, k, J)
+}
+// the boy who runs in with a sign (lib/herald.js): p his pose, the hands, foot and board of the sign. The letters are strokes, and always the right way round
+const LETTERS = { U: [[[0, 15], [0, 4], [1.5, 0.5], [4.5, 0], [7.5, 0.5], [9, 4], [9, 15]]], P: [[[0, 0], [0, 15], [5.5, 15], [8.6, 13.4], [8.6, 9], [5.5, 7.2], [0, 7.2]]], D: [[[0, 0], [0, 15], [4.5, 15], [8.4, 12], [9, 7.5], [8.4, 3], [4.5, 0], [0, 0]]], A: [[[0, 0], [4.5, 15], [9, 0]], [[1.7, 5], [7.3, 5]]], T: [[[0, 15], [9, 15]], [[4.5, 15], [4.5, 0]]], E: [[[8.5, 15], [0, 15], [0, 0], [8.5, 0]], [[0, 7.8], [7, 7.8]]] }
+function paintHerald(ctx, x, o, p, hands, foot, board) {
+    const k = o.k, dir = o.dir, y = o.ground(x), r = p.run, ph = p.phase, air = 5 * r * Math.max(0, Math.sin((((ph * 2) % 1 + 1) % 1 - 0.72) / 0.28 * Math.PI)) * (((ph * 2) % 1 + 1) % 1 > 0.72 ? 1 : 0), hop = p.hop
+    // running legs, standing legs, and all that lies between
+    const run = [runLeg(ph + 0.5), runLeg(ph)], low = Math.max(...run.map(g => Math.max(0, -6.5 * Math.sin(g.toe)) - g.foot[1])) + 2.4, hip = (low + air) * r + (40 - p.crouch) * (1 - r)
+    const legs = run.map((g, i) => { const c = i ? 0 : p.cross, u = (i ? 8 : -8) + 23 * c, v = 2.4 + Math.min(5, hop * 0.3) * (i ? 0.4 : 1) - hip, d = Math.min(38.5, Math.hypot(u, v)), b = Math.sqrt(Math.max(0, 380 - d * d / 4)), S = { knee: [u / 2 - v / d * b, v / 2 + u / d * b], foot: [u, v], toe: -0.9 * c - 0.03 * Math.min(12, hop) }, m = (a, z) => z + (a - z) * r
+        return { knee: [m(g.knee[0], S.knee[0]), m(g.knee[1], S.knee[1])], foot: [m(g.foot[0], S.foot[0]), m(g.foot[1], S.foot[1])], toe: m(g.toe, S.toe) } })
+    const slant = 0.24 * r + Math.sin(p.lean * Math.PI / 180), up = hip - 40 + hop, G = (u, v) => [x + dir * u * k, y - (v + hop + (low - 39 + air) * r) * k], P = (u, v) => [x + dir * (u + slant * (v - 40)) * k, y - (v + up) * k], L = (u, v) => [x + dir * u * k, y - (hip + hop + v) * k]
+    const fill = (Q, col, path) => { ctx.fillStyle = lifeRgb(col); lifePath(ctx, Q, path) }, sw = r * Math.sin(2 * Math.PI * ph + 0.5), pant = tint(o, CREAM), coat = tint(o, INDIGO)
+    if (r > 0.25) kick(ctx, x - dir * 8 * k, o, 12, 80 * r, 26 * r, 19 * r)
+    return lit(ctx, x, o, () => {
+        const leg = (g, col) => { limb(ctx, L, [[0, 1], g.knee, g.foot], 10, 5.5, k, col); const c = Math.cos(g.toe), n = Math.sin(g.toe); stroke(ctx, L, [[g.foot[0], g.foot[1]], [g.foot[0] + 6.5 * c, g.foot[1] + 6.5 * n]], 4.4 * k, o.dark) }
+        // an arm from the shoulder to the hand, the elbow hanging
+        const arm = (su, h, z, col) => { const s = P(su, 63), w = G(h[0], h[1]), dx = w[0] - s[0], dy = w[1] - s[1], d = Math.max(1, Math.hypot(dx, dy)), b = Math.sqrt(Math.max(0, 225 * k * k - d * d / 4)), t = dx * dir >= 0 ? 1 : -1, E = [s[0] + dx / 2 - dir * t * dy / d * b, s[1] + dy / 2 + dir * t * dx / d * b], q = (a, c) => [a, c]; limb(ctx, q, [s, E, w], 6.4 * k, 4.6 * k, 1, col); disc(ctx, q, w[0], w[1], z * k, o.dark) }
+        const sign = () => {
+            stroke(ctx, G, [foot, board], 3.4 * k, tint(o, [120, 84, 54])); const c = G(board[0], board[1]), q = Math.cos(p.spin * Math.PI / 180); ctx.save(); ctx.translate(c[0], c[1]); ctx.rotate(dir * p.tilt * Math.PI / 180)
+            const wide = Math.max(0.05, Math.abs(q)), B = (u, v) => [u * wide * k, -v * k]; fill(B, tint(o, HOT), [[-47, 17], [47, 18], [46, -17], [-46.5, -18], [-47, 17]]); fill(B, tint(o, q < 0 ? CLAY : SALT), [[-43.5, 13.5], [43.5, 14.5], [42.5, -13.5], [-43, -14.5], [-43.5, 13.5]])
+            if (q > 0) [..."UPDATE"].forEach((l, i) => { for (const s of LETTERS[l]) stroke(ctx, (u, v) => B(u - 37 + i * 13, v - 7.5), s, 3.3 * k, o.dark) }); ctx.restore() }
+        arm(-3, hands[1], p.fist > 0 ? 0 : 3, lifeMix(coat, o.dark, 0.35)); leg(legs[0], lifeMix(pant, o.dark, 0.4)); leg(legs[1], pant)
+        const wind = -4 * r - 3 * Math.abs(sw); fill(P, coat, [[-6, 67], [-9, 58, -8, 48, -9, 42], [-10, 38, -10 + wind, 34, -10 + wind, 30], [-3, 27, 5, 28, 9, 31], [10, 40, 9, 58, 6, 67], [3, 71, -3, 71, -6, 67]])
+        stroke(ctx, P, [[-8, 45], [0, 43], [8.6, 45]], 4.6 * k, tint(o, HOT)); fill(P, tint(o, HOT), [[-7, 46], [-13 + wind, 42, -14 + 2 * wind, 38, -17 + 2 * wind, 33], [-13 + wind, 33, -8 + wind, 38, -6, 43], [-6, 44, -6, 45, -7, 46]])
+        const h = p.look; disc(ctx, P, 2 + h, 77, 5.4 * k, o.dark); fill(P, tint(o, OCHRE), [[-6 + h, 78], [-7 + h, 85, -3 + h, 89, 2 + h, 88.5], [8 + h, 88, 10 + h, 83, 8 + h, 79], [4 + h, 81.5, -2 + h, 81, -6 + h, 78]]); fill(P, tint(o, OCHRE), [[-5 + h, 81], [-11 + h + wind, 78, -12 + h + wind, 72, -14 + h + 2 * wind, 67], [-9 + h + wind, 68, -5 + h, 73, -3 + h, 79], [-4 + h, 80, -4 + h, 81, -5 + h, 81]])
+        sign(); arm(3, hands[0], 3, coat)
+        if (hands[1][1] > 70 || p.bw > 0.5) arm(-3, hands[1], 3, coat)      // over the pole, or in front of the face
+        if (p.fist > 0) { const w = hands[1], z = 3 + 2.4 * p.fist; arm(-3, w, z, coat); if (p.fist > 0.6 && !FLAT) for (const q of [-1, 1]) { const a = G(w[0], w[1]); ctx.strokeStyle = lifeRgb(o.dark); ctx.lineWidth = 2 * k; for (const n of [0.35, -0.35]) { ctx.beginPath(); ctx.arc(a[0], a[1], (z + 5) * k, (q > 0 ? 0 : Math.PI) + n - 0.22, (q > 0 ? 0 : Math.PI) + n + 0.22); ctx.stroke() } } }
+    })
 }
 // what is after him. Two marks on the stone, half a turn apart: they show it rolling
 function paintBoulder(ctx, x, o, walked) {
@@ -707,6 +796,41 @@ const gaitStep = (d, run) => d * (STANCE - 0.27 * run) / (STANCE * (1 + 0.55 * r
 // moves an actor towards the speed v (units/s), with the weight of a body: legs settle when it stops
 function actor(a, v, dt) { a.v += (v - a.v) * Math.min(1, dt * (a.quick || 1.8)); a.x += a.dir * a.v * dt; a.walked += a.v * dt; a.r = a.r === undefined ? a.run || 0 : a.r + ((a.run || 0) - a.r) * Math.min(1, dt * 5); a.gait = (a.gait === undefined ? a.walked : a.gait) + gaitStep(a.v * dt, a.r); a.go = Math.min(1, a.v / (PACE * 0.6)); return a }
 const newActor = (c, x, dir, more) => Object.assign({ c: c, x: x, dir: dir, walked: 900, v: 0, go: 1 }, more)
+// ---- the visitors: they lift the goat that lags behind; the shepherd runs back, shouts, and gets it again. Or something like it (fake) ----
+// spot: where the goat will stop. Known from the start, so that the ship has one course from the edge of the screen to there and back
+function abduct(W, fake) {
+    const v = PACE * 0.8, spot = W * 0.5 - 90, x = spot - v * (7 + 1 / 1.8), act = (id, u, x, more) => newActor(group(id, [u]), x, 1, Object.assign({ v: v }, more))
+    const A = [act("shepherd", person(0, man([104, 70, 48], CREAM, { staff: true, paint: paintHerder })), x + 330, { quick: 3 }), act("mate", beast(0, "goat2"), x + 278, { quick: 3 }), act("borrowed", beast(0, "goat"), x), { prop: "saucer", x: W * 3, y: 465, beam: 0, tilt: 0, cover: 0, over: spot, hide: true }]
+    if (fake) A.push(act("impostor", { t: "other", gap: 0, e: { paint: paintImpostor, box: { w: 120, h: 112, fx: 60, fy: 96, len: 30 } } }, spot, { hide: true, v: 0 })); A.spot = spot; return A
+}
+function visit(A, s, t, dt) {      // the course of the ship: every stretch starts and ends at rest
+    const far = A.right + 260 - A.spot, come = 1 - lifeStep(t, 2, 11.5), away = lifeStep(t, 34.5, 43.5), was = s.x
+    s.x = A.spot + far * come - (A.spot + 260 - A.left) * away; s.y = 255 + 170 * come + 210 * away + 3 * Math.sin(t * 1.3)
+    const v = s.hide ? 0 : (s.x - was) / dt; s.hide = t < 2 || away >= 1; s.tilt += (Math.max(-5, Math.min(5, v * 0.02)) - s.tilt) * Math.min(1, dt * 1.6)      // it leans a little into its course, round its own middle
+    s.beam = lifeStep(t, 12, 13) * (1 - lifeStep(t, 32.5, 33.5)); return s.cover = lifeStep(t, 14, 20) * (1 - lifeStep(t, 25.5, 31.5))
+}
+function abducted(A, t, dt) {
+    const [m, b, g, s, f] = A, X = A.spot, up = visit(A, s, t, dt), W = (a, z) => lifeStep(t, a, a + z), win = (a, z, q) => W(a, q || 0.8) * (1 - W(z, q || 0.8)), off = t > 46, back = t > 53 && t < 55.5, last = f || g
+    // the goat, then what comes down
+    const still = t > 7 && !(off && m.x > g.x + 55), leave = PACE * 0.95
+    if (!f || !A.kept) { actor(g, still ? 0 : t > 7 ? leave * (m.x - g.x > 80 ? 1.15 : 1) : PACE * 0.8, dt); if (t > 11 && t < 33) { g.x += (X - g.x) * Math.min(1, dt * 1.5); if (up > 0.02) { g.go = Math.min(1, up * 8) * 0.8; g.gait += 26 * dt } }
+        g.lift = 236 * up; g.hide = up > 0.985; g.all = { neck: Math.min(1, up * 6) * (0.35 + 0.3 * Math.sin(t * 3)) + 0.3 * win(34.5, 38) } }
+    if (f && up > 0.985) A.kept = true
+    if (A.kept) { g.hide = true; f.hide = up > 0.985; f.lift = 236 * up; actor(f, off && !back && m.x > f.x + 95 ? leave : 0, dt); f.all = { tall: Math.max(1 - W(32.4, 0.7), win(48.5, 53.5, 0.7)) } }
+    // the other one bolts, looks from afar, comes back to see. It does not trust the impostor
+    const run = t > 12.2 && t < 17; if (t < 12.2) actor(b, t > 7 ? 0 : PACE * 0.8, dt); else if (off) { b.dir = 1; actor(b, leave, dt) } else { const there = walkTo(b, run || t < 35 ? X + 470 : X + (f ? 190 : 104), run ? PACE * 4.2 : PACE * 1.7, dt); if (there) b.dir = -1 }
+    b.run = b.v > PACE * 2 ? 0.8 : 0; b.all = { neck: 0.3 * win(39, 42) * (f ? 0 : 1) }
+    // the shepherd
+    const x0 = m.x, on = (x, v) => { if (walkTo(m, x, v, dt)) m.dir = x > X ? -1 : 1 }
+    if (t < 7) actor(m, PACE * 0.8, dt); else if (t < 13) { actor(m, 0, dt); if (t > 11.7) m.dir = -1 }
+    else if (t < 20.6) on(X + 46, 128); else if (t < 23.4) on(X - 48, PACE * 2.4); else if (t < 33.4) on(X + 66, PACE * 2.4); else if (t < 39.2 || f && !off) on(X + (f ? 58 : 46), PACE * 1.5)
+    else if (!off) on(X - 44, PACE * 1.5); else { m.dir = 1; actor(m, f && back ? 0 : m.x < last.x + 70 ? PACE * 1.5 : leave, dt) }
+    m.run = m.v > 60 ? 0.9 : 0; m.walked -= Math.abs(m.x - x0) * (m.r || 0) * 0.68      // his stride is much longer when he runs
+    const rage = win(12.6, 28.5, 1), joy = win(31.3, 33.2, 0.7), hop = 14 * win(16.8, 20, 0.6) * Math.abs(Math.sin(t * 4.4)) + 9 * joy * Math.abs(Math.sin(t * 5)); m.lift = hop
+    const look = f ? win(34, 36.4, 1) : win(34, 38, 1), feel = !f && win(42.2, 45, 0.9)
+    m.all = { rage: rage, joy: joy, kneel: look, bow: 0.55 * feel || 0.25 * look, reach: look > 0.8 || feel > 0.8, scratch: f ? win(37.4, 40.4, 0.6) : 0, shrug: f ? win(41.4, 43.6, 0.6) : 0, shake: Math.sin(t * (rage > 0.1 ? 11 : 6)) }
+    if (f && t > 40.8 && t < 44.6) m.all.dir = 0; else if (f && back) m.all.dir = -1
+}
 const LANCER = seated({ robe: [58, 40, 36], scarf: [84, 40, 32], lance: RUST, veil: true })
 const ENCOUNTERS = [
     { id: "greeting", name: "Two caravans meet", text: "They stop, the guides greet each other, then each goes its own way.", long: 58,
@@ -877,6 +1001,7 @@ function poolPlants(p) {      // [offset / r, kind, seed]: a tall palm with a le
     return [[-0.84, "palm", 0.9], [-0.97, "palm", 0.1], [-1.2, "young", 0.6], [0.92, "palm", 0.5], [-1.07, "tuft", 0.3], [-0.91, "tuft", 0.8], [-0.74, "tuft", 0.1], [-0.69, "tuft", 0.62], [0.8, "tuft", 0.5], [0.99, "tuft", 0.9], [1.03, "tuft", 0.25]]
 }
 function paintPlants(ctx, p, o, grass) {      // the grass, or all the rest: the wind moves them in different ways
+    if (!p.life) return      // asked to paint while the oasis is being taken away
     const l = p.life, leaf = lifeMix(tint(o, [86, 98, 52]), tint(o, [176, 140, 84]), l.dry), trunk = tint(o, [104, 72, 48]), k = o.k
     for (const [f, kind, seed] of poolPlants(p)) { const x = p.x * k + f * p.r * k, y = o.ground(x) + 1.5 * k
         if ((kind === "tuft") !== grass) continue
@@ -1227,13 +1352,8 @@ const TALES = [
           if (t < T) x = cx - (T - t) * v; else if (t < t1) { a = (t - T) / 12 * 6.283; x = cx + R * Math.sin(a) } else x = cx + (t - t1) * v
           const z = (1 - Math.cos(a)) / 2; y = g + 12 * Math.sin(t * 0.7) - 42 * z; c.x = x; c.y = y; c.size = (1 - 0.42 * z) * 1.15; const q = Math.cos(a); c.turn = q; c.far = Math.sin(a); c.pitch = 0.1 * Math.cos(t * 0.7) + 0.12 * Math.sin(a); c.behind = q < 0; c.front = !c.behind
           n.after = c.behind } },
-    { id: "visitors", name: "The visitors", text: "By night. They borrow a goat, have a look at it, and put it back.", light: 2, long: 44,
-      start: W => [newActor(group("herd", [person(0, man([104, 70, 48], CREAM, { staff: true })), beast(52, "goat2")]), W * 0.5, 1, { v: PACE * 0.8 }), newActor(group("borrowed", [beast(0, "goat")]), W * 0.5 - 215, 1, { v: PACE * 0.8 }), { prop: "saucer", x: W * 3, y: 520, beam: 0, tilt: 0, cover: 0 }],
-      step: (A, t, dt, W) => { const [m, g, s] = A, stop = t > 7 && t < 35; if (A.spot === undefined && t > 7) A.spot = g.x + 26
-          actor(m, stop ? 0 : PACE * (t >= 35 ? 1.3 : 0.8), dt); actor(g, stop ? 0 : PACE * (t >= 35 ? 1.45 : 0.8), dt); if (t > 11 && t < 34) m.dir = -1; else m.dir = 1; m.wave = t > 14 && t < 20 || t > 31.5 && t < 34
-          const x = A.spot === undefined ? W : A.spot, come = 1 - lifeStep(t, 3, 11), leave = Math.pow(Math.max(0, t - 34) / 3, 3), from = (A.right - x + 260); s.x = x + from * come - (from + x - A.left) * leave; s.y = 255 + 210 * come + 260 * leave + 5 * Math.sin(t * 1.6); s.tilt = -9 * Math.sin(Math.PI * come) - 14 * Math.min(1, leave * 6); s.hide = t < 3 || leave > 1
-          s.beam = lifeStep(t, 12, 13) * (1 - lifeStep(t, 32.5, 33.5)); const up = lifeStep(t, 14, 20) * (1 - lifeStep(t, 26, 31.5)); if (t > 11 && t < 33) g.x += (x - g.x) * Math.min(1, dt * 1.5)
-          g.lift = 236 * up; s.cover = up; g.hide = up > 0.985; g.all = up > 0.02 && up < 1 ? { neck: 0.35 + 0.3 * Math.sin(t * 3) } : {} } },
+    { id: "visitors", name: "The visitors", text: "By night. They borrow a goat, and its shepherd does not take it well. Then they put it back.", light: 2, long: 60, start: W => abduct(W), step: (A, t, dt) => abducted(A, t, dt) },
+    { id: "impostor", name: "The impostor", text: "By night. What they put back is not quite a goat.", light: 2, long: 60, start: W => abduct(W, true), step: (A, t, dt) => abducted(A, t, dt) },
     { id: "forty_thieves", name: "The forty thieves", text: "There really are forty: you can count them. By day or by night.", zoom: 0.67, long: 54,
       start: W => { const c = prop(paintCave, W * 0.64, { rise: 0, open: 0, glow: 0, pour: 0 }); return [c, newActor(THIEVES, -120, 1, { gait: 900, r: 0.4, run: 0.75, v: 120, until: c.x + INSIDE }), prop(paintCaveFront, c.x, { cave: c, front: true })] },
       step: (A, t, dt) => { const [c, r] = A, hold = c.x - 290, wait = t < 13.5, v = wait ? Math.min(150, Math.max(0, (hold - r.x) * 1.6)) : 122; r.v += (v - r.v) * Math.min(1, dt * 3); r.x += r.v * dt; r.go = Math.min(1, r.v / 45); r.r += (0.75 * lifeStep(r.v, 60, 118) - r.r) * Math.min(1, dt * 4); r.gait += gaitStep(r.v * dt, r.r)
@@ -1325,26 +1445,11 @@ function paintBug(ctx, x, y, k, o, kind, f) {      // f: which of its four poses
     if (kind === "scarab") { for (const [u, d, s] of [[-6, -5, 1], [0, 2, -1], [5, 6, 1]]) stroke(ctx, P, [[u, 4], [u + d * 0.7, 4], [u + d + g * s, 0]], 1.5 * k, D); fill(D, [[-9, 3], [-10, 10, -2, 13, 3, 12], [9, 11, 11, 7, 11, 4], [6, 1.5, -6, 1.5, -9, 3]]); fill(S, [[-7, 7], [-5, 11, 0, 12, 3, 11.4], [0, 9.6, -4, 9, -7, 7]]); stroke(ctx, P, [[4, 11.6], [5, 3]], 1 * k, [16, 12, 14]); stroke(ctx, P, [[10, 6], [13, 9]], 1.6 * k, D) }
     if (kind === "ball") { disc(ctx, P, 0, 10.5, 10.5 * k, shade([124, 84, 54], 0.2)); for (const [u, v, r] of [[-4, 14, 3], [4, 7, 3.4], [3, 15, 1.8], [-4, 6, 2]]) disc(ctx, P, u, v, r * k, shade([98, 64, 42], 0.2)) }
     if (kind === "scorpion") { const C = shade([150, 96, 48], 0.25), d = lifeMix(C, o.dark, 0.4); for (const u of [-5, -1, 3, 7]) stroke(ctx, P, [[u, 4], [u + (u - 1) * 0.5, 7], [u + (u - 1) * 0.9 + g * (u % 4 === 3 ? 1 : -1), 0]], 1.5 * k, d); fill(C, [[-9, 3], [-8, 8, 4, 9, 10, 6], [11, 4, 6, 2, 0, 2], [-4, 2, -7, 2, -9, 3]]); limb(ctx, P, [[-7, 5], [-22, 8], [-19, 21], [-8, 22]], 4.6, 2.6, k, C); fill(d, [[-10, 24], [-7, 24, -3, 21, -2, 17], [-5, 19, -8, 20, -10, 21]]); stroke(ctx, P, [[9, 5], [16, 9], [20, 6]], 2 * k, C); fill(C, [[19, 8], [23, 11, 28, 8, 28, 5], [24, 6], [27, 3], [23, 2, 19, 4, 19, 8]]) }
-    if (kind === "ants") { for (const u of [-1.5, 0, 1.5]) stroke(ctx, P, [[u, 1.5], [u * 2.2 + g * (u ? 0.5 : -0.5), 0]], 0.7 * k, D); for (const [u, r] of [[-2.6, 1.7], [0, 1.1], [2.2, 1.3]]) disc(ctx, P, u, 2, r * k, D); if (f % 2) disc(ctx, P, 4.4, 4, 1.7 * k, shade([226, 196, 140], 0.1)) }      // some carry a crumb
+    if (kind === "ants") { for (const u of [-1.5, 0, 1.5]) stroke(ctx, P, [[u, 1.5], [u * 2.2 + g * (u ? 0.5 : -0.5), 0]], 0.7 * k, D); for (const [u, r] of [[-2.6, 1.7], [0, 1.1], [2.2, 1.3]]) disc(ctx, P, u, 2, r * k, D) }
     if (kind === "hopper") { const C = shade([128, 132, 66], 0.2), d = lifeMix(C, o.dark, 0.4); fill(C, [[-13, 5], [-6, 8, 5, 9, 9, 7], [11, 5, 9, 2, 5, 2], [-2, 2, -8, 3, -13, 5]]); stroke(ctx, P, f > 1 ? [[0, 5], [-10, 3], [-23, 0]] : [[0, 5], [-7, 14], [-11, 0]], 2 * k, d); stroke(ctx, P, f > 1 ? [[4, 3], [0, 0]] : [[4, 3], [6, 0]], 1.4 * k, d); if (f > 1) fill(shade([196, 176, 120], 0.1), [[4, 8], [0, 20, -10, 24, -18, 20], [-10, 14, -4, 10, 4, 8]]); stroke(ctx, P, [[9, 7], [15, 12]], 0.9 * k, d) }
     ctx.restore()
 }
 function glowAt(ctx, x, y, r, c, a) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, "rgba(" + c + "," + a + ")"); g.addColorStop(0.35, "rgba(" + c + "," + a * 0.35 + ")"); g.addColorStop(1, "rgba(" + c + ",0)"); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r) }
-function puff(ctx, x, y, r, c, a) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, "rgba(" + c.map(Math.round) + "," + a + ")"); g.addColorStop(1, "rgba(" + c.map(Math.round) + ",0)"); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r) }
-// the worm: an arch of rings out of the farthest dunes, the round mouth full of bristles
-function paintWorm(ctx, x, o, k) {
-    const y = o.ground(x) + 26 * k, c = lifeMix(tint(o, [150, 112, 88]), o.haze, 0.42), d = lifeMix(c, o.dark, 0.4), l = lifeMix(c, o.light, 0.35), N = 60, B = t => { const u = 1 - t; return [x + (u * u * u * 0 + 3 * u * u * t * 10 + 3 * u * t * t * 60 + t * t * t * 205) * k, y - (3 * u * u * t * 215 + 3 * u * t * t * 285 + t * t * t * 148) * k] }, R = t => (42 - 5 * t + 6 * Math.max(0, t - 0.8) * 5) * k
-    ctx.save(); ctx.beginPath(); ctx.moveTo(x - 500 * k, 0); ctx.lineTo(x + 700 * k, 0); for (let X = x + 700 * k; X >= x - 500 * k; X -= 4) ctx.lineTo(X, o.ground(X)); ctx.closePath(); ctx.clip()
-    const at = t => { const a = B(t), b = B(Math.min(1, t + 0.01)), e = B(Math.max(0, t - 0.01)), n = Math.atan2(b[1] - e[1], b[0] - e[0]); return [a[0], a[1], n] }
-    const side = (t, s, q) => { const [a, b, n] = at(t); return [a + Math.sin(n) * R(t) * s * q, b - Math.cos(n) * R(t) * s * q] }
-    const body = (q0, q1, col) => { ctx.fillStyle = lifeRgb(col); ctx.beginPath(); for (let i = 0; i <= N; i++) { const p = side(i / N, 1, q1); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]) } for (let i = N; i >= 0; i--) { const p = side(i / N, 1, q0); ctx.lineTo(p[0], p[1]) } ctx.closePath(); ctx.fill() }
-    body(-1, 1, c); body(-1, -0.25, d); body(0.72, 1, l)
-    ctx.strokeStyle = lifeRgb(d); ctx.lineWidth = 2.4 * k; for (let i = 1; i < 17; i++) { const t = i / 17.5, a = side(t, 1, 0.98), b = side(t, 1, -0.98), m = side(Math.min(1, t + 0.035), 1, 0); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(m[0], m[1], b[0], b[1]); ctx.stroke() }
-    const [mx, my, n] = at(1), r = R(1); ctx.save(); ctx.translate(mx, my); ctx.rotate(n); ctx.fillStyle = lifeRgb(l); ctx.beginPath(); oval(ctx, 0, 0, r * 0.42, r * 1.04); ctx.fill(); ctx.fillStyle = lifeRgb(lifeMix(o.dark, [70, 24, 16], 0.4)); ctx.beginPath(); oval(ctx, r * 0.04, 0, r * 0.33, r * 0.88); ctx.fill()
-    ctx.strokeStyle = lifeRgb(lifeMix(l, o.dark, 0.15)); ctx.lineWidth = 1.5 * k; for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283; ctx.beginPath(); ctx.moveTo(r * 0.04 + Math.cos(a) * r * 0.32, Math.sin(a) * r * 0.86); ctx.lineTo(r * 0.04 + Math.cos(a) * r * 0.17, Math.sin(a) * r * 0.46); ctx.stroke() } ctx.restore()
-    for (let i = 0; i < 9; i++) { const a = i * 2.4; ctx.fillStyle = lifeRgb(o.sand); const q = B(0.93 - i * 0.02); ctx.fillRect(q[0] + 8 * Math.sin(a) * k, q[1] + (44 + i * 13) * k, 2 * k, (10 + 3 * i) * k) }
-    ctx.restore(); const s = o.sand; for (let i = 0; i < 16; i++) puff(ctx, x + (-75 + i * 10 + 12 * Math.sin(i * 5)) * k, o.ground(x) - (8 + 20 * Math.abs(Math.sin(i * 2.1))) * k, (26 + 14 * Math.abs(Math.sin(i * 3.3))) * k, s, 0.4)
-}
 // the great worm, t seconds after the first tremor: the head runs along an arch out of the sand and back into it, the rings follow. x, y: where it comes out
 function paintWorm(ctx, x, y, o, k, t) {
     const c = lifeMix(tint(o, [150, 112, 88]), o.haze, 0.42), d = lifeMix(c, o.dark, 0.4), l = lifeMix(c, o.light, 0.35), sand = lifeMix(o.sand, o.light, 0.25), END = 330, puff = (u, v, r, a) => { const q = [x + u * k, y - v * k], g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], r * k), n = sand.map(Math.round).join(); g.addColorStop(0, "rgba(" + n + "," + a + ")"); g.addColorStop(1, "rgba(" + n + ",0)"); ctx.fillStyle = g; ctx.fillRect(q[0] - r * k, q[1] - r * k, 2 * r * k, 2 * r * k) }
@@ -1385,15 +1490,101 @@ function paintShip(ctx, x, y, k, o, night, kind, f) {
     }
 }
 // the visitors
-function paintSaucer(ctx, x, y, k) {
+function paintSaucer(ctx, x, y, k, f) {
     const P = (u, v) => [x + u * k, y - v * k], fill = (c, p) => { ctx.fillStyle = lifeRgb(c); lifePath(ctx, P, p) }
     glowAt(ctx, x, y, 115 * k, "150,240,200", 0.22); fill([78, 128, 122], [[-28, 10], [-26, 34, 26, 34, 28, 10]]); fill([150, 214, 196], [[-20, 16], [-18, 29, -6, 31, 0, 31], [-8, 27, -14, 22, -16, 14]]); disc(ctx, P, 6, 17, 5.4 * k, [24, 34, 36]); stroke(ctx, P, [[6, 12], [6, 8]], 3 * k, [24, 34, 36])
     fill([44, 42, 54], [[-84, 2], [-60, 14, -30, 15, 0, 15], [30, 15, 60, 14, 84, 2], [60, -9, 30, -12, 0, -12], [-30, -12, -60, -9, -84, 2]]); fill([92, 94, 108], [[-84, 2], [-60, 14, -30, 15, 0, 15], [30, 15, 60, 14, 84, 2], [50, 7, -50, 7, -84, 2]])
-    for (let i = -4; i <= 4; i++) { const p = P(i * 17, 0.4 - Math.abs(i) * -0.2), c = i % 2 ? "255,196,110" : "150,255,206"; glowAt(ctx, p[0], p[1], 12 * k, c, 0.7); disc(ctx, P, i * 17, 0.4 + Math.abs(i) * 0.2, 2.6 * k, c.split(",").map(Number)) }
+    // it turns on its own axis: the seams and the lamps go round the rim. f, from 0 to 1: as far as the next lamp of the same colour
+    for (let i = 0; i < 14; i++) { const a = (i + 2 * f) / 7 * Math.PI, c = Math.cos(a), n = Math.sin(a); if (n < 0.05) continue; if (i % 2) stroke(ctx, P, [[34 * c, 14.5 - 3 * n], [66 * c, 7 - 4 * n]], 1.2 * k, [70, 70, 84])
+        const q = i % 2 ? "255,196,110" : "150,255,206", p = P(78 * c, 2 - 5 * n); glowAt(ctx, p[0], p[1], (6 + 6 * n) * k, q, 0.7); disc(ctx, P, 78 * c, 2 - 5 * n, (1.2 + 1.5 * n) * k, q.split(",").map(Number)) }
 }
 function paintBeam(ctx, x, y, k, tall) {
     const P = (u, v) => [x + u * k, y + v * k], b = ctx.createLinearGradient(0, y, 0, y + tall * k); b.addColorStop(0, "rgba(190,255,214,.55)"); b.addColorStop(1, "rgba(190,255,214,.12)"); ctx.fillStyle = b; lifePath(ctx, P, [[-22, 0], [22, 0], [74, tall], [40, tall + 7, -40, tall + 7, -74, tall]])
     ctx.save(); const q = P(0, tall); ctx.translate(q[0], q[1]); ctx.scale(1, 0.16); glowAt(ctx, 0, 0, 120 * k, "190,255,214", 0.5); ctx.restore()
+}
+// the same medjay on another day: no hood, a shaved head and a short beard, bare chest and leather, a badge, the curved sword at his side
+function paintWarden(ctx, x, o, walked, e, seed) {
+    const g = guest(ctx, x, o, walked, e, seed), S = tint(o, [118, 74, 50]), s2 = lifeMix(S, o.dark, 0.4), W = tint(o, SALT), w2 = lifeMix(W, o.dark, 0.26), L = tint(o, [104, 68, 44]), gold = tint(o, [206, 150, 66]), { fill, sw, blow } = g
+    g.arm(-9 - 5 * sw, 41, 5, s2, -3)
+    g.legs(S, o.dark, 8.5, 5.5)
+    fill(w2, [[-5, 48], [-10, 38, -12 + blow, 28, -13 + blow * 1.6, 19], [-5, 17, 0, 19, 3, 22], [4, 34, 4, 42, 4, 48]])
+    fill(S, [[-7.5, 66], [-8.5, 57, -6.5, 49, -6, 43], [6.5, 43], [7, 51, 9.5, 58, 7.5, 66], [3, 70, -3, 70, -7.5, 66]])
+    fill(W, [[-6.5, 48], [-8.5, 40, -9, 31, -9 + blow * 0.5, 24], [-2, 22, 5, 22, 11 + sw, 24], [10, 34, 8.5, 42, 7, 48]])
+    fill(tint(o, e.sash), [[-7.4, 50], [-3, 47.5, 4, 47.5, 7.8, 49.5], [8, 45.5], [4, 43.5, -3, 43.5, -7.6, 46]]); fill(tint(o, e.sash), [[1, 46], [6, 46], [8 + sw, 22], [3 + sw, 23]])
+    ctx.strokeStyle = lifeRgb(gold); ctx.lineWidth = 3 * g.k; ctx.beginPath(); soft(ctx, g.P, [[-6, 46], [-11, 38], [-9, 31], [-14, 26], [-19, 29]], true); ctx.stroke()      // the sword: straight, then a sickle
+    g.dot(-11, 57, 13, L); g.dot(-11, 57, 10, tint(o, RUST)); g.dot(-11, 57, 3.4, gold)
+    g.line([[6.5, 66], [-6, 50]], 3, L); g.line([[-6, 66], [7, 52]], 2.6, L); g.dot(1.4, 59, 3.4, gold)
+    fill(S, [[-3.5, 66], [-3.5, 73, -6, 78, -4.5, 83], [-2, 88, 5, 88.5, 8, 84], [9.5, 81, 9, 77, 8, 74], [5, 70, 3.5, 70, 3.5, 66]])
+    fill(lifeMix(s2, o.dark, 0.55), [[-0.5, 78], [2, 75, 5, 77, 8.8, 77.5], [9.5, 73, 7, 69.5, 4, 69.5], [1, 70, -0.5, 73, -0.5, 78]])      // the beard
+    g.arm(21, 48, 5.2, S, 1); g.line([[16, 51], [20.5, 48.4]], 5.6, L); if (o.reach) g.arm(18, 34, 5, S, 1)
+    ctx.strokeStyle = lifeRgb(L); ctx.lineWidth = 2.8 * g.k; ctx.beginPath(); soft(ctx, g.P, [[17, 74], [27, 65], [22, 48], [27, 30], [17, 20]], true); ctx.stroke(); g.line([[17, 74], [17, 20]], 1.3, o.dark)
+}
+// ---- the pilot: he pulls, stops, goes back, kicks, shouts, and pulls again ----
+// o.pull 0-1: bent over the cords; o.steps, o.stride: how far his own legs have gone, and whether they go; o.leg: the kicking leg, in radians; o.shout 0-1
+function paintPilot(ctx, x, o, walked, e) {
+    const pull = o.pull || 0, stride = o.stride || 0, kick = o.leg || 0, shout = o.shout || 0, back = Math.max(0, -kick), fore = Math.max(0, kick), k = o.k * 0.96, y = o.ground(x), beat = Math.sin(o.t * 11), nod = Math.sin(o.t * 7.3)
+    const S = tint(o, [112, 110, 66]), s2 = lifeMix(S, o.dark, 0.38), skin = tint(o, [122, 78, 54]), mix = (a, b, q) => a + (b - a) * q, G = (u, v) => [x + o.dir * u * k, y - v * k]
+    // legs: the foot on the ground stays where it is while the body goes by, then the heel comes up and it swings ahead
+    const L = 66, D = 0.6, ph = (o.steps || 0) / L, foot = (p, rest) => {
+        p -= Math.floor(p); const a = L * D / 2 - 8 * pull, q = (p - D) / (1 - D), w = q > 0 ? q * q * (3 - 2 * q) : 0, u = q > 0 ? a - L * D * (1 - w) : a - L * p, heel = q > 0 ? 0.75 * (1 - w) - 0.2 * Math.sin(Math.PI * q) * w : 0.75 * lifeStep(p, D * 0.55, D), up = q > 0 ? 6.5 * Math.sin(Math.PI * q) : 0
+        return [mix(rest, u, stride), 3.5 + (up + 8 * Math.sin(Math.max(0, heel))) * stride, -heel * stride] }      // ankle u, v; how the sole is turned
+    const hip = [2 * pull * stride - 3 * fore, mix(mix(42.8, 40, stride), 34.8, pull) - mix(1.2, 2.4, pull) * Math.cos(4 * Math.PI * (ph - 0.05)) * stride], legs = [foot(ph + 0.5, -4), foot(ph, 3)]
+    if (kick) { const A = kick < 0 ? 0.8 * kick : kick, B = A - 1.25 * back, w = Math.min(1, Math.abs(kick) / 0.15), f = legs[1]; f[0] = mix(f[0], hip[0] + 20 * (Math.sin(A) + Math.sin(B)), w); f[1] = mix(f[1], hip[1] - 20 * (Math.cos(A) + Math.cos(B)), w); f[2] = mix(f[2], B, w) }
+    const leg = (f, col) => { const dx = f[0] - hip[0], dy = f[1] - hip[1], d = Math.min(39.9, Math.hypot(dx, dy)), a = Math.atan2(dx, -dy) + Math.acos(d / 40), K = [hip[0] + 20 * Math.sin(a), hip[1] - 20 * Math.cos(a)]
+        limb(ctx, G, [hip, K], 10.5, 8.4, k, col); limb(ctx, G, [K, f], 8.4, 6, k, col); const c = Math.cos(f[2]), n = Math.sin(f[2]); stroke(ctx, G, [[f[0] - 1.5 * c, f[1] - 1.5 * n - 0.8], [f[0] + 7 * c, f[1] + 7 * n - 0.8]], 5 * k, o.dark) }
+    // the trunk turns about the hips, all in one piece; the head sits on it and turns by itself
+    const turned = (at, a) => (u, v) => G(at[0] + u * Math.cos(a) + v * Math.sin(a), at[1] - u * Math.sin(a) + v * Math.cos(a)), th = 0.04 + 0.62 * pull + 0.03 * pull * stride * Math.cos(4 * Math.PI * ph) + (0.26 + 0.05 * beat) * shout + 0.22 * back - 0.42 * fore, P = turned(hip, th)
+    const neck = [hip[0] + 28 * Math.sin(th), hip[1] + 28 * Math.cos(th)], H = turned(neck, 0.3 * th + 0.14 * pull + (0.1 + 0.16 * nod) * shout), fill = (Q, col, path) => { ctx.fillStyle = lifeRgb(col); lifePath(ctx, Q, path) }
+    // arms: upper and lower angle, from hanging down; at rest, on the cord, in the air
+    const free = 1 - pull - shout, sw = Math.sin(2 * Math.PI * ph) * stride, hand = (a, b) => [[13 * Math.sin(a), 23 - 13 * Math.cos(a)], [13 * Math.sin(a) + 12 * Math.sin(b), 23 - 13 * Math.cos(a) - 12 * Math.cos(b)]], arm = (h, col) => { limb(ctx, P, [[0, 23], h[0]], 6.6, 5.6, k, col); limb(ctx, P, [h[0], h[1]], 5.6, 4.4, k, col); disc(ctx, P, h[1][0], h[1][1], 2.9 * k, skin) }
+    const far = hand((0.15 + 0.3 * sw + 0.7 * back) * free + 0.8 * pull + (1.75 - 0.5 * beat) * shout, (0.5 + 0.3 * sw + 0.7 * back) * free + 2.3 * pull + (2.5 - 0.75 * beat) * shout), near = hand((0.05 - 0.35 * sw - 0.9 * fore) * free + 0.5 * pull + (2.2 + 0.6 * beat) * shout, (0.35 - 0.35 * sw - 0.6 * fore) * free + 2.55 * pull + (2.8 + 0.7 * beat) * shout)
+    const from = [mix(far[1][0], -2, shout), mix(far[1][1], 4, shout)], hold = P(mix(from[0], -8.5, pull), mix(from[1], 21, pull))      // the cord: over the shoulder, in the far hand, or in the belt while he shouts
+    arm(far, s2); leg(legs[0], s2); leg(legs[1], S)
+    fill(P, S, [[-7, 26], [-8.8, 17, -7.4, 8, -7, -2], [-2, -5, 3, -5, 6.8, -2], [7.2, 8, 9.2, 18, 7, 26], [3, 30, -3, 30, -7, 26]])
+    fill(P, s2, [[-7, 26], [-8.8, 17, -7.4, 8, -7, -2], [-3.5, -2], [-3.8, 10, -4.2, 20, -2, 28.5]]); stroke(ctx, P, [[-6.6, 4], [6.8, 4]], 2.6 * k, o.dark); stroke(ctx, P, [[4.6, 26], [6, 6]], 2.2 * k, tint(o, SALT))
+    fill(H, skin, [[-3.6, -3], [-3.6, 3, -5, 7, -4.6, 15], [8, 15], [9.4, 11, 9.4, 6, 7.6, 3], [5.5, 1.4, 3.8, 1.6, 3.8, -3]]); fill(H, o.dark, [[-5.2, 9], [-5.8, 14], [-5.2, 19], [8, 19.6], [8.8, 15.2], [1, 14.4], [-1.5, 11]])
+    if (pull > 0.4) { const n = near[1], a = P(n[0], n[1]), b = P(-1, 31), c = hold; ctx.strokeStyle = lifeRgb(o.dark); ctx.lineWidth = 1.8 * k; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(b[0], b[1], c[0], c[1]); ctx.stroke() }
+    arm(near, S)
+    return { head: hold, back: hold }
+}
+function pilotAhead(ctx, P, o, k) {
+    const S = tint(o, [112, 110, 66]), fill = (col, path) => { ctx.fillStyle = lifeRgb(col); lifePath(ctx, P, path) }
+    for (const d of [-1, 1]) { stroke(ctx, P, [[4 * d, 40], [4.6 * d, 6]], 7.6 * k, S); stroke(ctx, P, [[4.8 * d, 3], [5.6 * d, 2.4]], 6 * k, o.dark); stroke(ctx, P, [[8 * d, 63], [11.5 * d, 52], [10 * d, 42]], 5.4 * k, lifeMix(S, o.dark, 0.3)) }
+    fill(S, [[-9, 66], [-8.5, 54, -7.5, 46, -8, 38], [8, 38], [7.5, 46, 8.5, 54, 9, 66], [4, 70, -4, 70, -9, 66]]); stroke(ctx, P, [[-7.4, 45], [7.4, 45]], 2.6 * k, o.dark)
+    fill(tint(o, [122, 78, 54]), [[-5, 82], [-5.4, 74, -3, 70, 0, 69.5], [3, 70, 5.4, 74, 5, 82]]); fill(o.dark, [[-6, 79], [-6, 87], [6, 87], [6, 79]])
+}
+// the prisoner in its parachute: a long head in front, what it has for arms trailing behind. o.drag: how fast it goes; o.jolt 0-1: it has just been kicked
+function paintCaptive(ctx, x, o, walked, e) {
+    const k = o.k, j = o.jolt || 0, drag = o.drag === undefined ? 1 : o.drag, y = o.ground(x), bump = (1.2 * Math.sin(walked / (15 * k)) + 0.8 * Math.sin(walked / (6.3 * k))) * drag + 6 * j, P = (u, v) => [x + o.dir * (u - 5 * j) * k, y - (v + bump * Math.min(1, v / 12)) * k], fill = (col, path) => { ctx.fillStyle = lifeRgb(col); lifePath(ctx, P, path) }
+    const W = tint(o, SALT), w2 = lifeMix(W, o.dark, 0.3), A = tint(o, [92, 116, 112]), a2 = lifeMix(A, o.dark, 0.42), wind = Math.sin(o.t * 2.3)
+    if (drag > 0.05 || j > 0.05) kick(ctx, x - o.dir * 24 * k, o, 10, 70, 16, 17 * Math.min(1, Math.max(drag, j)))
+    for (let i = 0; i < 4; i++) { const w = o.t * (3 + 16 * j) + i * 1.9, h = 2.4 + (1 + 1.4 * i % 3) + (3 + 13 * j) * Math.max(0, Math.sin(w)) * (0.25 + j), n = 1 + 3 * j; limb(ctx, P, [[-30, 8 + i * 2], [-46 - 3 * i, 4 + h * 0.8], [-62 - 6 * i, 3 + n * Math.sin(w + 1) + h * 0.5], [-78 - 9 * (i % 3) , 2.5 + h * (0.4 + j)]], 5, 2.4, k, i % 2 ? A : a2) }
+    fill(w2, [[-26, 14], [-42, 13, -52, 6 + wind, -66, 5 + 2 * wind], [-72, 2, -60, 0, -50, 0], [-30, 0], [-26, 14]])
+    // the head: a crest that sweeps back over the shoulders
+    fill(A, [[8, 20], [6, 33 + 3 * j, 16, 43 + 6 * j, 30, 42 + 6 * j], [47, 40 + 5 * j, 62, 30, 66, 17], [65, 7, 55, 3, 45, 6], [32, 8, 20, 10, 8, 20]]); fill(a2, [[66, 17], [65, 7, 55, 3, 45, 6], [36, 7, 26, 8, 18, 13], [34, 15, 44, 19, 52, 17], [58, 15, 62, 18, 66, 17]]); stroke(ctx, P, [[45, 23], [54, 19.5]], 4.4 * k, o.dark); stroke(ctx, P, [[16, 30], [28, 32], [40, 29]], 2.4 * k, a2)
+    fill(W, [[-32, 1], [-37, 11, -31, 20, -20, 22], [-10, 27, 4, 28, 14, 25], [24, 22, 30, 15, 27, 7], [26, 2, 20, 0, 12, 0], [-20, 0], [-32, 1]])
+    fill(tint(o, e.stripe), [[-13, 24.5], [-7, 26.3, -4, 26.6, 0, 26.6], [4, 18, 4, 8, 1, 0], [-11, 0], [-8, 8, -9, 17, -13, 24.5]])
+    fill(w2, [[-32, 1], [-36, 9, -33, 15, -29, 18], [-24, 11, -10, 7, 6, 6], [16, 6, 24, 6, 27, 6], [25, 0, 18, 0, 12, 0], [-20, 0], [-32, 1]])
+    for (const u of [-20, 14]) stroke(ctx, P, [[u - 1, u < 0 ? 22 : 25], [u + 3, 12], [u + 1, 1]], 2.2 * k, o.dark)
+    // three cords come together in the one he holds
+    const T = P(74, 13); for (const p of [[14, 17], [25, 12], [17, 5]]) { const q = P(p[0], p[1]); ctx.strokeStyle = lifeRgb(o.dark); ctx.lineWidth = 1.6 * k; ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(T[0], T[1]); ctx.stroke() }
+    return { head: T, back: T }
+}
+// the walk of the two: every few hundred units he has had enough. s: seconds since he stopped, two kicks or one
+function haul(c) {
+    const V = PACE * 1.25, back = BACK / 32, EVERY = [340, 560, 430, 640, 500], swing = (s, at) => { const q = s - at; return q < 0 || q > 1.2 ? 0 : q < 0.45 ? -lifeStep(q, 0, 0.45) : q < 0.8 ? -1 + 2.05 * lifeStep(q, 0.45, 0.64) : 1.05 * (1 - lifeStep(q, 0.8, 1.2)) }
+    return { id: c.id, long: 40, enter: A => { A[0].x = edge(A); return 0 },
+        start: W => { const a = newActor(c, 0, 1, { v: V, quick: 2.6, steps: 0 }); a.me = { pull: 1, stride: 1, steps: 0 }; a.it = { drag: 1 }; a.pose = i => i ? a.it : a.me; return [a] },
+        step: (A, t, dt) => { const a = A[0]; if (A.next === undefined) { A.next = A.left + 420; A.n = 0; A.s = -1 }
+            if (A.s < 0 && a.x > A.next && a.x < A.right - 120) { A.s = 0; A.two = A.n % 3 !== 1 }
+            const s = A.s, k1 = 1.7 + back, end = k1 + (A.two ? 6.4 : 3.7), home = end + 0.7 + back, busy = s >= 0, was = a.x
+            actor(a, busy ? 0 : V, dt); if (busy && (A.s += dt) > home + 0.5) { A.s = -1; A.next = a.x + EVERY[A.n++ % EVERY.length] }
+            const off = busy ? BACK * (lifeStep(s, 1.6, 1.6 + back) - lifeStep(s, end + 0.6, end + 0.6 + back)) : 0, walk = Math.abs(off - (a.off || 0)); a.off = off
+            const hits = [k1 + 0.58].concat(A.two ? k1 + 3.58 : []), last = hits.filter(h => s > h).pop(), talk = (p, q) => lifeStep(s, p, p + 0.35) * (1 - lifeStep(s, q - 0.35, q))
+            a.steps += walk + a.x - was; const pace = Math.min(1, walk / dt / 14 + a.go)
+            a.me = { dir: busy && s > 0.95 && s < end ? -1 : 1, dx: -off, steps: a.steps, stride: (a.me.stride || 0) + (pace - (a.me.stride || 0)) * Math.min(1, dt * 7), pull: busy ? 1 - lifeStep(s, 0.1, 0.8) + lifeStep(s, home - 0.3, home + 0.5) : 1,
+                leg: busy ? swing(s, k1) + (A.two ? swing(s, k1 + 3) : 0) : 0, shout: busy ? talk(k1 + 1.15, k1 + (A.two ? 2.95 : 3.6)) + (A.two ? talk(k1 + 4.15, end) : 0) : 0 }
+            a.it = { drag: Math.max(0.01, a.go), jolt: last === undefined || !busy ? 0 : lifeStep(s, last, last + 0.08) * Math.exp(-(s - last) * 2.6) } } }
 }
 // what hangs from the eagle's claws; x, y: where the claws hold it
 function paintPrey(ctx, x, y, k, o) {
@@ -1402,6 +1593,7 @@ function paintPrey(ctx, x, y, k, o) {
 }
 const LITTLE = { id: "fennec", speed: 1, units: [beast(0, "fennec")] }
 function little() { return LITTLE }
+function stepping(d, run) { return gaitStep(d, run) }
 function pace() { return PACE }
 function groups() { return CARAVANS }
 function scenes() { return [].concat(ENCOUNTERS, WATER, TALES, CRUDE) }

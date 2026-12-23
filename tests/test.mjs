@@ -4,7 +4,7 @@ const ui = new URL("../package/contents/ui/", import.meta.url)
 const read = f => fs.readFileSync(new URL("lib/" + f, ui), "utf8").replace(".pragma library", "")
 const names = s => [...s.matchAll(/^(?:function|const) (\w+)/gm)].map(m => m[1]).concat([...s.matchAll(/, ([A-Z]+) = /g)].map(m => m[1]))
 const lib = (f, want) => new Function(read(f).replace(/^\.import "(.*)" as (\w+)$/gm, (_, g, as) => `const ${as} = (() => { ${read(g)}; return { ${names(read(g))} } })()`) + `;return {${want}}`)()
-const C = lib("config.js", "defaults,crowd,parse,dayMonth,coords,wants,CARAVANS,ENCOUNTERS,RARE"), T = lib("caravans.js", "groups,scenes,oasisStart,magiNight,feast,BEASTS,cast,sheetFrame,merchants,poseOf,begin,run,gone,bounds,swing,LOADS,accents,sized,halt,close"), S = lib("sky.js", "eclipse"), D = lib("dunes.js", "makeDunes,findBasin,poolPlane,planes,planeNamed,pickPlane,strips")
+const C = lib("config.js", "defaults,crowd,parse,dayMonth,coords,wants,CARAVANS,ENCOUNTERS,RARE"), T = lib("caravans.js", "groups,scenes,oasisStart,magiNight,feast,BEASTS,cast,sheetFrame,merchants,poseOf,begin,run,gone,bounds,swing,LOADS,accents,sized,halt,close,called"), S = lib("sky.js", "eclipse"), D = lib("dunes.js", "makeDunes,findBasin,poolPlane,planes,planeNamed,pickPlane,strips")
 const example = C.parse(fs.readFileSync(new URL("../config.example.yaml", import.meta.url), "utf8"))
 assert.deepEqual(example.notes, []); assert.deepEqual(example.cfg, C.defaults(), "the example file shows the defaults")
 const r = C.parse('birthday: 1990-05-14   # me\nplace: "Lucca"\nrare:\n  duel: no\nfrequency:\n  encounter_every: 0\n  rare_every_hours: 1.5\nnonsense: 3\nrest:\n  on_battery: fast\nbroken line\n')
@@ -35,7 +35,8 @@ for (const [W, H] of [[1366, 768], [1920, 1080], [2560, 1440]]) for (let m = 0, 
     if (was !== null && Math.abs(b.x - was) > W * 0.05) assert(++hops <= 3, "the lake hops"); was = b.x }
 // whatever the width: no actor ever jumps, appears or vanishes in sight, no gesture snaps, and in the end everyone has left
 const HALTS = T.groups().filter(g => !g.dry).map(g => Object.assign(T.halt(g, D.planes()[1].haste), { id: "halt " + g.id }))
-for (const e of T.scenes().concat(HALTS)) for (const [left, right] of [[-300, 1900], [-900, 4000], [-2900, 2000]]) { const A = T.begin(e, 1600, left, right), dt = 0.05, was = new Map(); let t = A.from; const cast = A.length
+const HAUL = T.called("pilot").scene(T.called("pilot"))
+for (const e of T.scenes().concat(HALTS, HAUL)) for (const [left, right] of [[-300, 1900], [-900, 4000], [-2900, 2000]]) { const A = T.begin(e, 1600, left, right), dt = 0.05, was = new Map(); let t = A.from; const cast = A.length
     const seen = a => !a.hide && a.x > left - 60 && a.x < right + 60, say = (m, a) => `${e.id}, ${left}..${right}: ${a?.c?.id ?? ""} ${m} at ${t.toFixed(1)}`
     A.forEach(a => assert(!(a.c || a.walks) || !seen(a), say("starts in sight", a)))
     for (; !(t > e.long && T.gone(A)); t += dt) { assert(t < e.long + 400, say("never ends"))
@@ -47,6 +48,10 @@ for (const e of T.scenes().concat(HALTS)) for (const [left, right] of [[-300, 19
     // then the sand covers what lies there: nothing is left, and nothing goes before it is covered
     let n = 0; for (let was = A.slice(0, cast).map(a => !!a.hide); T.close(A, n); n += dt) { assert(n < 30); A.slice(0, cast).forEach((a, i) => { if (a.hide && !was[i]) assert(a.prop === "vulture" ? a.away > 300 : A.some(d => d.under && d.under.includes(a) && d.k > 0.97), say("goes in sight", a)); was[i] = !!a.hide }) }
     assert(!A.some(a => !a.hide && (a.all && a.all.lie > 0.9 || a.prop === "vulture")), say("is left behind")) }
+// the visitors' ship glides: no jump, no sudden change of speed, and it hangs still while the beam is on
+for (const id of ["visitors", "impostor"]) for (const right of [1900, 4000]) { const e = T.scenes().find(e => e.id === id), A = T.begin(e, 1600, 1600 - right, right), s = A.find(a => a.prop === "saucer"), dt = 0.05; let was = null, v = null
+    for (let t = A.from; t < e.long; t += dt) { T.run(e, A, t, dt, 1600); if (s.hide) { was = v = null; continue } const now = [s.x, s.y, s.tilt * 10]; if (was) { const w = now.map((q, i) => (q - was[i]) / dt); if (v) w.forEach((q, i) => assert(Math.abs(q - v[i]) < 25, `${id}: the ship jerks at ${t.toFixed(1)} (${i})`)); v = w }
+        was = now; if (s.beam) assert(Math.abs(s.x - s.over) < 0.5, "the beam moves") } }
 { let y = 1, n = 0; const u = { t: "person" }; while (y !== -1) { const q = T.swing(y, -1, u, 0.05); assert(q < y); y = q; n++ } assert(n > 8 && n < 14); assert.equal(T.swing(1, -1, { t: "beast", kind: "fennec" }, 0.05), -1) }
 const DAY = 864e5, o = T.oasisStart
 assert.equal(o([[2 * DAY, 16], [9 * DAY, 40]], 0, 15), 9 * DAY); assert.equal(o([[DAY, 3]], 0, 15), 0); assert.equal(o([[30 * DAY, 20]], DAY, 15), DAY); assert.equal(o([[57 * DAY, 20], [60 * DAY, 30]], DAY, 15), 57 * DAY)
@@ -65,6 +70,13 @@ for (const c of T.groups()) {
     if (people && !light) assert.ok(n >= 1, c.id + " has no accent"); if (!["wedding", "royal_procession"].includes(c.id)) assert.ok(n <= 2, c.id + " has " + n + " accents")
     const gaps = c.units.slice(1).map(u => u.gap); if (gaps.length > 3) assert.ok(new Set(gaps).size > 2, c.id + " walks at even distances")
 }
+// the pilot: he goes back to his prisoner and returns step by step, kicks it only from close by, and never while he walks
+for (const right of [1900, 3900]) { const A = T.begin(HAUL, 1600, -900, right); let was = null, kicks = 0, up = false
+    for (let t = 0; !(t > HAUL.long && T.gone(A)); t += 0.05) { T.run(HAUL, A, t, 0.05, 1600); const m = A[0].me, it = A[0].it
+        if (was) { assert(Math.abs(m.dx - was.dx) < 3.2 && Math.abs(m.pull - was.pull) < 0.25 && Math.abs(m.stride - was.stride) < 0.4 && Math.abs(m.leg - was.leg) < 0.9 && Math.abs((m.shout || 0) - (was.shout || 0)) < 0.35, "the pilot jumps at " + t) }
+        if (Math.abs(m.leg) > 0.1) assert(m.dx < -39 && m.dir === -1 && m.stride < 0.35, "a kick from afar"); if (it.jolt > 0.5 && !up) kicks++; up = it.jolt > 0.5; was = m }
+    assert(kicks >= 5, "only " + kicks + " kicks") }
+assert.equal(T.called("medjay_shield").id, "medjay_shield"); assert(T.called("medjay_shield").eagle); assert.notEqual(T.called("medjay_shield").units[0], T.called("medjay").units[0]); assert.equal(T.called("nobody"), undefined)
 // at the water everyone who can drink does, whoever they are
 for (const e of HALTS) { const A = T.begin(e, 1600, -1800, 3100), U = A[1].c.units, drank = new Set(); let t = A.from
     for (; !(t > e.long && T.gone(A)); t += 0.05) { T.run(e, A, t, 0.05, 1600); U.forEach((u, i) => { const q = T.poseOf(A[1], i, u) || {}; if ((q.neck || 0) > 0.6 || (q.kneel || 0) > 0.9) drank.add(i) }) }
@@ -87,10 +99,44 @@ assert.equal(C.crowd(C.defaults(), "full"), 1); assert(C.crowd(C.defaults(), "sa
 for (const [W, H] of [[2560, 1440], [1366, 768]]) for (let m = -9; m < 30; m += 1.3) { const f = D.makeDunes(W, H, m, Math.abs(m)), t = f.layers.map(l => Math.min(...l.ys) / H)
     assert(Math.min(...t.slice(0, 4)) > 0.53 && t[4] > 0.62, "a dune is cut at the top"); for (const [a, b] of D.strips(f, H)) assert(b > a && b - a < 0.6, "strip") }
 // small lives: nobody appears in sight, nobody stays for ever, and the fennec keeps away from people
+// the boy with the sign: only a newer, well-formed version calls him; he never jumps, holds what he says he holds, and starts and ends out of sight
+{ const N = lib("herald.js", "VERSION,published,newer,plan,pose,hands"), meta = v => JSON.stringify({ KPlugin: { Version: v } })
+    assert.equal(N.published(fs.readFileSync(new URL("../package/metadata.json", import.meta.url), "utf8")), N.VERSION, "herald.js and metadata.json disagree on the version")
+    assert(N.newer("1.10", "1.9") && N.newer("2", "1.9.9") && N.newer("1.1.1", "1.1")); assert(!N.newer("1.9", "1.10") && !N.newer("1.1", "1.1.0") && !N.newer("", "1.1") && !N.newer("x", "1.1") && !N.newer("9", ""))
+    for (const bad of ["", "404: Not Found", "null", "[]", "{}", meta(2), meta(null), meta(["2"]), meta("2.0-rc1"), meta("v2"), meta("2..1"), meta("2.0\n"), meta(" 2"), meta("99999"), meta("1.2.3.4.5"), meta("<b>2</b>")]) assert.equal(N.published(bad), "", bad)
+    const p = N.plan(-160, 900, 2293), dt = 0.02; let was = null; assert(N.pose(p, 0).x < -150 && N.pose(p, p.long).x > 2290 && Math.abs(N.pose(p, p.halt).x - 900) < 1e-6)
+    for (let t = 0; t <= p.long; t += dt) { const o = N.pose(p, t), h = N.hands(o); assert(o.x >= (was?.o.x ?? -200) - 1e-9, "goes back")
+        for (const [n, w] of [["a", o.aw], ["b", o.bw]]) if (w === 1) { const q = h[n === "a" ? 0 : 1]; assert(Math.hypot(q[0] - 23 * Math.sin(o.lean * Math.PI / 180), q[1] - 63 + o.crouch * (1 - o.run)) < 30.5, `hand ${n} off the pole at ${(t - p.halt).toFixed(2)}`) }
+        if (was) { assert(o.x - was.o.x < 4 && Math.abs(o.cu - was.o.cu) < 3 && Math.abs(o.cv - was.o.cv) < 8 && Math.abs(o.hop - was.o.hop) < 4.5, "jumps at " + t); h.forEach((q, i) => assert(Math.hypot(q[0] - was.h[i][0], q[1] - was.h[i][1]) < 9, `hand ${i} jumps at ${(t - p.halt).toFixed(2)}`)) } was = { o: o, h: h } } }
 { const N = lib("wild.js", "bugPath,bugAt,bugNew,bugStep,foxNew,foxStep,dive"), A = lib("caravans.js", "actor,little,pace"); let seed = 5; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, W = 2560, H = 1440
     for (let i = 0; i < 40; i++) for (const kind of ["scarab", "ants", "scorpion", "hopper"]) { const p = N.bugPath(W, H, () => H * 0.75, rnd), b = N.bugNew(kind, p, 1.15, rnd); assert(N.bugAt(p, 0)[1] > H && N.bugAt(p, p.len)[1] > H, "an insect appears in sight"); let t = 0; while (N.bugStep(b, 0.08, i % 3 ? 1e9 : 60, rnd)) { assert((t += 0.08) < 900, kind + " never leaves"); assert(N.bugAt(p, b.s)[1] > H * 0.75) } }
     assert.equal(N.bugPath(W, H, () => H * 0.99, rnd), null)
     for (let i = 0; i < 60; i++) { const R = 4900, f = N.foxNew(0, R, rnd), a = { c: A.little(), x: f.x, dir: f.dir, walked: 0, v: 40, go: 1, quick: 5 }; assert(a.x < -60 || a.x > R + 60); let t = 0, man = i % 2 ? -200 : -1e6, was = a.x
         while (N.foxStep(f, a, 0.05, [man], 0, R, A.pace(), A.actor, rnd)) { man += A.pace() * 0.05; assert((t += 0.05) < 900, "the fennec never leaves"); assert(Math.abs(a.x - was) < 14); was = a.x; if (i % 2 && a.x > 0) assert(Math.abs(a.x - man) > 60, "walks into people") } }
     assert.deepEqual(N.dive([0, 0], [10, 20], 0), [0, 0]); assert.deepEqual(N.dive([0, 0], [10, 20], 1), [10, 20]) }
+// a comet comes for eight nights in a row, is up at midnight, does not move within the night, and its tail points away from the sun
+{ const S = lib("stars.js", "comet,tail,altAz,lst"), N = []; for (let d = 0; d < 400; d++) { const at = h => new Date(Date.UTC(2026, 0, 1 + d, h)), c = S.comet(at(23), 12); N.push(c ? 1 : 0); if (!c) continue
+        assert.deepEqual(c, S.comet(at(28), 12)); const [alt, az] = S.altAz(c.ra, c.dec, S.lst(at(23), 12), 42); assert(alt > 25 && az > 90 && az < 270, "the comet is not in sight") }
+    const runs = N.join("").split("0").filter(x => x).map(x => x.length); assert(runs.length > 7 && runs.slice(1, -1).every(n => n % 8 === 0), "nights of the comet " + runs); assert(S.comet(new Date(), 12, true))
+    assert(Math.abs(S.tail(30, 180, -20, 180) + Math.PI / 2) < 1e-6, "sun below: tail up"); assert(Math.abs(S.tail(5, 180, 0, 260)) > 2.5, "sun on the right: tail to the left") }
+// who notices whom: everybody's gestures begin and end at rest, nobody stops for ever, and the dog comes back to its place and into step
+{ const N = lib("notice.js", "SIGHTS,DOES,mind,notice,pace,gesture,sort,hound,houndStep"), A = lib("caravans.js", "groups,unitSeed,stepping,pace,actor")
+    assert.deepEqual(Object.keys(N.DOES).sort(), Object.keys(N.SIGHTS).sort())
+    for (const kind in N.SIGHTS) for (const at of [-300, 900, 2300]) for (const g of A.groups()) { const m = N.mind(), sees = [{ kind, x: at, n: 1 }]; let t = 0, was = g.units.map(() => ({})), stood = 0
+        for (; t < N.SIGHTS[kind].rest - 1 || m.kind; t += 0.05) { N.notice(m, sees, 1400, 700, 0.5, 0.05); assert(t < 400); if (N.pace(m) === 0) stood += 0.05
+            was = g.units.map((u, i) => { const p = N.gesture(m, u, A.unitSeed(u, i), 1000); for (const n in { ...p, ...was[i] }) if (!["dir", "aim"].includes(n)) { const d = Math.abs((p[n] || 0) - (was[i][n] || 0)); assert(d < 0.45, kind + ": " + n + " jumps by " + d + " for " + g.id) } return p }) }
+        assert(stood < 10, "they stand there for ever"); for (const p of was) assert(Object.values(p).every(v => Math.abs(v) < 0.01)) }
+    { const m = N.mind(); N.notice(m, [{ kind: "fennec", x: 100, n: 1 }, { kind: "worm", x: 0, n: 1 }], 1400, 700, 0.5, 0.05); assert.equal(m.kind, "worm") }
+    for (const prey of [300, -300, NaN]) for (const v of [27, 0]) { const h = N.hound(1000), len = 41; let w = 1000, t = 0, far = 0, was = 0; while (N.houndStep(h, 0.05, prey, v, w, A.pace(), len, A.stepping)) { w += v * 0.05; assert((t += 0.05) < 40, "the dog never comes back"); far = Math.max(far, Math.abs(h.step)); assert(Math.abs(h.step - was) < 9); was = h.step }
+        assert(Math.abs(h.step) < 1.5); assert(isNaN(prey) || far > 150); const d = Math.abs((h.gait - w) % len); assert(Math.min(d, len - d) < 2, "out of step") }
+    const W = lib("wild.js", "foxNew,foxStep,bugNew,bugStep,bugPath,aside"); let seed = 9; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647
+    for (let i = 0; i < 20; i++) { const f = W.foxNew(0, 4900, rnd), a = { x: f.x, dir: f.dir, walked: 0, v: 40, go: 1, quick: 5 }; let t = 0, got = false; while (W.foxStep(f, a, 0.05, [], 0, 4900, A.pace(), A.actor, rnd)) { got = got || Math.abs(a.x - 2600) < 100; f.prey = got ? NaN : 2600; assert((t += 0.05) < 600, "the fennec stays with the storks") } assert(got, "never reaches the storks") }
+    { const p = W.bugPath(2560, 1440, () => 1080, rnd), b = W.bugNew("scarab", p, 1.15, rnd); b.foe = true; b.s = 60; let t = 0; while (W.bugStep(b, 0.08, 50, rnd)) assert((t += 0.08) < 60, "the beetle backs for ever") }
+    assert(Math.abs(W.aside([0, 0], [0, 0], 1)) > 20 && Math.abs(W.aside([200, 0], [0, 0], 1)) < 0.1) }
+// every gesture of every group reaches the canvas as real numbers (an arm that is not a number is not drawn, and nobody says so)
+{ const N = lib("notice.js", "SIGHTS,gesture,mind"), A = lib("caravans.js", "groups,cast,unitSeed,poseOf,paintPose"); let bad = ""
+    const ctx = new Proxy({}, { get: (t, m) => m in t ? t[m] : (...a) => { if (a.some(v => typeof v === "number" && isNaN(v))) bad = m; return { addColorStop() {} } }, set: (t, m, v) => { t[m] = v; return true } })
+    const look = { k: 0.5, wind: 11, t: 3, sun: 1, dark: [40, 22, 16], haze: [232, 213, 183], rim: [255, 240, 210], rimK: 0.5, lightX: 100, light: [244, 232, 212], beak: [168, 78, 48], sand: [220, 180, 130], crest: [230, 190, 140], glow: 0, dim: 0, ground: () => 0 }
+    for (const kind in N.SIGHTS) for (const g of A.groups()) { const m = Object.assign(N.mind(), { kind, x: 2000, t: 2.2 }), a = { c: g, dir: 1, walked: 300, go: 1, pose: (i, u) => N.gesture(m, u, A.unitSeed(u, i), 1000) }
+        g.units.forEach((u, i) => { bad = ""; A.paintPose(ctx, Object.assign({}, look, A.poseOf(a, i, u) || {}, { dir: 1, yaw: 1 }), a, u, A.unitSeed(u, i), 0, 0); assert.equal(bad, "", `${g.id}: member ${i} noticing "${kind}" is drawn with ${bad} at no place`) }) } }
 console.log("ok")

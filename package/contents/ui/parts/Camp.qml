@@ -21,14 +21,19 @@ Item {
         property vector2d box: Qt.vector2d(920, 700)
         fragmentShader: "../shaders/fire.frag.qsb"
     }
+    // a shooting star: one of the two by the fire points at it
+    property real awe: 99
+    function wonder() { if (visible && awe > 60) awe = 0 }
+    Connections { target: root; enabled: camp.visible; function onBeat(dt) { camp.awe += dt } }
     Canvas {
         anchors.fill: parent
-        readonly property string key: JSON.stringify([root.lifeC.dark, camp.spot, camp.k])
+        readonly property real point: Math.round(20 * root.clamp(Math.min(camp.awe / 0.6, (4.5 - camp.awe) / 0.7), 0, 1)) / 20
+        readonly property string key: JSON.stringify([root.lifeC.dark, camp.spot, camp.k, point])
         onKeyChanged: requestPaint()
         onPaint: {
             const ctx = getContext("2d"); ctx.reset()
             const dx = camp.x, dy = camp.y
-            Life.paintCamp(ctx, { x: camp.spot - dx, k: camp.k, ground: x => root.skyline(x + dx) - dy, dark: root.lifeC.dark })
+            Life.paintCamp(ctx, { x: camp.spot - dx, k: camp.k, ground: x => root.skyline(x + dx) - dy, dark: root.lifeC.dark, point: point })
         }
     }
 }

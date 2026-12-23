@@ -49,6 +49,7 @@ Canvas {
             devil.drift = root.windDir * (2 + root.wind * 0.4) * devil.s * devil.life
             devil.requestPaint()
             devilRun.restart()
+            root.tell("devil", devil.x0, 15)
             interval = 600000 + Math.random() * 1200000
         }
     }
