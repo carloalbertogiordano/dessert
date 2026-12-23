@@ -140,6 +140,7 @@ Item {
             if (a === "meteor") { meteor.launch(); return }
             if (a === "comet") { comet.asked = b !== "off"; return }
             if (a === "worm") { worm.start(); return }
+            if (a === "update") { root.asked = true; herald.start(); return }
             if (a === "ship") { ships.start(b); return }
             if (a === "insects") { bugs.start(); bugs.start(); return }
             if (a === "fennec") { fennec.start(b === undefined ? undefined : Math.min(2, Math.max(0, Dunes.planeNamed(b)))); return }

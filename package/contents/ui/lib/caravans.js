@@ -647,6 +647,34 @@ function paintDigger(ctx, x, o, walked, e, seed) {
     ctx.strokeStyle = lifeRgb(o.dark); ctx.lineWidth = 2 * k; ctx.lineCap = "round"; ctx.beginPath(); soft(ctx, P, [W, [W[0] - 7, W[1] + 3], [-26, 58 + U(1)], [-39, 62 + 1.3 * U(2)], [-52, 57 + 1.6 * U(3)], [-64, 60 + 1.8 * U(4)]], true); ctx.stroke()
     limb(ctx, P, [[1, 63], E, W], 6, 4.6, k, J)
 }
+// the boy who runs in with a sign (lib/herald.js): p his pose, the hands, foot and board of the sign. The letters are strokes, and always the right way round
+const LETTERS = { U: [[[0, 15], [0, 4], [1.5, 0.5], [4.5, 0], [7.5, 0.5], [9, 4], [9, 15]]], P: [[[0, 0], [0, 15], [5.5, 15], [8.6, 13.4], [8.6, 9], [5.5, 7.2], [0, 7.2]]], D: [[[0, 0], [0, 15], [4.5, 15], [8.4, 12], [9, 7.5], [8.4, 3], [4.5, 0], [0, 0]]], A: [[[0, 0], [4.5, 15], [9, 0]], [[1.7, 5], [7.3, 5]]], T: [[[0, 15], [9, 15]], [[4.5, 15], [4.5, 0]]], E: [[[8.5, 15], [0, 15], [0, 0], [8.5, 0]], [[0, 7.8], [7, 7.8]]] }
+function paintHerald(ctx, x, o, p, hands, foot, board) {
+    const k = o.k, dir = o.dir, y = o.ground(x), r = p.run, ph = p.phase, air = 5 * r * Math.max(0, Math.sin((((ph * 2) % 1 + 1) % 1 - 0.72) / 0.28 * Math.PI)) * (((ph * 2) % 1 + 1) % 1 > 0.72 ? 1 : 0), hop = p.hop
+    // running legs, standing legs, and all that lies between
+    const run = [runLeg(ph + 0.5), runLeg(ph)], low = Math.max(...run.map(g => Math.max(0, -6.5 * Math.sin(g.toe)) - g.foot[1])) + 2.4, hip = (low + air) * r + (40 - p.crouch) * (1 - r)
+    const legs = run.map((g, i) => { const c = i ? 0 : p.cross, u = (i ? 8 : -8) + 23 * c, v = 2.4 + Math.min(5, hop * 0.3) * (i ? 0.4 : 1) - hip, d = Math.min(38.5, Math.hypot(u, v)), b = Math.sqrt(Math.max(0, 380 - d * d / 4)), S = { knee: [u / 2 - v / d * b, v / 2 + u / d * b], foot: [u, v], toe: -0.9 * c - 0.03 * Math.min(12, hop) }, m = (a, z) => z + (a - z) * r
+        return { knee: [m(g.knee[0], S.knee[0]), m(g.knee[1], S.knee[1])], foot: [m(g.foot[0], S.foot[0]), m(g.foot[1], S.foot[1])], toe: m(g.toe, S.toe) } })
+    const slant = 0.24 * r + Math.sin(p.lean * Math.PI / 180), up = hip - 40 + hop, G = (u, v) => [x + dir * u * k, y - (v + hop + (low - 39 + air) * r) * k], P = (u, v) => [x + dir * (u + slant * (v - 40)) * k, y - (v + up) * k], L = (u, v) => [x + dir * u * k, y - (hip + hop + v) * k]
+    const fill = (Q, col, path) => { ctx.fillStyle = lifeRgb(col); lifePath(ctx, Q, path) }, sw = r * Math.sin(2 * Math.PI * ph + 0.5), pant = tint(o, CREAM), coat = tint(o, INDIGO)
+    if (r > 0.25) kick(ctx, x - dir * 8 * k, o, 12, 80 * r, 26 * r, 19 * r)
+    return lit(ctx, x, o, () => {
+        const leg = (g, col) => { limb(ctx, L, [[0, 1], g.knee, g.foot], 10, 5.5, k, col); const c = Math.cos(g.toe), n = Math.sin(g.toe); stroke(ctx, L, [[g.foot[0], g.foot[1]], [g.foot[0] + 6.5 * c, g.foot[1] + 6.5 * n]], 4.4 * k, o.dark) }
+        // an arm from the shoulder to the hand, the elbow hanging
+        const arm = (su, h, z, col) => { const s = P(su, 63), w = G(h[0], h[1]), dx = w[0] - s[0], dy = w[1] - s[1], d = Math.max(1, Math.hypot(dx, dy)), b = Math.sqrt(Math.max(0, 225 * k * k - d * d / 4)), t = dx * dir >= 0 ? 1 : -1, E = [s[0] + dx / 2 - dir * t * dy / d * b, s[1] + dy / 2 + dir * t * dx / d * b], q = (a, c) => [a, c]; limb(ctx, q, [s, E, w], 6.4 * k, 4.6 * k, 1, col); disc(ctx, q, w[0], w[1], z * k, o.dark) }
+        const sign = () => {
+            stroke(ctx, G, [foot, board], 3.4 * k, tint(o, [120, 84, 54])); const c = G(board[0], board[1]), q = Math.cos(p.spin * Math.PI / 180); ctx.save(); ctx.translate(c[0], c[1]); ctx.rotate(dir * p.tilt * Math.PI / 180)
+            const wide = Math.max(0.05, Math.abs(q)), B = (u, v) => [u * wide * k, -v * k]; fill(B, tint(o, HOT), [[-47, 17], [47, 18], [46, -17], [-46.5, -18], [-47, 17]]); fill(B, tint(o, q < 0 ? CLAY : SALT), [[-43.5, 13.5], [43.5, 14.5], [42.5, -13.5], [-43, -14.5], [-43.5, 13.5]])
+            if (q > 0) [..."UPDATE"].forEach((l, i) => { for (const s of LETTERS[l]) stroke(ctx, (u, v) => B(u - 37 + i * 13, v - 7.5), s, 3.3 * k, o.dark) }); ctx.restore() }
+        arm(-3, hands[1], p.fist > 0 ? 0 : 3, lifeMix(coat, o.dark, 0.35)); leg(legs[0], lifeMix(pant, o.dark, 0.4)); leg(legs[1], pant)
+        const wind = -4 * r - 3 * Math.abs(sw); fill(P, coat, [[-6, 67], [-9, 58, -8, 48, -9, 42], [-10, 38, -10 + wind, 34, -10 + wind, 30], [-3, 27, 5, 28, 9, 31], [10, 40, 9, 58, 6, 67], [3, 71, -3, 71, -6, 67]])
+        stroke(ctx, P, [[-8, 45], [0, 43], [8.6, 45]], 4.6 * k, tint(o, HOT)); fill(P, tint(o, HOT), [[-7, 46], [-13 + wind, 42, -14 + 2 * wind, 38, -17 + 2 * wind, 33], [-13 + wind, 33, -8 + wind, 38, -6, 43], [-6, 44, -6, 45, -7, 46]])
+        const h = p.look; disc(ctx, P, 2 + h, 77, 5.4 * k, o.dark); fill(P, tint(o, OCHRE), [[-6 + h, 78], [-7 + h, 85, -3 + h, 89, 2 + h, 88.5], [8 + h, 88, 10 + h, 83, 8 + h, 79], [4 + h, 81.5, -2 + h, 81, -6 + h, 78]]); fill(P, tint(o, OCHRE), [[-5 + h, 81], [-11 + h + wind, 78, -12 + h + wind, 72, -14 + h + 2 * wind, 67], [-9 + h + wind, 68, -5 + h, 73, -3 + h, 79], [-4 + h, 80, -4 + h, 81, -5 + h, 81]])
+        sign(); arm(3, hands[0], 3, coat)
+        if (hands[1][1] > 70 || p.bw > 0.5) arm(-3, hands[1], 3, coat)      // over the pole, or in front of the face
+        if (p.fist > 0) { const w = hands[1], z = 3 + 2.4 * p.fist; arm(-3, w, z, coat); if (p.fist > 0.6 && !FLAT) for (const q of [-1, 1]) { const a = G(w[0], w[1]); ctx.strokeStyle = lifeRgb(o.dark); ctx.lineWidth = 2 * k; for (const n of [0.35, -0.35]) { ctx.beginPath(); ctx.arc(a[0], a[1], (z + 5) * k, (q > 0 ? 0 : Math.PI) + n - 0.22, (q > 0 ? 0 : Math.PI) + n + 0.22); ctx.stroke() } } }
+    })
+}
 // what is after him. Two marks on the stone, half a turn apart: they show it rolling
 function paintBoulder(ctx, x, o, walked) {
     const k = o.k, r = 58, y = o.ground(x) - (r - 2) * k, a = walked / (r * k), S = tint(o, [150, 112, 84]), P = (u, v) => [x + o.dir * (u * Math.cos(a) + v * Math.sin(a)) * k, y - (-u * Math.sin(a) + v * Math.cos(a)) * k]

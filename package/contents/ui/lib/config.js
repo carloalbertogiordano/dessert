@@ -9,7 +9,7 @@ const SKY = ["clouds", "shooting_stars", "comets", "eclipses", "storks", "vultur
 
 function all(names) { const o = {}; for (const k of names) o[k] = true; return o }
 function defaults() {
-    return { birthday: "", place: "auto", caravan_size: "normal",
+    return { birthday: "", place: "auto", caravan_size: "normal", check_updates: true,
              rest: { when_covered: true, see_through: "", on_battery: "saver" },
              frequency: { encounter_every: 7, rare_every_hours: 3, same_rare_after_days: 3 },
              calendar: { magi: true, birthday: true },

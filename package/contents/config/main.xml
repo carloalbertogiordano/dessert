@@ -16,6 +16,8 @@
     <entry name="OasisStart" type="Double"><default>0</default></entry>
     <entry name="Seen" type="String"><default></default></entry>
     <entry name="Relic" type="String"><default></default></entry>
+    <!-- when the published version was last read (ms since 1970), which it was, when the boy with the sign last came -->
+    <entry name="Update" type="String"><default></default></entry>
     <entry name="ShowEvent" type="String"><default></default></entry>
     <!-- "cloud%,wind km/h,wind from deg,rain 0/1"; empty = live weather -->
     <entry name="WeatherOverride" type="String"><default></default></entry>

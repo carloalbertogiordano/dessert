@@ -250,12 +250,12 @@ Item {
     property real clock: 0
     readonly property bool birds: storks.busy || vulture.visible
     // three clocks that know nothing of each other: caravans and scenes, birds, small animals. They only meet on the sand
-    readonly property bool taken: show.on || caravan.visible && caravan.walking
-    readonly property bool stage: show.on || caravan.visible && caravan.walking || camp.visible || shimmer.visible || windy || storks.flying || fennec.on || ships.on || worm.on
+    readonly property bool taken: show.on || herald.on || caravan.visible && caravan.walking
+    readonly property bool stage: show.on || caravan.visible && caravan.walking || camp.visible || shimmer.visible || windy || storks.flying || fennec.on || ships.on || worm.on || herald.on
     // where on the screen those on plane p have their feet
     function folk(p) {
         if (show.on) return show.plane === p ? show.cast.filter(a => !a.hide && a.c).reduce((L, a) => { let x = show.at + a.x * show.k; return L.concat(a.c.units.map(u => x -= a.dir * u.gap * show.k)) }, []) : []
-        return caravan.plane === p && caravan.visible && caravan.walking ? caravan.under(-1e9, 1e9) : []
+        return caravan.plane === p && caravan.visible && caravan.walking ? caravan.under(-1e9, 1e9) : p === 3 && herald.on ? [herald.px] : []
     }
     readonly property bool windy: root.cfg.animations.blowing_sand && !root.calm && root.wind > 16 && root.field.layers.length > 0
     Timer {
@@ -270,7 +270,7 @@ Item {
     }
 
     // under a window caravan and scenes keep their pace, one step a second and legs at rest: uncovered, it is where it should be
-    Timer { interval: 1000; repeat: true; running: root.asleep && !root.frozen; onTriggered: { for (let i = 0; i < 4 && show.on; i++) show.advance(0.25 * show.tempo); caravan.advance(1) } }
+    Timer { interval: 1000; repeat: true; running: root.asleep && !root.frozen; onTriggered: { for (let i = 0; i < 4 && show.on; i++) show.advance(0.25 * show.tempo); caravan.advance(1); if (herald.on) herald.step(1) } }
 
     // ---- living things (lib/life.js): painted once, then moved and bent by the GPU (shaders/, compiled with qsb) ----
     readonly property real lifeK: Life.lifeScale(height)
@@ -408,6 +408,7 @@ Item {
     Item { id: frontLight; anchors.fill: parent }
     Bugs { id: bugs }
     Item { id: frontStage; anchors.fill: parent }
+    Herald { id: herald }
     Plumes { from: 4; to: 5 }
     Saltation { id: saltation }
 

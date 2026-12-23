@@ -91,6 +91,15 @@ assert.equal(C.crowd(C.defaults(), "full"), 1); assert(C.crowd(C.defaults(), "sa
 for (const [W, H] of [[2560, 1440], [1366, 768]]) for (let m = -9; m < 30; m += 1.3) { const f = D.makeDunes(W, H, m, Math.abs(m)), t = f.layers.map(l => Math.min(...l.ys) / H)
     assert(Math.min(...t.slice(0, 4)) > 0.53 && t[4] > 0.62, "a dune is cut at the top"); for (const [a, b] of D.strips(f, H)) assert(b > a && b - a < 0.6, "strip") }
 // small lives: nobody appears in sight, nobody stays for ever, and the fennec keeps away from people
+// the boy with the sign: only a newer, well-formed version calls him; he never jumps, holds what he says he holds, and starts and ends out of sight
+{ const N = lib("herald.js", "VERSION,published,newer,plan,pose,hands"), meta = v => JSON.stringify({ KPlugin: { Version: v } })
+    assert.equal(N.published(fs.readFileSync(new URL("../package/metadata.json", import.meta.url), "utf8")), N.VERSION, "herald.js and metadata.json disagree on the version")
+    assert(N.newer("1.10", "1.9") && N.newer("2", "1.9.9") && N.newer("1.1.1", "1.1")); assert(!N.newer("1.9", "1.10") && !N.newer("1.1", "1.1.0") && !N.newer("", "1.1") && !N.newer("x", "1.1") && !N.newer("9", ""))
+    for (const bad of ["", "404: Not Found", "null", "[]", "{}", meta(2), meta(null), meta(["2"]), meta("2.0-rc1"), meta("v2"), meta("2..1"), meta("2.0\n"), meta(" 2"), meta("99999"), meta("1.2.3.4.5"), meta("<b>2</b>")]) assert.equal(N.published(bad), "", bad)
+    const p = N.plan(-160, 900, 2293), dt = 0.02; let was = null; assert(N.pose(p, 0).x < -150 && N.pose(p, p.long).x > 2290 && Math.abs(N.pose(p, p.halt).x - 900) < 1e-6)
+    for (let t = 0; t <= p.long; t += dt) { const o = N.pose(p, t), h = N.hands(o); assert(o.x >= (was?.o.x ?? -200) - 1e-9, "goes back")
+        for (const [n, w] of [["a", o.aw], ["b", o.bw]]) if (w === 1) { const q = h[n === "a" ? 0 : 1]; assert(Math.hypot(q[0] - 23 * Math.sin(o.lean * Math.PI / 180), q[1] - 63 + o.crouch * (1 - o.run)) < 30.5, `hand ${n} off the pole at ${(t - p.halt).toFixed(2)}`) }
+        if (was) { assert(o.x - was.o.x < 4 && Math.abs(o.cu - was.o.cu) < 3 && Math.abs(o.cv - was.o.cv) < 8 && Math.abs(o.hop - was.o.hop) < 4.5, "jumps at " + t); h.forEach((q, i) => assert(Math.hypot(q[0] - was.h[i][0], q[1] - was.h[i][1]) < 9, `hand ${i} jumps at ${(t - p.halt).toFixed(2)}`)) } was = { o: o, h: h } } }
 { const N = lib("wild.js", "bugPath,bugAt,bugNew,bugStep,foxNew,foxStep,dive"), A = lib("caravans.js", "actor,little,pace"); let seed = 5; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, W = 2560, H = 1440
     for (let i = 0; i < 40; i++) for (const kind of ["scarab", "ants", "scorpion", "hopper"]) { const p = N.bugPath(W, H, () => H * 0.75, rnd), b = N.bugNew(kind, p, 1.15, rnd); assert(N.bugAt(p, 0)[1] > H && N.bugAt(p, p.len)[1] > H, "an insect appears in sight"); let t = 0; while (N.bugStep(b, 0.08, i % 3 ? 1e9 : 60, rnd)) { assert((t += 0.08) < 900, kind + " never leaves"); assert(N.bugAt(p, b.s)[1] > H * 0.75) } }
     assert.equal(N.bugPath(W, H, () => H * 0.99, rnd), null)
