@@ -136,6 +136,8 @@ Item {
             if (a === "oasis") { root.oasisTry = b === undefined || b === "" ? -1 : Number(b); root.oasisPlane = root.oasisTry < 0 ? Dunes.poolPlane(root.oasisSince) : c === undefined ? Math.floor(Math.random() * 3) : Math.max(0, Dunes.planeNamed(c)); return }
             if (a === "magi") { root.magiTry = b === undefined || b === "" ? -1 : Number(b); return }
             if (a === "storks") { if (!storks.flying) storks.start(true); return }
+            if (a === "meteor") { meteor.launch(); return }
+            if (a === "comet") { comet.asked = b !== "off"; return }
             if (a === "worm") { worm.start(); return }
             if (a === "ship") { ships.start(b); return }
             if (a === "insects") { bugs.start(); bugs.start(); return }

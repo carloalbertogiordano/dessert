@@ -27,6 +27,7 @@ calendar:
 animations:
   clouds: true             # follow the real cloud cover
   shooting_stars: true     # more of them on the nights of the real showers
+  comets: true             # some nights, every month or two
   eclipses: true           # of the Moon, when they really happen
   storks: true
   vulture: true

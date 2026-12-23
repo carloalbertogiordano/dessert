@@ -93,4 +93,9 @@ for (const [W, H] of [[2560, 1440], [1366, 768]]) for (let m = -9; m < 30; m += 
     for (let i = 0; i < 60; i++) { const R = 4900, f = N.foxNew(0, R, rnd), a = { c: A.little(), x: f.x, dir: f.dir, walked: 0, v: 40, go: 1, quick: 5 }; assert(a.x < -60 || a.x > R + 60); let t = 0, man = i % 2 ? -200 : -1e6, was = a.x
         while (N.foxStep(f, a, 0.05, [man], 0, R, A.pace(), A.actor, rnd)) { man += A.pace() * 0.05; assert((t += 0.05) < 900, "the fennec never leaves"); assert(Math.abs(a.x - was) < 14); was = a.x; if (i % 2 && a.x > 0) assert(Math.abs(a.x - man) > 60, "walks into people") } }
     assert.deepEqual(N.dive([0, 0], [10, 20], 0), [0, 0]); assert.deepEqual(N.dive([0, 0], [10, 20], 1), [10, 20]) }
+// a comet comes for eight nights in a row, is up at midnight, does not move within the night, and its tail points away from the sun
+{ const S = lib("stars.js", "comet,tail,altAz,lst"), N = []; for (let d = 0; d < 400; d++) { const at = h => new Date(Date.UTC(2026, 0, 1 + d, h)), c = S.comet(at(23), 12); N.push(c ? 1 : 0); if (!c) continue
+        assert.deepEqual(c, S.comet(at(28), 12)); const [alt, az] = S.altAz(c.ra, c.dec, S.lst(at(23), 12), 42); assert(alt > 25 && az > 90 && az < 270, "the comet is not in sight") }
+    const runs = N.join("").split("0").filter(x => x).map(x => x.length); assert(runs.length > 7 && runs.slice(1, -1).every(n => n % 8 === 0), "nights of the comet " + runs); assert(S.comet(new Date(), 12, true))
+    assert(Math.abs(S.tail(30, 180, -20, 180) + Math.PI / 2) < 1e-6, "sun below: tail up"); assert(Math.abs(S.tail(5, 180, 0, 260)) > 2.5, "sun on the right: tail to the left") }
 console.log("ok")

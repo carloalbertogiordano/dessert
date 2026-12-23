@@ -18,6 +18,8 @@ Item {
     readonly property var m: kinds[kind]
     readonly property real k: root.height * 0.00036 * m.size
     readonly property real py: y0 + climb * (px / root.width - 0.5)
+    readonly property bool lit: glowK > 0.2                 // they have their lights on: everybody can see them
+    readonly property real glowK: on ? root.nightness : 0
     readonly property bool low: on && kind === "thopter"
     function start(what) {
         if (on) return
@@ -25,6 +27,7 @@ Item {
         px = dir > 0 ? -m.w * k / 2 : root.width + m.w * k / 2; y0 = root.height * (kind === "thopter" ? 0.36 + 0.08 * Math.random() : 0.1 + 0.2 * Math.random()); climb = root.height * (Math.random() - 0.5) * (kind === "scout" ? 0.12 : 0.04); on = true
     }
     Timer { running: ships.ok && !ships.on; repeat: true; interval: 3000; onTriggered: if ((ships.next -= 3) < 0) { ships.next = 480 + 720 * Math.random(); ships.start() } }
+    Glow { px: ships.px + ({ carrier: -20, scout: 0, thopter: 20 })[ships.kind] * ships.dir * ships.k; py: ships.py; ground: root.skyline(root.clamp(px, 0, root.width), 2); strength: ships.glowK * (hull.ready ? 1 : 0); hue: ({ carrier: "#FFC68A", scout: "#B4DCFF", thopter: "#FFE2B0" })[ships.kind]; reach: root.height * (ships.kind === "carrier" ? 0.3 : 0.24) }
     Baked {
         id: hull
         readonly property real q: ships.k * 1.5

@@ -129,14 +129,14 @@ From 24 December to 6 January the three kings cross the desert by night, a littl
 
 ![An oasis](docs/oasis.jpg)
 
-- **Sun, Moon and stars** are where they are in your sky, with the Moon's real phase. Shooting stars multiply on the nights of the real meteor showers.
+- **Sun, Moon and stars** are where they are in your sky, with the Moon's real phase. Shooting stars multiply on the nights of the real meteor showers. Every month or two a comet stays for eight nights, its tail always away from the sun.
 - **Clouds, wind and rain** follow the weather at your place, in its own time zone.
 - **The dunes** move with the real wind, day after day. Strong wind lifts the sand.
 - **An oasis** is born after a day of real heavy rain, and dries up in about 40 days. It may lie far away, along the middle dunes or nearer. While there is water, more caravans come that way, and whoever passes beside it stops to drink.
 - **Storks, a vulture, dust devils, heat shimmer** and, at night, a camp around the fire.
 - **Small lives.** Beetles, ants, grasshoppers and scorpions on the sand in front, and a fennec by itself. Caravans, birds and small animals each keep their own time, and they notice each other: the fennec runs from people, storks come down to drink at the oasis and leave when a caravan gets there, the medjay's eagle dives on a fennec, grasshoppers jump away, and whoever walks on the great dune sends the sand sliding down.
 - **A great worm**, rare and always beyond the farthest dunes. It listens for the people of the deep desert, however uneven their step; when it comes out the storks leave, the fennec bolts and the sand slides.
-- **Somebody else's traffic.** A freighter, a small fast ship, a flyer with the wings of an insect, with their lights on at night. When the flyer goes over a caravan, everybody stops to look.
+- **Somebody else's traffic.** A freighter, a small fast ship, a flyer with the wings of an insect, with their lights on at night, and the sand below them lit up. When the flyer goes over a caravan, everybody stops to look.
 - **The visitors**, on some clear nights: they borrow a shepherd's goat, have a look at it, and put it back.
 
 ## Install

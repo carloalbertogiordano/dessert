@@ -223,6 +223,7 @@ Item {
     function starY(alt) { return horizonY * (1 - alt / 90) }
     StarField { id: stars }
 
+    Comet { id: comet }
     Meteors { id: meteor }
 
     // Maps a horizontal position (azimuth) and altitude to screen coordinates
@@ -338,6 +339,7 @@ Item {
     DuneMap { id: backMap; from: 0; to: 4; share: 0.53 }
     DuneMap { id: frontMap; from: 4; to: 5; share: 0.62; through: Qt.resolvedUrl("shaders/ripples.frag.qsb") }
     Skin { map: backMap }
+    Item { id: lightStage; anchors.fill: parent }      // light of the ships on the sand (parts/Glow.qml)
     readonly property real localHour: { const d = root.there(root.when()); return d.getUTCHours() + d.getUTCMinutes() / 60 }
 
     Item { id: midStage; anchors.fill: parent }
@@ -403,6 +405,7 @@ Item {
         onPaint: { const ctx = getContext("2d"); ctx.reset(); ctx.translate(0, -y); Dunes.paintDunes(ctx, width, root.height, root.field, root.duneOpts(), 4, 5) }
     }
     Skin { map: frontMap; front: 1 }
+    Item { id: frontLight; anchors.fill: parent }
     Bugs { id: bugs }
     Item { id: frontStage; anchors.fill: parent }
     Plumes { from: 4; to: 5 }
