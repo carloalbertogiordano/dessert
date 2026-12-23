@@ -180,7 +180,7 @@ dessert lockscreen           # optional: on the lock screen too
 
 ### The theme
 
-`--theme` adds what is in [`theme/`](theme) and switches to it:
+This one is for Plasma; [GNOME has its own](gnome/README.md#the-theme). `--theme` adds what is in [`theme/`](theme) and switches to it:
 
 - **Meatloaf Dark**, the colours of windows and applications, and panels to match
 - a splash screen with dawn over the dunes
@@ -255,7 +255,7 @@ The three kings and your birthday are kept in `slow` and `saver`.
 
 ## Development
 
-`tests/theme.sh` installs and removes the theme in an empty home. `node tests/test.mjs` checks the settings, the calendar, the eclipses, that every animal exists, that no actor ever jumps and a few rules of the drawing. `python3 tests/render.py` (needs PySide6) plays every scene and every caravan off screen, by day and by night, and fails at the first QML warning. `Scene.qml` holds the settings, the weather and the clock, `parts/` what is seen, `lib/` how it is painted. After changing a shader: `qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o X.frag.qsb X.frag`. The cave is sculpted in `tools/cave` (PyTorch) and drawn from `images/cave.png`.
+`tests/theme.sh` and `tests/theme-gnome.sh` install and remove the themes in an empty home. `node tests/test.mjs` checks the settings, the calendar, the eclipses, that every animal exists, that no actor ever jumps and a few rules of the drawing. `python3 tests/render.py` (needs PySide6) plays every scene and every caravan off screen, by day and by night, and fails at the first QML warning. `Scene.qml` holds the settings, the weather and the clock, `parts/` what is seen, `lib/` how it is painted. After changing a shader: `qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o X.frag.qsb X.frag`. The cave is sculpted in `tools/cave` (PyTorch) and drawn from `images/cave.png`.
 
 How the figures are drawn, and the rules for adding one: [docs/DRAWING.md](docs/DRAWING.md).
 

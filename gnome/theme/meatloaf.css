@@ -1,0 +1,18 @@
+/* Meatloaf Dark for libadwaita: the same colours as theme/color-schemes/MeatloafDark.colors */
+:root {
+    --window-bg-color: #2C1810;            --window-fg-color: #E8D5B7;
+    --view-bg-color: #1A0E08;              --view-fg-color: #E8D5B7;
+    --headerbar-bg-color: #3D2314;         --headerbar-fg-color: #F5EDD8;
+    --headerbar-backdrop-color: #2C1810;
+    --sidebar-bg-color: #331D12;           --sidebar-fg-color: #E8D5B7;
+    --sidebar-backdrop-color: #2C1810;
+    --secondary-sidebar-bg-color: #2C1810; --secondary-sidebar-fg-color: #E8D5B7;
+    --secondary-sidebar-backdrop-color: #2C1810;
+    --card-bg-color: #3D2314;              --card-fg-color: #E8D5B7;
+    --dialog-bg-color: #331D12;            --dialog-fg-color: #E8D5B7;
+    --popover-bg-color: #3D2314;           --popover-fg-color: #E8D5B7;
+    --overview-bg-color: #1A0E08;          --overview-fg-color: #E8D5B7;
+    --thumbnail-bg-color: #3D2314;         --thumbnail-fg-color: #E8D5B7;
+    --accent-bg-color: #B8753A;            --accent-fg-color: #1A0E08;
+    --accent-color: #E3A96A;
+}

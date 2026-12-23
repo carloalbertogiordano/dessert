@@ -11,7 +11,7 @@ Needs GNOME 50 on Wayland, and PySide6 with QtQuick and Qt's Wayland support. On
 ```sh
 git clone -b gnome https://github.com/carloalbertogiordano/dessert
 cd dessert
-gnome/install.sh             # also updates
+gnome/install.sh             # also updates; --theme adds the colours below
 ```
 
 Log out and in again, then:
@@ -24,12 +24,24 @@ If something goes wrong, `gnome-extensions disable dessert@carloalbertogiordano.
 
 The settings and `dessert show` work as [in the main README](../README.md#settings). `dessert set-wallpaper`, `reload` and `lockscreen` are only for Plasma.
 
+## The theme
+
+`gnome/install.sh --theme` also puts the desktop in the colours of the desert, like [the one for Plasma](../README.md#the-theme):
+
+- dark style, orange accent and the Meatloaf Dark colours in libadwaita applications, from the next time they are opened. Older GTK 3 applications and most Flatpaks keep their own colours
+- Ptyxis, the terminal, in the same colours and 75% transparent. Open it once before you install, so that it has a profile to change
+
+A maximised terminal still puts the desert at rest: `see_through` works only on Plasma. There is no splash screen, panel or system monitor here.
+
+To change a colour, edit `gnome/theme/` and run it again. `gnome/theme.sh --uninstall` removes only the theme and goes back to what you had.
+
 ## What to expect
 
 | | |
 |---|---|
 | Tried, in the container | one and two monitors, 150% scale, overview, right-click menu of the desktop, `dessert show`, rest under a maximised window, saving on battery, restart after a crash, disabling, uninstalling |
-| Never tried | a real session, suspend and resume, plugging and unplugging monitors, NVIDIA and AMD cards, finding the position by WiFi, extensions that put icons on the desktop (the desert may cover them) |
+| Tried, on a virtual screen | the theme: a libadwaita window, the colours and transparency of Ptyxis, going back |
+| Never tried | a real session (the theme neither), suspend and resume, plugging and unplugging monitors, NVIDIA and AMD cards, finding the position by WiFi, extensions that put icons on the desktop (the desert may cover them) |
 | Missing | the lock screen keeps the normal GNOME wallpaper |
 
 ## Report a bug
