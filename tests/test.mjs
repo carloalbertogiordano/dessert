@@ -4,7 +4,7 @@ const ui = new URL("../package/contents/ui/", import.meta.url)
 const read = f => fs.readFileSync(new URL("lib/" + f, ui), "utf8").replace(".pragma library", "")
 const names = s => [...s.matchAll(/^(?:function|const) (\w+)/gm)].map(m => m[1]).concat([...s.matchAll(/, ([A-Z]+) = /g)].map(m => m[1]))
 const lib = (f, want) => new Function(read(f).replace(/^\.import "(.*)" as (\w+)$/gm, (_, g, as) => `const ${as} = (() => { ${read(g)}; return { ${names(read(g))} } })()`) + `;return {${want}}`)()
-const C = lib("config.js", "defaults,crowd,parse,dayMonth,coords,wants,CARAVANS,ENCOUNTERS,RARE"), T = lib("caravans.js", "groups,scenes,oasisStart,magiNight,feast,BEASTS,cast,sheetFrame,merchants,poseOf,begin,run,gone,bounds,swing,LOADS,accents,sized,halt,close,waterline"), S = lib("sky.js", "eclipse"), D = lib("dunes.js", "makeDunes,findBasin,poolPlane,planes,planeNamed,pickPlane")
+const C = lib("config.js", "defaults,crowd,parse,dayMonth,coords,wants,CARAVANS,ENCOUNTERS,RARE"), T = lib("caravans.js", "groups,scenes,oasisStart,magiNight,feast,BEASTS,cast,sheetFrame,merchants,poseOf,begin,run,gone,bounds,swing,LOADS,accents,sized,halt,close"), S = lib("sky.js", "eclipse"), D = lib("dunes.js", "makeDunes,findBasin,poolPlane,planes,planeNamed,pickPlane,strips")
 const example = C.parse(fs.readFileSync(new URL("../config.example.yaml", import.meta.url), "utf8"))
 assert.deepEqual(example.notes, []); assert.deepEqual(example.cfg, C.defaults(), "the example file shows the defaults")
 const r = C.parse('birthday: 1990-05-14   # me\nplace: "Lucca"\nrare:\n  duel: no\nfrequency:\n  encounter_every: 0\n  rare_every_hours: 1.5\nnonsense: 3\nrest:\n  on_battery: fast\nbroken line\n')
@@ -83,4 +83,7 @@ for (const g of T.groups().concat(T.feast("birthday"))) for (const q of [0.4, 0.
 assert(T.sized(T.groups().find(g => g.id === "army"), 1.4).units.length > T.sized(T.groups().find(g => g.id === "army"), 0.6).units.length + 4)
 assert.equal(C.parse("rest:\n  see_through: \"konsole, kitty\"\n").cfg.rest.see_through, "konsole, kitty")
 assert.equal(C.crowd(C.defaults(), "full"), 1); assert(C.crowd(C.defaults(), "saver") < 0.7); assert(C.crowd(C.parse("caravan_size: large\n").cfg, "full") > 1.3); assert.equal(C.parse("caravan_size: huge\n").cfg.caravan_size, "normal")
+// the canvases of the dunes begin just above them (Scene.qml: 0.5 and 0.6; the maps: 0.53 and 0.62), and every chain has a strip for its cloud shadows
+for (const [W, H] of [[2560, 1440], [1366, 768]]) for (let m = -9; m < 30; m += 1.3) { const f = D.makeDunes(W, H, m, Math.abs(m)), t = f.layers.map(l => Math.min(...l.ys) / H)
+    assert(Math.min(...t.slice(0, 4)) > 0.53 && t[4] > 0.62, "a dune is cut at the top"); for (const [a, b] of D.strips(f, H)) assert(b > a && b - a < 0.6, "strip") }
 console.log("ok")

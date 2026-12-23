@@ -28,7 +28,6 @@ Item {
     property rect board: Qt.rect(0, 0, 0, 0)       // the part of the screen the props need, beat by beat
     // the scripts are written at a true pace: played a little faster, to go with the caravans. The halt has its haste already
     readonly property real tempo: !ev || ev.id === "halt" || ev.id === "flying_carpet" ? 1 : plane === 2 ? 1.2 : 1.4
-    readonly property alias company: company
     property bool basin: false                     // whoever plays stands beside water (parts/Pool.qml)
     property var pond: null                        // the life of a lake that is there only for the scene
     property bool soft: false                      // there is no lake here: one rises for the scene, and dries up after it
@@ -153,21 +152,17 @@ Item {
     }
     Image { id: caveTex; source: show.cave ? "../images/cave.png" : ""; visible: false; smooth: true }
     Cave {}
-    Pool { visible: show.soft; plane: show.plane; life: show.soft ? show.pond : null; spot: show.spot; flat: show.flat; r: show.r; changing: life !== null && life.water < 1 }
+    Pool { id: lake; visible: show.soft; plane: show.plane; life: show.soft ? show.pond : null; spot: show.spot; flat: show.flat; r: show.r; changing: life !== null && life.water < 1 }
     Board { id: back; plane: show.cast.length ? "back" : "" }
-    Item {
-        id: company
-        anchors.fill: parent
-        Repeater {
-            id: troops
-            model: show.cast.length
-            Troop {
-                plane: show.plane
-                required property int index
-                crew: show.cast[index]?.c ?? null; sheeted: false; steady: false; visible: false
-                ground: X => show.r > 0 ? show.levelled(X, show.spot, show.flat, show.r, show.plane) : root.skyline(X, show.plane)
-                wind: root.wind + 45 * show.storm
-            }
+    Repeater {
+        id: troops
+        model: show.cast.length
+        Troop {
+            plane: show.plane; pool: !show.basin ? null : show.soft ? lake : oasis
+            required property int index
+            crew: show.cast[index]?.c ?? null; sheeted: false; steady: false; visible: false
+            ground: X => show.r > 0 ? show.levelled(X, show.spot, show.flat, show.r, show.plane) : root.skyline(X, show.plane)
+            wind: root.wind + 45 * show.storm
         }
     }
     Board { id: front; plane: "front"; idle: !show.cast.length }

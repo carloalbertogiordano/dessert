@@ -232,7 +232,10 @@ function findBasin(W, field, k, near, plane) {
     const face = (x, y) => { let j = field.layers.length - 1; while (j >= 0 && field.layers[j].crestAt(x) > y) j--; return j < 0 ? -1 : j > 3 ? 900 : j * 100 + 1 + slips[j].findIndex(P => x >= P.lo && x <= P.hi && within(P, x, y)) }
     const crest = x => own >= 0 ? field.layers[own].crestAt(x) : Math.min(field.layers[2].crestAt(x), field.layers[3].crestAt(x))
     let best = null, most = -1e9
-    for (let x = W * 0.16; x < W * 0.86; x += 8) for (let r = 370; r >= 150; r -= 20) {
+    // from the likeliest place outwards: most of the others are then ruled out at once
+    const xs = [], mid = near === null ? W * 0.5 : near; for (let x = W * 0.16; x < W * 0.86; x += 8) xs.push(x)
+    xs.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))
+    for (const x of xs) for (let r = 370; r >= 150; r -= 20) {
         const R = r * k, top = Math.min(r, 340) - (near === null ? 0.12 * Math.abs(x - W * 0.5) / k : 1.5 * Math.abs(x - near) / k); if (top <= most) continue
         let low = 0, high = 1e9
         for (let i = -12; i <= 12 && top - 0.9 * (low - high) / k > most; i++) { const y = crest(x + i / 12 * R * 1.12); low = Math.max(low, y); high = Math.min(high, y) }

@@ -94,7 +94,7 @@ function turn(o, w) { return o.loop === undefined ? o.t * w : 2 * Math.PI * o.lo
 function tint(o, c) { return bright(c) ? lifeMix(c, o.dark, o.dim * 0.8) : lifeMix([c[0] * 0.74, c[1] * 0.66, c[2] * 0.58], o.dark, 0.08 + 0.7 * o.dim) }
 function stroke(ctx, P, pts, w, col) {
     ctx.strokeStyle = lifeRgb(col); ctx.lineWidth = w; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath()
-    pts.forEach((p, i) => { const q = P(p[0], p[1]); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]) }); ctx.stroke()
+    for (let i = 0; i < pts.length; i++) { const q = P(pts[i][0], pts[i][1]); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]) } ctx.stroke()
 }
 function disc(ctx, P, u, v, r, col) { const q = P(u, v); ctx.fillStyle = lifeRgb(col); ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 6.3); ctx.fill() }
 // a smooth line through the points, and a limb that thins from w0 to w1 along it

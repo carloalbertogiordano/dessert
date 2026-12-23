@@ -2,14 +2,13 @@
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 // A pool and what grows beside it. src holds four bands painted once (lib/caravans.js, paintPond): palms, grass, bed, and where there is water.
-// Here the wind moves the leaves, and the water mirrors them and whoever stands on the far shore
+// Here the wind moves the leaves, and the water mirrors them; whoever stands on the far shore mirrors himself (mirror.frag)
 layout(std140, binding = 0) uniform buf {
     mat4 qt_Matrix; float qt_Opacity;
-    float k; float t; float wind; float axis; float shown; float deep;
+    float k; float t; float wind; float axis; float deep;
     vec2 size; vec4 rows; vec4 tall; vec4 water; vec4 glint;
 } ub;
 layout(binding = 1) uniform sampler2D src;
-layout(binding = 2) uniform sampler2D walkers;
 // rows = where each band starts in src, tall = where it starts in this picture (px); the last one of size.y is the ground line
 vec4 band(float row, float from, float to, vec2 p) { return p.y < from || p.y > to ? vec4(0.0) : texture(src, vec2(p.x / ub.size.x, (row + p.y - from) / ub.deep)); }
 vec4 plants(vec2 p) {
@@ -23,8 +22,7 @@ void main() {
     if (p.y > ub.tall.z) {
         c = band(ub.rows.z, ub.tall.z, ub.size.y, p); float m = band(ub.rows.w, ub.tall.z, ub.size.y, p).r;
         if (m > 0.0) {
-            vec2 q = vec2(p.x, 2.0 * ub.axis - p.y); vec4 r = plants(q);
-            if (ub.shown > 0.0) { vec4 w = texture(walkers, vec2(p.x / ub.size.x, 1.0 - (ub.axis - q.y) / ub.shown)); r = w + r * (1.0 - w.a); }
+            vec4 r = plants(vec2(p.x, 2.0 * ub.axis - p.y));
             c.rgb = c.rgb * (1.0 - 0.5 * m * r.a) + 0.5 * m * r.rgb;
             // light lying on the ripples. water = middle, far shore, half width, depth
             float l = 0.0, thick = max(0.35, 0.65 * ub.k);

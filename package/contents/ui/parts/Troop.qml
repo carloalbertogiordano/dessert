@@ -23,6 +23,7 @@ Item {
     property bool sheeted: true
     property bool steady: true
     property int tick: 0
+    property var pool: null                        // the water they stand beside (parts/Pool.qml)
     signal stir(real dt)
     readonly property var layout: crew ? Tales.cast(crew, 1).units : []
     readonly property var cast: crew ? Tales.cast(crew, pace.v, pace.run) : { sheets: [], units: [] }
@@ -77,6 +78,8 @@ Item {
             readonly property real gl: troop.ground(leaning > 0 ? cx - half : cx)
             readonly property real gr: leaning > 0 ? troop.ground(cx + half) : gl
             readonly property real tilt: leaning > 0 ? Math.atan2(gr - gl, 2 * half) * leaning : 0
+            readonly property alias sprite: sprite
+            readonly property var hand: hand.item
             readonly property var ties: drawn ? hand.item.ties : Tales.sheetTies(s, sprite.frame)
             readonly property int side: pose?.dir ?? troop.dir
             property real yaw: side                // 1 = facing right, -1 = left; turning takes a moment
@@ -131,6 +134,29 @@ Item {
                     }
                     onPainted: if (begun) done = true
                 }
+            }
+        }
+    }
+    // their feet in the water: the same picture once more, upside down
+    Item {
+        parent: troop.pool?.glass ?? troop; visible: troop.visible
+        Repeater {
+            model: troop.pool ? troop.layout : []
+            ShaderEffect {
+                required property int index
+                readonly property var w: { walkers.count; return walkers.itemAt(index) }
+                readonly property var hand: w && w.drawn ? w.hand : null
+                visible: w !== null && w.visible && (hand !== null || w.sprite.visible) && Math.abs(w.x - troop.pool.spot) < (troop.pool.r + 160) * troop.k
+                property var src: hand ?? w?.sprite.src ?? blank
+                property var pool: troop.pool?.picture ?? blank
+                property vector4d cell: hand || !w ? Qt.vector4d(0, 0, 1, 1) : w.sprite.cell
+                readonly property var bands: troop.pool.bands
+                readonly property real skip: bands.rows[3] - bands.tall[2]      // from the scene to the band of the water
+                property vector4d over: Qt.vector4d(x / troop.pool.width, (y + skip) / bands.deep, width / troop.pool.width, height / bands.deep)
+                property real wet: bands.rows[3] / bands.deep
+                width: hand ? hand.width / troop.fine : w ? w.sprite.width : 1; height: hand ? hand.height / troop.fine : w ? w.sprite.height : 1
+                x: w ? w.x + (hand ?? w.sprite).x - troop.pool.x : 0; y: w ? 2 * troop.pool.axis - (w.y + (hand ?? w.sprite).y - troop.pool.y) - height : 0
+                fragmentShader: "../shaders/mirror.frag.qsb"
             }
         }
     }
