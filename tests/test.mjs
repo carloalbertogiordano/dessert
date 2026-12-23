@@ -4,7 +4,7 @@ const ui = new URL("../package/contents/ui/", import.meta.url)
 const read = f => fs.readFileSync(new URL("lib/" + f, ui), "utf8").replace(".pragma library", "")
 const names = s => [...s.matchAll(/^(?:function|const) (\w+)/gm)].map(m => m[1]).concat([...s.matchAll(/, ([A-Z]+) = /g)].map(m => m[1]))
 const lib = (f, want) => new Function(read(f).replace(/^\.import "(.*)" as (\w+)$/gm, (_, g, as) => `const ${as} = (() => { ${read(g)}; return { ${names(read(g))} } })()`) + `;return {${want}}`)()
-const C = lib("config.js", "defaults,parse,dayMonth,coords,wants,CARAVANS,ENCOUNTERS,RARE"), T = lib("caravans.js", "groups,scenes,oasisStart,magiNight,feast,BEASTS,cast,sheetFrame,merchants,poseOf,begin,run,gone,bounds,swing,LOADS,HOT,SALT"), S = lib("sky.js", "eclipse"), D = lib("dunes.js", "makeDunes,findBasin")
+const C = lib("config.js", "defaults,crowd,parse,dayMonth,coords,wants,CARAVANS,ENCOUNTERS,RARE"), T = lib("caravans.js", "groups,scenes,oasisStart,magiNight,feast,BEASTS,cast,sheetFrame,merchants,poseOf,begin,run,gone,bounds,swing,LOADS,accents,sized,halt,close,atPool"), S = lib("sky.js", "eclipse"), D = lib("dunes.js", "makeDunes,findBasin")
 const example = C.parse(fs.readFileSync(new URL("../config.example.yaml", import.meta.url), "utf8"))
 assert.deepEqual(example.notes, []); assert.deepEqual(example.cfg, C.defaults(), "the example file shows the defaults")
 const r = C.parse('birthday: 1990-05-14   # me\nplace: "Lucca"\nrare:\n  duel: no\nfrequency:\n  encounter_every: 0\n  rare_every_hours: 1.5\nnonsense: 3\nrest:\n  on_battery: fast\nbroken line\n')
@@ -34,15 +34,19 @@ for (const [W, H] of [[1366, 768], [1920, 1080], [2560, 1440]]) for (let m = 0, 
     for (let u = -1; u <= 1; u += 0.1) { const X = b.x + u * b.r * k; assert(Math.min(f.layers[2].crestAt(X), f.layers[3].crestAt(X)) < b.y - 2, "the lake stands against the sky") }
     if (was !== null && Math.abs(b.x - was) > W * 0.05) assert(++hops <= 3, "the lake hops"); was = b.x }
 // whatever the width: no actor ever jumps, appears or vanishes in sight, no gesture snaps, and in the end everyone has left
-for (const e of T.scenes()) for (const [left, right] of [[-300, 1900], [-900, 4000], [-2900, 2000]]) { const A = T.begin(e, 1600, left, right), dt = 0.05, was = new Map(); let t = A.from, dark = 0
+const HALTS = T.groups().map(g => Object.assign(T.halt(g), { id: "halt " + g.id }))
+for (const e of T.scenes().concat(HALTS)) for (const [left, right] of [[-300, 1900], [-900, 4000], [-2900, 2000]]) { const A = T.begin(e, 1600, left, right), dt = 0.05, was = new Map(); let t = A.from; const cast = A.length
     const seen = a => !a.hide && a.x > left - 60 && a.x < right + 60, say = (m, a) => `${e.id}, ${left}..${right}: ${a?.c?.id ?? ""} ${m} at ${t.toFixed(1)}`
     A.forEach(a => assert(!(a.c || a.walks) || !seen(a), say("starts in sight", a)))
     for (; !(t > e.long && T.gone(A)); t += dt) { assert(t < e.long + 400, say("never ends"))
-        const p = A.map(a => [a.x, seen(a)]); T.run(e, A, t, dt, 1600); dark = (A.veil || 0) > 0.95 ? 1 : Math.max(0, dark - dt); const b = T.bounds(A); assert(!b || isFinite(b[0] + b[1]), say("props nowhere"))
+        const p = A.map(a => [a.x, seen(a)]); T.run(e, A, t, dt, 1600); const b = T.bounds(A); assert(!b || isFinite(b[0] + b[1]), say("props nowhere"))
         A.forEach((a, i) => { if (!a.c && !a.walks) return; assert(isFinite(a.x), say("is nowhere", a))
-            if (p[i][1] !== seen(a) && !dark && !(a.x < left + 60 || a.x > right - 60)) assert(A.some((o, j) => j !== i && o.c && p[j][1] !== seen(o) && Math.abs(o.x - a.x) < 30) || a.walks, say("appears or vanishes", a))
-            if (p[i][1] && seen(a) && !dark && !(e.id === "raiders" && A.flee === t)) assert(Math.abs(a.x - p[i][0]) < 14, say("jumps", a))
-            if (a.c) a.c.units.forEach((u, n) => { const q = T.poseOf(a, n, u) || {}, k = i + "/" + n, o = was.get(k); was.set(k, seen(a) ? q : undefined); if (o && seen(a) && !dark) for (const m of ["kneel", "lie", "sit", "bow", "neck"]) assert(Math.abs((q[m] || 0) - (o[m] || 0)) < 0.3, say(m + " snaps", a)) }) }) } }
+            if (p[i][1] !== seen(a) && !(a.x < left + 60 || a.x > right - 60)) assert(A.some(o => o !== a && o.cover > 0.97 && Math.abs(o.x - a.x) < 45) || A.some((o, j) => j !== i && o.c && p[j][1] !== seen(o) && Math.abs(o.x - a.x) < 30) || a.walks, say("appears or vanishes", a))
+            if (p[i][1] && seen(a) && !(e.id === "raiders" && A.flee === t)) assert(Math.abs(a.x - p[i][0]) < 14, say("jumps", a))
+            if (a.c) a.c.units.forEach((u, n) => { const q = T.poseOf(a, n, u) || {}, k = i + "/" + n, o = was.get(k); was.set(k, seen(a) ? q : undefined); if (o && seen(a)) for (const m of ["kneel", "lie", "sit", "bow", "neck"]) assert(Math.abs((q[m] || 0) - (o[m] || 0)) < 0.3, say(m + " snaps", a)) }) }) }
+    // then the sand covers what lies there: nothing is left, and nothing goes before it is covered
+    let n = 0; for (let was = A.slice(0, cast).map(a => !!a.hide); T.close(A, n); n += dt) { assert(n < 30); A.slice(0, cast).forEach((a, i) => { if (a.hide && !was[i]) assert(a.prop === "vulture" ? a.away > 300 : A.some(d => d.under && d.under.includes(a) && d.k > 0.97), say("goes in sight", a)); was[i] = !!a.hide }) }
+    assert(!A.some(a => !a.hide && (a.all && a.all.lie > 0.9 || a.prop === "vulture")), say("is left behind")) }
 { let y = 1, n = 0; const u = { t: "person" }; while (y !== -1) { const q = T.swing(y, -1, u, 0.05); assert(q < y); y = q; n++ } assert(n > 8 && n < 14); assert.equal(T.swing(1, -1, { t: "beast", kind: "fennec" }, 0.05), -1) }
 const DAY = 864e5, o = T.oasisStart
 assert.equal(o([[2 * DAY, 16], [9 * DAY, 40]], 0, 15), 9 * DAY); assert.equal(o([[DAY, 3]], 0, 15), 0); assert.equal(o([[30 * DAY, 20]], DAY, 15), DAY); assert.equal(o([[57 * DAY, 20], [60 * DAY, 30]], DAY, 15), 57 * DAY)
@@ -56,11 +60,20 @@ for (const [when, mag] of [["2025-03-14T06:59", 1.18], ["2025-09-07T18:12", 1.36
 }
 assert.equal(S.eclipse(new Date("2026-12-24T01:28Z")), null)      // a full moon without an eclipse
 // docs/DRAWING.md: whoever travels has one accent (two at most, a feast may have more), and nobody walks at even distances
-const same = (a, b) => Array.isArray(a) && a.join() === b.join(), hot = e => !!e && Object.values(e).some(v => same(v, T.HOT))
-const accents = u => [u.e, u.load && u.load.who, u.top && u.top.who].filter(hot).length + [u.load, u.top, u.e && u.e.top].filter(l => l && (l.hot || [T.LOADS.litter, T.LOADS.rugs].includes(l))).length
 for (const c of T.groups()) {
-    const n = c.units.reduce((a, u) => a + accents(u), 0), people = c.units.some(u => ["person", "cart"].includes(u.t) || u.load && u.load.who || u.top && u.top.who), light = c.units.some(u => u.load === T.LOADS.salt || u.e && u.e.lamp)
+    const n = c.units.reduce((a, u) => a + T.accents(u), 0), people = c.units.some(u => ["person", "cart"].includes(u.t) || u.load && u.load.who || u.top && u.top.who), light = c.units.some(u => u.load === T.LOADS.salt || u.e && u.e.lamp)
     if (people && !light) assert.ok(n >= 1, c.id + " has no accent"); if (!["wedding", "royal_procession"].includes(c.id)) assert.ok(n <= 2, c.id + " has " + n + " accents")
     const gaps = c.units.slice(1).map(u => u.gap); if (gaps.length > 3) assert.ok(new Set(gaps).size > 2, c.id + " walks at even distances")
 }
+// at the water everyone who can drink does, whoever they are
+for (const e of HALTS) { const A = T.begin(e, 1600, -1800, 3100), U = A[1].c.units, drank = new Set(); let t = A.from
+    for (; !(t > e.long && T.gone(A)); t += 0.05) { T.run(e, A, t, 0.05, 1600); U.forEach((u, i) => { const q = T.poseOf(A[1], i, u) || {}; if ((q.neck || 0) > 0.6 || (q.kneel || 0) > 0.9) drank.add(i) }) }
+    assert.equal(drank.size, U.filter(u => u.t !== "cart").length, e.id + ": somebody goes thirsty"); assert(t < 700, e.id + " takes " + t) }
+// more or fewer of them: always the leader and the accents, nobody on top of another, no new sheets
+for (const g of T.groups().concat(T.feast("birthday"))) for (const q of [0.4, 0.65, 1, 1.35, 1.6]) { const c = T.sized(g, q), n = u => u.reduce((a, u) => a + T.accents(u), 0)
+    assert.equal(c.units[0], g.units[0]); assert.equal(n(c.units), n(g.units), g.id + " loses its accent"); assert(c.units.every(u => u.gap >= 0 && u.gap < 260)); assert(c.units.length <= 30)
+    assert(q < 1 ? c.units.length <= g.units.length : c.units.length >= g.units.length); if (q === 1) assert.deepEqual(c.units, g.units); assert(T.cast(c, 27).sheets.length <= T.cast(g, 27).sheets.length)
+    c.units.forEach((u, i) => { if (u.t === "cart") assert.equal(c.units[i - 1].kind === "horse" || c.units[i - 1].kind === "grey", true) }) }
+assert(T.sized(T.groups().find(g => g.id === "army"), 1.4).units.length > T.sized(T.groups().find(g => g.id === "army"), 0.6).units.length + 4)
+assert.equal(C.crowd(C.defaults(), "full"), 1); assert(C.crowd(C.defaults(), "saver") < 0.7); assert(C.crowd(C.parse("caravan_size: large\n").cfg, "full") > 1.3); assert.equal(C.parse("caravan_size: huge\n").cfg.caravan_size, "normal")
 console.log("ok")

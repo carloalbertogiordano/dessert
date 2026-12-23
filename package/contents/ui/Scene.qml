@@ -340,7 +340,7 @@ Item {
         id: relic
         readonly property var m: (root.wall.configuration.Relic ?? "").split("|")
         spot: root.width * Number(m[1] || 0)
-        visible: m.length === 3 && root.now.getTime() - Number(m[2]) < 86400000 && !show.on
+        visible: m.length === 3 && root.now.getTime() - Number(m[2]) < 86400000
         props: visible ? [{ prop: m[0] }] : []
     }
 

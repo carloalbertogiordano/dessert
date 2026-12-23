@@ -310,7 +310,7 @@ function paintElephant(ctx, x, o, walked, e, seed) {
     lifePath(ctx, P, [[-60, 74], [-66, 102, -50, 124, -22, 126], [-4, 127, 10, 117, 26, 122], [36, 130, 52, 128, 59, 116], [65, 106, 66, 96, 64, 86], [58, 76, 50, 74, 42, 78], [36, 62, 26, 56, 12, 54], [-12, 49, -32, 52, -46, 56], [-56, 60, -60, 66, -60, 74]])
     leg(-42, 66, 0); leg(20, 66, 0.25)
     const sw = 7 * Math.sin(turn(o, 1.1) + seed * 9) + 4 * Math.sin(2 * Math.PI * phase) * go, tr = []
-    for (let i = 0; i <= 9; i++) { const f = i / 9; tr.push([56 + 13 * Math.sin(f * 2) + sw * f * f, 104 - 90 * f + 6 * f * f * f]) }
+    for (let i = 0; i <= 9; i++) { const f = i / 9; tr.push([56 + 13 * Math.sin(f * 2) + sw * f * f, 104 - 90 * f + 6 * f * f * f - 15 * (o.neck || 0) * f * f]) }
     limb(ctx, P, tr, 16, 5, k, col)
     if (!e.young) limb(ctx, P, [[56, 82], [65, 73], [77, 71], [88, 78]], 4.6, 1.6, k, tint(o, SUN))
     const fan = 5 * Math.sin(turn(o, 1.6) + seed * 5)
@@ -331,9 +331,10 @@ function paintOstrich(ctx, x, o, walked, e, seed) {
         lifeLeg(ctx, P(-1, 54), [fx, g(fx) - (st ? 0 : 17 * Math.sin(Math.PI * m) * go) * k], 29 * k, 31 * k, -dir, 5, k) }
     ctx.fillStyle = lifeRgb(lifeMix(skin, o.dark, 0.4)); leg(0.5); ctx.fillStyle = lifeRgb(skin); leg(0)
     const nk = 3 * Math.sin(4 * Math.PI * phase + 1) * go, look = 3 * Math.sin(turn(o, 0.8) + seed * 9)
-    const N = [[17, 68], [27, 76], [28 + nk * 0.5, 92], [26 + nk + look * 0.4, 108], [29 + nk + look, 116]]
+    const n = o.neck || 0, N = [[17, 68], [27, 76], [28 + nk * 0.5, 92], [26 + nk + look * 0.4, 108], [29 + nk + look, 116]].map((p, i) => { const q = [[17, 68], [34, 67], [45, 50], [49, 30], [51, 13]][i]; return [p[0] + (q[0] - p[0]) * n, p[1] + (q[1] - p[1]) * n] })
+    const H = (u, v) => { const a = u - 29 - nk - look, b = v - 116, C = Math.cos(1.1 * n), S = Math.sin(1.1 * n); return P(N[4][0] + a * C + b * S, N[4][1] - a * S + b * C) }
     limb(ctx, P, N, 8, 3.4, k, skin)
-    ctx.fillStyle = lifeRgb(skin); lifePath(ctx, P, [[25.5 + nk + look, 116], [26 + nk + look, 122, 32 + nk + look, 122, 34 + nk + look, 118.5], [37 + nk + look, 117.5, 40 + nk + look, 116.5, 42 + nk + look, 115], [38 + nk + look, 113.5, 29 + nk + look, 112, 25.5 + nk + look, 116]])
+    ctx.fillStyle = lifeRgb(skin); lifePath(ctx, H, [[25.5 + nk + look, 116], [26 + nk + look, 122, 32 + nk + look, 122, 34 + nk + look, 118.5], [37 + nk + look, 117.5, 40 + nk + look, 116.5, 42 + nk + look, 115], [38 + nk + look, 113.5, 29 + nk + look, 112, 25.5 + nk + look, 116]])
     ctx.fillStyle = lifeRgb(white); lifePath(ctx, P, [[-20, 72], [-30, 84, -40, 76, -40, 66], [-38, 56, -28, 54, -18, 58]])
     ctx.fillStyle = lifeRgb(plume); lifePath(ctx, P, [[22, 68], [18, 82, -4, 86, -18, 79], [-30, 73, -30, 58, -18, 53], [-4, 46, 16, 48, 21, 58]])
     ctx.fillStyle = lifeRgb(white); lifePath(ctx, P, [[-14, 57], [-20, 48, -12, 45, -4, 48], [2, 50, 2, 54, -2, 56]])
@@ -547,6 +548,26 @@ function sheetTies(s, frame) {
 }
 // the merchants have as many camels as the screen has room for
 function merchants(n) { const m = CARAVANS[0].units; return Object.assign({}, CARAVANS[0], { units: m.slice(0, 5).concat(n > 3 ? m[5] : [], Array.from({ length: Math.max(0, n - 4) }, (_, i) => camel(i % 2 ? 164 : 140, i % 2 ? LOADS.bales : LOADS.jars, true, i % 2 ? 1 : 0.96)), m[6]) }) }
+// ---- how many travel together: q = 1 as written above, less or more by the settings, the battery and chance ----
+const same = (a, b) => Array.isArray(a) && a.join() === b.join(), hot = e => !!e && Object.keys(e).some(n => same(e[n], HOT))
+function accents(u) { return [u.e, u.load && u.load.who, u.top && u.top.who].filter(hot).length + [u.load, u.top, u.e && u.e.top].filter(l => l && (l.hot || l === LOADS.litter || l === LOADS.rugs)).length }
+// how close u may follow p
+function room(p, u) {
+    const z = u => u.t === "beast" ? BEASTS[u.kind].s : (u.t === "camel" ? u.size : u.e.size) || 1, L = { person: [13, 13], camel: [42, 62], beast: [44, 52], elephant: [62, 72], ostrich: [34, 34], cart: [40, 40] }
+    return Math.round(L[p.t][0] * z(p) + L[u.t][1] * z(u))
+}
+// The leader, the accent and whoever is the only one of a kind always come; the others are left at home, or bring a twin (it shares their sheet)
+function sized(c, q) {
+    const A = []      // a chariot and its horse, or a rank of soldiers, count as one
+    c.units.forEach((u, i) => { const p = c.units[i - 1]; if (i && (u.t === "cart" || u.t === "person" && u.e.spear && p.t === "person" && p.e.spear && u.gap <= 32)) A[A.length - 1].push(u); else A.push([u]) })
+    const loads = Object.keys(LOADS).map(n => LOADS[n]), kind = a => a.map(u => [u.t, u.kind, u.load && u.load.who ? "rider" : loads.indexOf(u.load), !!u.top, !!(u.e && u.e.size < 0.8), !!(u.e && u.e.banner)]).join("|")
+    const want = Math.max(2, Math.round(A.length * q)), spare = () => A.map((a, i) => i).filter(i => i && !A[i].some(accents) && A.filter(a => kind(a) === kind(A[i])).length > 1)
+    for (let s; A.length > want && (s = spare()).length;) A.splice(s[Math.floor(s.length * 0.6)], 1)
+    for (let s, n = 0; A.length < want && n < 12 && A.reduce((n, a) => n + a.length, 0) < 26 && (s = spare()).length; n++) { const i = s[(n * 5 + 2) % s.length], twin = A[i].map(u => Object.assign({}, u)); twin[0].gap = -20 - (n * 17) % 30; A.splice(i + 1, 0, twin) }
+    let was = null; const units = []
+    for (const u of [].concat.apply([], A)) { const i = c.units.indexOf(u), near = was ? room(was, u) : 0; units.push(!was || i > 0 && c.units[i - 1] === was ? u : Object.assign({}, u, { gap: u.gap < 0 ? near - u.gap : Math.max(u.gap, near + 6) })); was = u }
+    return Object.assign({}, c, { units: units })
+}
 // o = {x (leader), dir, k, walked, ground, dark, dim, haze, rim, rimK, lightX, wind, t, glow}
 function paintTroop(ctx, o, c, hide) {
     let at = o.x, ahead = null; const pos = c.units.map(u => (at -= o.dir * u.gap * o.k)), ties = []
@@ -603,35 +624,38 @@ const ENCOUNTERS = [
           const up = lifeStep(s, 4, 6), stand = lifeStep(s, 8, 10)
           m.all = { kneel: Math.max(lifeStep(t, 5, 6.5) * (1 - lifeStep(t, 7.5, 9)), up * (1 - stand)), lie: lifeStep(t, 7.5, 9) * (1 - up), bow: 0.35 * lifeStep(t, 0, 3) * (1 - stand) }
           g.pose = i => i ? {} : { kneel: lifeStep(s, 1, 2.2) * (1 - lifeStep(s, 8, 9.5)), reach: s > 2 && s < 8 } } },
-    { id: "too_late", name: "Nobody came in time", text: "It happens rarely. Those who arrive later stop by the stones.", rare: true, long: 56,
-      start: W => [newActor(LONE, W * 0.5 - 80, 1, { v: PACE * 0.6 }), { prop: "cairn", x: W * 0.5 + 30, hide: true }, { prop: "vulture", x: W * 0.5 + 60, hide: true }, newActor(group("p", byId("pilgrims").units.slice(0, 6)), W * 0.5 - 480, 1, { v: PACE, hide: true })],
+    { id: "too_late", name: "Nobody came in time", text: "It happens rarely. Those who arrive later cover him with stones, one by one.", rare: true, long: 56,
+      start: W => [newActor(LONE, W * 0.5 - 80, 1, { v: PACE * 0.6 }), { prop: "cairn", x: W * 0.5 + 30, k: 0, front: true }, { prop: "vulture", x: W * 0.5 + 60, hide: true }, newActor(group("p", byId("pilgrims").units.slice(0, 6)), W * 0.5 - 480, 1, { v: PACE, hide: true })],
       step: (A, t, dt) => { const [m, c, b, p] = A; actor(m, t < 5 ? PACE * 0.55 : 0, dt); m.all = { kneel: lifeStep(t, 5, 7) * (1 - lifeStep(t, 9, 11)), lie: lifeStep(t, 9, 11), bow: 0.5 * lifeStep(t, 3, 6) }
-          b.hide = t < 11 || t > 20; b.near = lifeStep(t, 11, 17); A.veil = lifeStep(t, 17, 19.5) * (1 - lifeStep(t, 20.5, 23)); m.hide = t > 20; if (t < 20) c.x = m.x + 40; c.hide = !m.hide; p.hide = !m.hide
-          if (t < 20) { p.x = edge(A); return }
-          if (p.met === undefined && p.x > c.x - 62) p.met = t; const s = p.met === undefined ? -1 : t - p.met
-          actor(p, s >= 0 && s < 9 ? 0 : PACE, dt); p.pose = i => ({ bow: 0.55 * lifeStep(s, 1 + i * 0.3, 2.4 + i * 0.3) * (1 - lifeStep(s, 7, 8.5)), kneel: i ? 0 : lifeStep(s, 1.5, 3) * (1 - lifeStep(s, 6.5, 8)) }) } },
-    { id: "fallen_camel", name: "The one that does not get up", text: "The camel sinks to the ground. Its owner stays as long as possible.", rare: true, long: 54,
-      start: W => [newActor(group("a", byId("merchants").units.slice(0, 3)), W * 0.5 + 210, 1, { v: PACE }), newActor(group("b", [camel(0, LOADS.bare, false)]), W * 0.5 - 215, 1, { v: PACE }), newActor(group("c", [person(0, man(INDIGO, CREAM, {}))]), W * 0.5 - 310, 1, { v: PACE, lift: 3 }), { prop: "bones", x: 0, hide: true }, newActor(group("f", [beast(0, "fennec")]), W * 0.5 - 520, 1, { hide: true })],
-      step: (A, t, dt) => { const [a, b, m, o, f] = A, dead = t > 37
+          if (A.seen === undefined && t > 14.5 && p.x > m.x - 640) A.seen = t; circle(A, b, t, 11, A.seen); p.hide = t < 14; c.x = m.x + 40; if (t < 14) { p.x = edge(A); return }
+          if (p.met === undefined && p.x > c.x - 74) p.met = t; const s = p.met === undefined ? -1 : t - p.met      // they cover him, one stone at a time
+          c.k = Math.max(0, Math.min(1, (s - 3) / 11)); m.hide = c.k === 1; c.cover = c.k
+          actor(p, s >= 0 && s < 20 ? 0 : PACE, dt); p.pose = i => { const work = lifeStep(s, 1.5 + i * 0.2, 3 + i * 0.2) * (1 - lifeStep(s, 13, 14.5)), last = lifeStep(s, 15 + i * 0.2, 16 + i * 0.2) * (1 - lifeStep(s, 18, 19.3)), lift = 0.5 + 0.5 * Math.sin(s * 1.9 + i * 2.2)
+              return { bow: i ? 0.75 * work * lift + 0.5 * last : 0.55 * last, kneel: i ? 0 : lifeStep(s, 14.5, 16) * (1 - lifeStep(s, 17.5, 19)), reach: i > 0 && work > 0.5 && lift > 0.4 } } } },
+    { id: "fallen_camel", name: "The one that does not get up", text: "The camel sinks to the ground. Its owner stays as long as possible, then the sand comes.", rare: true, long: 62,
+      start: W => [newActor(group("a", byId("merchants").units.slice(0, 3)), W * 0.5 + 210, 1, { v: PACE }), newActor(group("b", [camel(0, LOADS.bare, false)]), W * 0.5 - 215, 1, { v: PACE }), newActor(group("c", [person(0, man(INDIGO, CREAM, {}))]), W * 0.5 - 310, 1, { v: PACE, lift: 3 }), { prop: "bones", x: 0, hide: true }, newActor(group("f", [beast(0, "fennec")]), W * 0.5 - 520, 1, { hide: true }), drift(0, 140, 78)],
+      step: (A, t, dt) => { const [a, b, m, o, f, d] = A, dead = t > 45      // the sand covers it, and gives back the bones
           actor(a, t < 8 || t > 27 ? PACE : 0, dt); actor(b, t < 4 ? PACE : t < 7 ? PACE * 0.45 : 0, dt)
           b.all = { sit: lifeStep(t, 7, 10), neck: 0.2 * lifeStep(t, 5, 7) * (1 - lifeStep(t, 10, 13)) + 0.45 * lifeStep(t, 13, 17) }
           if (t < 7) actor(m, PACE, dt); else walkTo(m, t < 25 ? b.x + 112 : a.x - 480, PACE * (t < 25 ? 1.6 : 1.2), dt); if (t > 12 && t < 24) m.dir = -1
           m.all = { kneel: lifeStep(t, 14, 15.5) * (1 - lifeStep(t, 22.5, 24)), bow: 0.6 * lifeStep(t, 14, 16) * (1 - lifeStep(t, 26, 29)) }
-          A.veil = lifeStep(t, 34, 36.5) * (1 - lifeStep(t, 37.5, 40)); a.hide = b.hide = m.hide = dead; o.hide = f.hide = !dead; o.x = b.x
-          if (!dead) { f.x = edge(A); return }
+          o.x = b.x; d.x = b.x + 12; d.k = lifeStep(t, 34, 44) * (1 - lifeStep(t, 46, 56)); d.cover = d.k; b.hide = dead; o.hide = !dead; f.hide = t < 50
+          if (f.hide) { f.x = edge(A); return }
           if (A.smell === undefined && f.x > b.x - 74) A.smell = t; const s = A.smell === undefined ? -1 : t - A.smell      // a fennec comes to look
           walkTo(f, s < 5.5 ? b.x - 62 : 1e5, PACE * (s < 0 ? 2.4 : 3), dt); f.all = { neck: 0.5 * lifeStep(s, 1, 2) * (1 - lifeStep(s, 4, 5)) } } },
     { id: "sandstorm", name: "The sandstorm", text: "They kneel against the wind and wait for it to pass.", long: 42,
       start: W => [newActor(byId("merchants"), W * 0.5 + 180, 1, { v: PACE })],
       step: (A, t, dt) => { A.storm = lifeStep(t, 3, 10) * (1 - lifeStep(t, 23, 31)); actor(A[0], t < 7 || t > 31 ? PACE : 0, dt)
           A[0].pose = i => { const q = lifeStep(t, 8 + i * 0.5, 10.5 + i * 0.5) * (1 - lifeStep(t, 27 + i * 0.4, 30 + i * 0.4)); return i ? { sit: q, neck: 0.42 * q } : { kneel: q, bow: 0.6 * q } } } },
-    { id: "birth", name: "Born on the way", text: "The herd waits. By dawn there are four more legs, still unsteady.", long: 48,
-      start: W => [newActor(group("h", [camel(0, LOADS.bare, false), camel(142, LOADS.bare, false, 0.95)]), W * 0.5 + 420, 1, { v: PACE }), newActor(group("m", [camel(0, LOADS.bare, false)]), W * 0.5 - 60, 1, { v: PACE }), newActor(group("c", [camel(0, LOADS.bare, false, 0.44)]), W * 0.5, 1, { hide: true, lift: -5 }), newActor(group("s", [person(0, man([104, 70, 48], CREAM, { staff: true }))]), W * 0.5 - 190, 1, { v: PACE })],
-      step: (A, t, dt) => { const [h, m, c, s] = A, go = t < 4 || t > 32; for (const a of A) if (a !== c) actor(a, go ? PACE * 0.85 : 0, dt)
-          A.veil = lifeStep(t, 8, 11) * (1 - lifeStep(t, 12, 15)); c.hide = t < 11.5; if (t < 12) c.x = m.x + 92; else actor(c, go ? PACE * 0.85 : 0, dt)
-          const try1 = lifeStep(t, 17, 18.5) * (1 - lifeStep(t, 19, 19.6)), up = lifeStep(t, 22, 24.5)
-          m.all = { sit: lifeStep(t, 4.5, 7) * (1 - lifeStep(t, 15, 18)), neck: 0.62 * lifeStep(t, 19, 21) * (1 - lifeStep(t, 28, 31)) }
-          c.all = { sit: 1 - Math.max(0.55 * try1, up), neck: 0.3 * (1 - up) }; h.pose = i => ({ sit: i ? lifeStep(t, 6, 9) * (1 - lifeStep(t, 16, 19)) : 0 }) } },
+    { id: "birth", name: "Born on the way", text: "The herd waits. Then there are four more legs, still unsteady.", long: 52,
+      start: W => [newActor(group("h", [camel(0, LOADS.bare, false), camel(142, LOADS.bare, false, 0.95)]), W * 0.5 + 420, 1, { v: PACE }), newActor(group("c", [camel(0, LOADS.bare, false, 0.44)]), W * 0.5, 1, { hide: true, lift: -5 }), newActor(group("m", [camel(0, LOADS.bare, false)]), W * 0.5 - 60, 1, { v: PACE }), newActor(group("s", [person(0, man([104, 70, 48], CREAM, { staff: true }))]), W * 0.5 - 215, 1, { v: PACE })],
+      step: (A, t, dt) => { const [h, c, m, s] = A, go = t < 4 || t > 39; for (const a of [h, m, s]) actor(a, go ? PACE * 0.85 : 0, dt)
+          const down = lifeStep(t, 4.5, 7) * (1 - lifeStep(t, 17.5, 20)), push = [9, 11, 13, 15].reduce((q, a) => q + lifeStep(t, a, a + 0.9) * (1 - lifeStep(t, a + 0.9, a + 1.8)), 0); m.cover = down
+          c.hide = t < 7.5; if (t < 36) c.x = m.x - 4 - 82 * (0.2 * lifeStep(t, 9.2, 10.6) + 0.25 * lifeStep(t, 11.2, 12.6) + 0.55 * lifeStep(t, 13.2, 16.5)); else actor(c, go ? PACE * 0.85 : 0, dt)      // it comes out from behind her, push by push
+          const try1 = lifeStep(t, 24, 25.5) * (1 - lifeStep(t, 26, 26.6)), up = lifeStep(t, 29, 31.5)
+          m.dir = t > 20.5 && t < 34.5 ? -1 : 1; m.all = { sit: down, neck: 0.16 * push + 0.6 * lifeStep(t, 22, 24) * (1 - lifeStep(t, 31.5, 33.5)) * (0.94 + 0.06 * Math.sin(t * 2.6)) }      // up again, she turns and licks it
+          s.all = { kneel: lifeStep(t, 10, 11.5) * (1 - lifeStep(t, 18, 19.5)), reach: t > 12 && t < 17 }
+          c.all = { sit: 1 - Math.max(0.55 * try1, up), neck: 0.3 * (1 - up) }; h.pose = i => ({ sit: i ? lifeStep(t, 6, 9) * (1 - lifeStep(t, 22, 25)) : 0 }) } },
     { id: "raiders", name: "The raiders think again", text: "Three riders cut across the merchants' path, then see the escort coming.", long: 46,
       start: W => [newActor(group("m", byId("camel_riders").units.slice(0, 4)), W * 0.5 - 1560, 1, { v: PACE * 2.4, lift: 10 }), newActor(byId("merchants"), W * 0.5 - 150, 1, { v: PACE }), newActor(group("p", [0, 104, 108].map(g => beast(g, "horse", LANCER))), W * 0.5 + 760, -1, { v: PACE * 3 })],
       step: (A, t, dt) => { const [g, m, p] = A; if (!A.flee && g.x > m.x - 540) { A.flee = t; p.x += 212; p.dir = 1; p.v = 0 }
@@ -639,6 +663,21 @@ const ENCOUNTERS = [
           actor(p, A.flee ? PACE * 5 : d < 250 ? 0 : PACE * 3, dt); p.run = A.flee ? 0.9 : p.go > 0.9 ? 0.4 : 0; actor(m, fear ? 0 : PACE, dt)
           actor(g, g.x > m.x + 620 ? PACE * 1.05 : PACE * (A.flee ? 3 : 2.4), dt) } }
 ]
+
+// ---- sand on the move: a small dune that comes over something, and goes on ----
+const drift = (x, w, h) => prop(paintDrift, x, { k: 0, w: w, h: h, front: true })
+function paintDrift(ctx, p, o) {
+    if (p.k < 0.01) return
+    const k = o.k, X = u => (p.x + u) * k, f = u => { const q = (u / p.w + 1) / 2; return q < 0.62 ? lifeStep(q, 0, 0.62) : 1 - lifeStep(q, 0.62, 1) }, top = u => o.ground(X(u)) - (p.h * p.k * f(u) - 2) * k, low = u => o.ground(X(u)) + (3 + (p.deep || 11) * Math.min(1, p.k * 1.6) * Math.sqrt(Math.max(0, 1 - u * u / p.w / p.w))) * k
+    const face = (a, b, col) => { ctx.fillStyle = lifeRgb(col); ctx.beginPath(); for (let i = 0; i <= 24; i++) { const u = a + (b - a) * i / 24; if (i) ctx.lineTo(X(u), top(u)); else ctx.moveTo(X(u), top(u)) } for (let i = 24; i >= 0; i--) { const u = a + (b - a) * i / 24; ctx.lineTo(X(u), low(u)) } ctx.closePath(); ctx.fill() }
+    const [lit, shade] = o.crest || [o.sand, lifeMix(o.sand, o.dark, 0.16)], away = o.lightX < p.x * k ? 1 : -1, peak = p.w * 0.24; face(-p.w, p.w, lit)
+    // the side away from the light, from the brink down to its foot in a curve, as on the big ones
+    const foot = away > 0 ? p.w : -p.w, turn = peak + (foot - peak) * 0.42; ctx.fillStyle = lifeRgb(shade); ctx.beginPath(); ctx.moveTo(X(peak), top(peak)); ctx.quadraticCurveTo(X(peak + (foot - peak) * 0.08), (top(peak) + low(turn)) / 2, X(turn), low(turn)); for (let i = 0; i <= 14; i++) ctx.lineTo(X(turn + (foot - turn) * i / 14), low(turn + (foot - turn) * i / 14)); for (let i = 0; i <= 20; i++) { const u = foot + (peak - foot) * i / 20; ctx.lineTo(X(u), top(u)) } ctx.closePath(); ctx.fill()
+    const blow = Math.sin(Math.PI * p.k); ctx.strokeStyle = lifeRgb(lifeMix(lit, [255, 244, 220], 0.35), 0.7 * blow); ctx.lineCap = "round"; ctx.lineWidth = 1.6 * k; ctx.beginPath()      // grains over the brink
+    for (let i = 0; i < 16; i++) { const q = (o.t * (0.5 + 0.3 * ((i * 0.37) % 1)) + i * 0.618) % 1, u = p.w * (q * 2.3 - 1.1), v = Math.max(0, p.h * p.k * f(u)) + 3 + 9 * ((i * 0.77) % 1), y = o.ground(X(u)) - v * k; ctx.moveTo(X(u), y); ctx.lineTo(X(u + 9), y + k) } ctx.stroke()
+}
+// vultures: they come from beyond the edge at t0, and leave the same way at t1
+function circle(A, v, t, t0, t1) { const q = lifeStep(t, t0, t0 + 11) * (1 - (t1 === undefined ? 0 : lifeStep(t, t1, t1 + 11))); v.near = 0.25 + 0.75 * q; v.away = (1 - q) * (A.right + 400 - v.x); v.hide = q < 0.001 }
 
 // ======== water, real and imagined ========
 const LONE = group("man", [person(0, man([104, 74, 54], CREAM, { staff: true }))])
@@ -651,14 +690,6 @@ function poolLife(day) {
 }
 const ENOUGH = { water: 1, green: 1, palm: 1, dry: 0, mud: 0 }
 const WATER = [
-    { id: "after_rain", name: "After the rain", text: "A pool, then an oasis, then sand again. Who comes by depends on the day.", long: 88, day: t => t / 2 - 1,
-      start: W => [{ prop: "pool", x: W * 0.5 + 60, r: 370, life: ENOUGH },
-          Object.assign(newActor(group("g", byId("gazelles").units.slice(0, 5)), W * 0.5 + 170, 1), { from: 2.5, to: 8 }), Object.assign(newActor(group("m", byId("merchants").units.slice(0, 4)), W * 0.5 + 250, 1), { from: 9, to: 15 }),
-          Object.assign(newActor(group("p", byId("shepherd").units.slice(0, 7)), W * 0.5 + 120, 1), { from: 16, to: 21.5 }), Object.assign(newActor(group("o", byId("oryx").units.slice(0, 4)), W * 0.5 + 190, 1), { from: 22.5, to: 28 }),
-          Object.assign(newActor(LONE, W * 0.5 + 50, 1), { from: 33, to: 39 })],
-      step: (A, t, dt) => { const day = t / 2 - 1; A[0].life = poolLife(day)
-          for (const a of A.slice(1)) { a.fade = lifeStep(day, a.from, a.from + 0.7) * (1 - lifeStep(day, a.to - 0.7, a.to)); a.go = 0; a.hide = a.fade < 0.01
-              const s = (day - a.from) * 2; a.pose = (i, u) => u.t === "person" ? (a.c === LONE ? { kneel: lifeStep(s, 3, 4.5), bow: 0.7 * lifeStep(s, 4, 6) } : { kneel: lifeStep(s, 2, 3), reach: s > 3 }) : { neck: sip(s - 1.5, i) } } } },
     { id: "watering", name: "The caravan finds water", text: "The oryx move off, the camels lower their necks all together.", long: 50,
       start: W => [{ prop: "pool", x: W * 0.5 + 60, r: 370, life: ENOUGH }, newActor(group("o", byId("oryx").units.slice(0, 4)), W * 0.5 + 330, 1, { quick: 3 }), newActor(byId("merchants"), W * 0.5 - 290, 1, { v: PACE })],
       step: (A, t, dt) => { const [w, o, m] = A; if (!A.flee && t > 9) A.flee = t; const s = A.flee ? t - A.flee : -1
@@ -681,6 +712,15 @@ const WATER = [
           d.all = { neck: d.x < w.x + 72 ? sip(t - 27, 0) * (1 - lifeStep(s, 10.5, 12)) : 0 }
           m.all = { bow: 0.5 * lifeStep(t, 15.5, 17) * (1 - lifeStep(t, 18, 19)), kneel: lifeStep(s, 0.5, 2) * (1 - lifeStep(s, 10.5, 12)), reach: s > 2 && s < 10.5 } } }
 ]
+// whoever comes by stops at a pool and drinks, in turns when the line is longer than the water
+function halt(c) {
+    const pace = PACE * (c.speed || 1), len = caravanUnits(c) - 60; let off = 0; const at = c.units.map(u => off += u.gap)
+    return { id: "halt", long: 40, enter: A => { A[1].x = edge(A); return 0 }, start: W => [{ prop: "pool", x: W * 0.5, r: 300, life: ENOUGH }, newActor(c, 0, 1, { v: pace, run: c.run || 0, quick: 2.4 })],
+        step: (A, t, dt) => { const [w, m] = A, R = w.r * Math.sqrt(w.life.water) * 0.96, n = Math.ceil(len / (1.8 * R)) || 1, j = A.turn || 0
+            if (A.met === undefined && j < n && m.x > w.x + (j + 0.5) * len / n - pace / m.quick) A.met = t; const s = A.met === undefined ? -1 : t - A.met; if (s > 15) { A.met = undefined; A.turn = j + 1 }
+            actor(m, s >= 0 && s < 15 ? 0 : pace, dt); m.run = m.v > pace * 0.6 ? c.run || 0 : 0
+            m.pose = s < 0 ? undefined : (i, u) => { if (Math.abs(m.x - at[i] - w.x) > R) return {}; const l = ((i * 0.37) % 1) * 1.3, q = lifeStep(s, 1.4 + l, 3.2 + l) * (1 - lifeStep(s, 11 + l, 12.6 + l)); return u.t === "person" ? { kneel: q, reach: q > 0.8 } : u.t === "cart" ? {} : { neck: q * (0.92 + 0.05 * Math.sin(t * 3 + i)) } } } }
+}
 // head down at the water, now and then up to look around
 function sip(s, i) { const q = Math.sin(s * 0.55 + i * 2.1); return lifeStep(s, i * 0.35, 1.6 + i * 0.35) * (0.04 + 0.92 * lifeStep(q, -0.95, -0.55)) + 0.02 * Math.sin(s * 4 + i) * (s > 2 ? 1 : 0) }
 
@@ -776,11 +816,12 @@ function paintBones(ctx, p, o) {
     ctx.fillStyle = lifeRgb(c); lifePath(ctx, P, [[58, 1], [56, 9, 62, 14, 69, 12], [76, 10, 84, 7, 88, 4], [88, 1, 80, 0, 74, 0]]); disc(ctx, P, 68, 7.5, 1.9 * k, o.dark)
     ctx.fillStyle = lifeRgb(o.sand); lifePath(ctx, P, [[-72, -1], [-40, 5, -10, 8, 20, 4], [44, 1, 70, 3, 92, -1], [60, -6, -40, -6, -72, -1]])
 }
-function paintCairn(ctx, p, o) {
-    const k = o.k, x = p.x * k, y = o.ground(x), P = (u, v) => [x + u * k, y - v * k]
-    stroke(ctx, P, [[2, 6], [6, 92]], 1.7 * k, o.dark); flag(ctx, P, o, 5.8, 88, 24, 9, tint(o, CREAM), false)
-    const st = [[-20, 5, 9], [-6, 5, 10], [9, 5, 9], [22, 4, 7], [-13, 15, 8], [1, 16, 9], [14, 14, 7], [-5, 25, 7], [6, 25, 6], [1, 33, 5]]
-    st.forEach(([u, v, r], i) => { ctx.fillStyle = lifeRgb(tint(o, lifeMix([150, 122, 104], [92, 72, 64], (i * 0.37) % 1))); lifePath(ctx, P, [[u - r, v - r * 0.5], [u - r, v + r * 0.5, u - r * 0.3, v + r * 0.75, u + r * 0.2, v + r * 0.65], [u + r * 0.9, v + r * 0.5, u + r * 1.05, v - r * 0.1, u + r * 0.8, v - r * 0.6]]) })
+function paintCairn(ctx, p, o) {      // k: how many of the stones are there, the last one still coming down
+    const k = o.k, x = p.x * k, y = o.ground(x), P = (u, v) => [x + u * k, y - v * k], st = [], q = p.k === undefined ? 1 : p.k; if (q <= 0) return
+    for (const [n, v, r, w] of [[10, 5, 9, 45], [8, 13, 8.5, 36], [5, 21, 8, 22], [3, 28, 7, 10], [1, 34, 5.5, 0]]) for (let i = 0; i < n; i++) st.push([n > 1 ? (((i * 3) % n) / (n - 1) * 2 - 1) * w : 1, v, r * (0.88 + 0.24 * ((i * 0.618) % 1))])
+    const up = lifeStep(q, 0.93, 1); if (up > 0) { stroke(ctx, P, [[4, 6], [4 + 4 * up, 6 + 86 * up]], 2 * k, o.dark); if (up > 0.9) flag(ctx, P, o, 7.8, 88, 24, 9, tint(o, CREAM), false) }
+    st.forEach(([u, v0, r], i) => { const f = q * 1.08 * st.length - i; if (f <= 0) return; const v = v0 + 26 * Math.pow(1 - Math.min(1, f), 2)
+        ctx.fillStyle = lifeRgb(tint(o, lifeMix([176, 146, 124], [112, 88, 76], (i * 0.37) % 1))); lifePath(ctx, P, [[u - r, v - r * 0.5], [u - r, v + r * 0.5, u - r * 0.3, v + r * 0.75, u + r * 0.2, v + r * 0.65], [u + r * 0.9, v + r * 0.5, u + r * 1.05, v - r * 0.1, u + r * 0.8, v - r * 0.6]]) })
 }
 // A griffon seen in flight: drawn flat from above, then every point is bent into the curved wing, banked, turned and seen
 // from the side, the same way bird.vert does it on the wallpaper. b = {x, y, k, a1, a2, fold, heading, bank}
@@ -811,13 +852,13 @@ function paintSoarer(ctx, b, c) {
 }
 // three of them on one thermal, each at its own height and pace, mostly gliding
 function paintCircling(ctx, p, o) {
-    const k = o.k, c = { dark: lifeMix(o.dark, o.haze, 0.06), light: tint(o, [226, 204, 172]) }, birds = [], near = p.near === undefined ? 1 : p.near      // 0 = still far away
+    const k = o.k, c = { dark: lifeMix(o.dark, o.haze, 0.06), light: tint(o, [226, 204, 172]) }, birds = [], near = p.near === undefined ? 1 : p.near      // small = still far away
     for (const [r, h, w, ph, size] of [[165, 138, 0.36, 0.4, 1.4], [115, 166, -0.43, 2.9, 1.12], [205, 186, 0.29, 4.6, 0.88]]) {
         const z = size * (0.3 + 0.7 * near), a = o.t * w + ph, s = Math.sign(w), d = Math.sin(a), beat = Math.max(0, Math.sin(turn(o, 0.31) + ph * 3) - 0.86) / 0.14, q = turn(o, 6.4) + ph
-        birds.push([d, { x: (p.x + r * Math.cos(a)) * k, y: o.ground(p.x * k) - (h - r * 0.13 * d + 5 * Math.sin(turn(o, 0.5) + ph)) * k, k: k * z * (1 + 0.1 * d), heading: a + s * Math.PI / 2, bank: -s * 0.42 + 0.07 * Math.sin(turn(o, 1.3) + ph),
+        birds.push([d, { x: (p.x + (p.away || 0) + r * Math.cos(a)) * k, y: o.ground(p.x * k) - (h - r * 0.13 * d + 5 * Math.sin(turn(o, 0.5) + ph)) * k, k: k * z * (1 + 0.1 * d), heading: a + s * Math.PI / 2, bank: -s * 0.42 + 0.07 * Math.sin(turn(o, 1.3) + ph),
             a1: 0.2 + 0.04 * Math.sin(turn(o, 0.9) + ph) + 0.5 * beat * Math.sin(q), a2: 0.42 + 0.07 * Math.sin(turn(o, 1.7) + ph) + 0.65 * beat * Math.sin(q - 0.8), fold: 0.08 + 0.5 * beat * Math.max(0, Math.cos(q)) }])
     }
-    ctx.save(); ctx.globalAlpha *= near; birds.sort((a, b) => a[0] - b[0]).forEach(b => paintSoarer(ctx, b[1], c)); ctx.restore()
+    birds.sort((a, b) => a[0] - b[0]).forEach(b => paintSoarer(ctx, b[1], c))
 }
 // flying sand: s 0..1
 function paintStorm(ctx, W, H, o, s) {
@@ -840,23 +881,21 @@ function paintRain(ctx, W, H, o, s) {
 function paintScene(ctx, W, H, A, o, sky, layer) {
     const k = o.k, pools = layer === "front" ? [] : A.filter(a => a.prop === "pool"), away = p => (i, x) => Math.abs(x - p.x * k) > (p.r + 160) * k
     const troop = (c, hide) => { for (const a of A) { if (a.prop || a.hide) continue
-        c.save(); if (a.fade !== undefined) c.globalAlpha *= a.fade
-        paintTroop(c, Object.assign({}, o, { x: a.x * k, dir: a.face ? a.dir * a.face : a.dir, walked: a.walked * k, go: a.go, gait: a.gait === undefined ? undefined : a.gait * k, run: a.r === undefined ? a.run || 0 : a.r, wave: a.wave, pose: a.pose || (a.all ? () => a.all : undefined), ground: X => o.ground(X) - (a.lift || 0) * k }), a.c, hide); c.restore() } }
+        paintTroop(c, Object.assign({}, o, { x: a.x * k, dir: a.face ? a.dir * a.face : a.dir, walked: a.walked * k, go: a.go, gait: a.gait === undefined ? undefined : a.gait * k, run: a.r === undefined ? a.run || 0 : a.r, wave: a.wave, pose: a.pose || (a.all ? () => a.all : undefined), ground: X => o.ground(X) - (a.lift || 0) * k }), a.c, hide) } }
     const plants = c => { for (const p of pools) paintPlants(c, p, o) }
     for (const p of pools) paintPool(ctx, p, o, sky, c => { plants(c); troop(c, away(p)) })
     const drawn = (a, on) => a.prop === "draw" && !a.hide && !!a.front === on && a.draw(ctx, a, o)
     if (layer !== "front") {
         for (const a of A.slice().sort((a, b) => (a.after ? 1 : 0) - (b.after ? 1 : 0))) drawn(a, false)
-        for (const a of A) if (!a.hide) { if (a.prop === "mirage") paintMirage(ctx, a, o, sky); if (a.prop === "bones") paintBones(ctx, a, o); if (a.prop === "cairn") paintCairn(ctx, a, o); if (a.prop === "vulture") paintCircling(ctx, a, o) }
+        for (const a of A) if (!a.hide) { if (a.prop === "mirage") paintMirage(ctx, a, o, sky); if (a.prop === "bones") paintBones(ctx, a, o); if (a.prop === "cairn" && !a.front) paintCairn(ctx, a, o) }
         plants(ctx); if (!layer) troop(ctx)
     }
-    if (layer !== "back") for (const a of A) drawn(a, true)
+    if (layer !== "back") for (const a of A) { drawn(a, true); if (!a.hide && a.prop === "cairn" && a.front) paintCairn(ctx, a, o); if (!a.hide && a.prop === "vulture") paintCircling(ctx, a, o) }
     paintStorm(ctx, W, H, o, A.storm || 0); if (pools[0]) paintRain(ctx, W, H, o, pools[0].life.rain || 0)
-    if (A.veil > 0.01) { ctx.fillStyle = lifeRgb(lifeMix(o.dark, [16, 10, 10], 0.5), A.veil); ctx.fillRect(0, 0, W, H) }
 }
 
 // is there anything to paint on that layer now?
-function onStage(A, layer) { return A.some(a => a.prop && !a.hide && (!layer || (layer === "front") === !!a.front)) }
+function onStage(A, layer) { return A.some(a => a.prop && !a.hide && (!layer || (layer === "front") === (!!a.front || a.prop === "vulture"))) }
 // ---- in from the side of the screen, and out again: nobody appears or vanishes in sight ----
 // A.left, A.right = the edges of the screen, in units. Until t = 0 everyone walks to where the script wants them; whoever starts at rest slows down first
 const WING = 150
@@ -881,14 +920,23 @@ function gone(A) {
     return A.every(a => { if (!a.c && !a.walks && !a.flies || a.hide || dead(a)) return true
         const tail = a.x - a.dir * (a.c ? caravanUnits(a.c) : 0), lo = Math.min(a.x, tail), hi = Math.max(a.x, tail); return lo > Math.min(A.right + 110, a.until === undefined ? 1e9 : a.until) || hi < A.left - 110 })
 }
-// what is left on the sand and has to fade: the fallen, the stains. Stones and bones stay (parts/Still.qml)
-function traces(A) { return A.some(a => !a.hide && (dead(a) || a.k > 0 && a.fade > 0 || a.prop === "vulture")) }
+// ---- when the last one has left: the wind takes back what lies on the sand, the vultures go. Stones and bones stay (parts/Still.qml) ----
+// s = seconds since then; false when there is nothing more to see
+function close(A, s) {
+    if (A.last === undefined) { A.last = A.length; const spots = []
+        for (const a of A.slice()) { const l = a.hide ? null : dead(a) ? [a.x - a.dir * 15, a.x + a.dir * 95] : a.draw === paintBlood && a.k > 0.01 ? [a.x - 150, a.x + 35 * a.k] : null; if (!l) continue
+            const lo = Math.min(l[0], l[1]), hi = Math.max(l[0], l[1]), near = spots.find(q => q.lo < hi && q.hi > lo); if (near) { near.lo = Math.min(near.lo, lo); near.hi = Math.max(near.hi, hi); near.under.push(a) } else spots.push({ lo: lo, hi: hi, under: [a] }) }
+        for (const q of spots) A.push(Object.assign(drift((q.lo + q.hi) / 2, (q.hi - q.lo) * 0.75, 34), { deep: 26, under: q.under })) }
+    for (const d of A.slice(A.last)) { d.k = lifeStep(s, 0, 9) * (1 - lifeStep(s, 10, 19)); if (s > 9.4) for (const a of d.under) a.hide = true }
+    const birds = A.filter(a => a.prop === "vulture" && (!a.hide || a.off)); for (const v of birds) { v.off = true; circle(A, v, s, -11, 0) }
+    return A.length > A.last ? s < 19 : birds.length > 0 && s < 11
+}
 // from where to where the props reach now, in units; null when there is nothing to paint
 function bounds(A) {
     let lo = 1e9, hi = -1e9
     for (const a of A) { if (!a.prop || a.hide || a.k === 0 || a.a === 0 || a.out === 0 || a.on && a.on.hide || a.s !== undefined && (a.s < 0 || a.s > 1.1)) continue
         const cave = a.rise !== undefined ? a : a.walks ? null : a.cave; if (cave && !cave.rise && !cave.pour) continue
-        const x = (a.on || a).x, m = cave ? 660 : a.prop === "pool" ? Math.max(a.r, 370) + 160 : a.on ? 90 : a.flies ? 150 : 330; lo = Math.min(lo, x - m); hi = Math.max(hi, x + m) }
+        const x = (a.on || a).x, m = cave ? 660 : a.prop === "pool" ? Math.max(a.r, 370) + 160 : a.on ? 90 : a.flies ? 150 : 330; lo = Math.min(lo, x - m); hi = Math.max(hi, x + m + (a.away || 0)) }
     return hi > lo ? [lo, hi] : null
 }
 
@@ -899,7 +947,7 @@ const spot = (p, o) => { const k = o.k * (p.size || 1), x = p.x * o.k, y = o.gro
 function paintBlood(ctx, p, o) {
     if (p.k < 0.01) return
     const k = o.k, x = p.x * k, y = o.ground(x) + (2 + 3.6 * p.k) * k, c = lifeMix([124, 28, 20], o.dark, 0.5 * o.dim)
-    ctx.fillStyle = lifeRgb(c, 0.85 * p.fade)
+    ctx.fillStyle = lifeRgb(c, 0.85)
     ctx.beginPath(); for (let i = 0; i <= 26; i++) { const a = i / 26 * 6.283, r = (22 + 5 * Math.sin(a * 3 + 1) + 3 * Math.sin(a * 7)) * p.k * k; const X = x + Math.cos(a) * r * 1.35, Y = y + Math.sin(a) * r * 0.2; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y) } ctx.fill()
     for (let i = 0; i < 9; i++) { const X = x - (34 + i * 13 + 5 * Math.sin(i * 9)) * k; ctx.beginPath(); oval(ctx, X, o.ground(X) + (4 + 4 * ((i * 0.37) % 1)) * k, (2.8 - i * 0.18) * k, (1 - i * 0.05) * k, 0, 0, 6.3); ctx.fill() }
 }
@@ -1094,7 +1142,7 @@ const TALES = [
       step: (A, t, dt, W) => { const [c, b, f] = A, stop = b.x > c.x - 330 && t < 17, v = stop ? 0 : t < 17 ? 38 : 44; b.v = (b.v || 38) + (v - (b.v || 38)) * Math.min(1, dt * 3); if (b.x < c.x + 40) { b.x += b.v * dt; b.walked += b.v * dt } b.hide = b.x >= c.x + 40; b.go = Math.min(1, b.v / 30); b.awe = lifeStep(t, 8.5, 10) * (1 - lifeStep(t, 15.5, 17))
           c.rise = lifeStep(t, 7.5, 12) * (1 - lifeStep(t, 34, 40)); const talk = t > 12.5 && t < 16 ? 0.16 * Math.abs(Math.sin(t * 4.3)) : 0; c.glow = lifeStep(t, 11, 12.5) * (1 - lifeStep(t, 32.5, 35)); c.open = Math.max(talk, lifeStep(t, 15.8, 17.5)) * (1 - lifeStep(t, 30.2, 31.2)); if (t > 28) c.glow *= 1 + 0.15 * Math.sin(t * 20)
           c.pour = Math.max(lifeStep(t, 7.5, 8.5) * (1 - lifeStep(t, 12, 15)), lifeStep(t, 27, 28.5) * (1 - lifeStep(t, 40, 43))); c.shake = c.pour
-          const s = t - 28.6, q = lifeStep(s, 0, 2.2), H0 = 250; f.a = lifeStep(s, 0, 0.4); f.size = 0.4 + 0.8 * q; f.x = c.x - 80 - 60 * q - Math.pow(Math.max(0, s), 1.55) * 26; f.y = H0 + 10 - 190 * lifeStep(s, 0.6, 5) + 8 * Math.sin(t * 2); f.pitch = 0.28 * lifeStep(s, 0.4, 1.4) * (1 - lifeStep(s, 3, 6)) } }
+          const s = t - 28.6, q = lifeStep(s, 0, 2.2), H0 = 250; f.a = s > 0 ? 1 : 0; f.size = 0.02 + 0.38 * lifeStep(s, 0, 0.6) + 0.8 * q; f.x = c.x - 80 - 60 * q - Math.pow(Math.max(0, s), 1.55) * 26; f.y = H0 + 10 - 190 * lifeStep(s, 0.6, 5) + 8 * Math.sin(t * 2); f.pitch = 0.28 * lifeStep(s, 0.4, 1.4) * (1 - lifeStep(s, 3, 6)) } }
 ]
 
 // ======== the hard side of the desert ========
@@ -1119,19 +1167,19 @@ function thrown(b, s, dt) { b.hide = s < 0; if (s < 0) return; b.x += b.dir * b.
 function stain(b, s, from, size) { b.k = size * (0.25 * lifeStep(s, 0.3, 0.8) + 0.75 * lifeStep(s, from, from + 9)); }
 const CRUDE = [
     { id: "successful_hunt", name: "The hunt succeeds", text: "The last of the line is too slow. The dogs take it, the falconer lifts it onto the saddle.", rare: true, zoom: 1.55, long: 42,
-      start: W => { const l = newActor(group("l", [beast(0, "gazelle")]), W * 0.5 - 190, 1, { quick: 3 }); return [prop(paintBlood, 0, { k: 0, fade: 1 }), newActor(group("g", byId("gazelles").units.slice(0, 5)), W * 0.5 + 60, 1, { quick: 3 }), l,
+      start: W => { const l = newActor(group("l", [beast(0, "gazelle")]), W * 0.5 - 190, 1, { quick: 3 }); return [prop(paintBlood, 0, { k: 0 }), newActor(group("g", byId("gazelles").units.slice(0, 5)), W * 0.5 + 60, 1, { quick: 3 }), l,
           newActor(group("dogs", [beast(0, "dog"), beast(52, "dog")]), W * 0.5 - 590, 1, { v: PACE * 5 }), newActor(group("f", [beast(0, "grey", seated({ robe: INDIGO, scarf: CREAM, falcon: true }))]), W * 0.5 - 860, 1, { v: PACE * 4 }),
           newActor(group("f2", [beast(0, "grey", c => { seated({ robe: INDIGO, scarf: CREAM, falcon: true })(c); const g = tint(c.o, [200, 148, 94]), l = tint(c.o, [150, 104, 66]); stroke(c.ctx, c.P, [[-27, 46], [-24, 27]], 2.4 * c.k, l); stroke(c.ctx, c.P, [[-31, 48], [-31, 29]], 2.4 * c.k, l); c.ctx.fillStyle = lifeRgb(g); lifePath(c.ctx, c.P, [[-14, 72], [-20, 79, -32, 76, -34, 62], [-35, 52, -32, 44, -27, 42], [-23, 48, -22, 58, -14, 66]]); c.ctx.fillStyle = lifeRgb(tint(c.o, [140, 22, 18])); lifePath(c.ctx, c.P, [[-30, 66], [-26, 67, -25, 60, -27, 50], [-30, 49, -33, 58, -30, 66]]) })]), 0, 1, { hide: true }),
           prop(paintSpurt, 0, { s: -1, up: 48, dir: 1, front: true })] },
       step: (A, t, dt) => { const [b, g, l, d, f, h, j] = A; if (d.x > l.x - 300) A.alarm = true; actor(g, A.alarm ? PACE * 6.4 : 0, dt); g.run = A.alarm ? 1 : 0
           if (A.hit === undefined && d.x > l.x - 40) A.hit = t; const s = A.hit === undefined ? -1 : t - A.hit, gone = s > 14
           actor(l, s >= 0 ? 0 : A.alarm ? PACE * 3.1 : 0, dt); l.run = s < 0 && A.alarm ? 1 : 0; l.all = { sit: lifeStep(s, 0, 0.45), neck: 0.5 * lifeStep(s, 0.1, 0.8) }; l.hide = gone
-          j.s = s; j.x = l.x + 18; if (s < 1.5) b.x = l.x + 8; stain(b, s, 0.6, 1.5); b.fade = 1 - 0.4 * lifeStep(s, 16, 28)
+          j.s = s; j.x = l.x + 18; if (s < 1.5) b.x = l.x + 8; stain(b, s, 0.6, 1.5)
           actor(d, s < 0 ? PACE * 5.2 : gone ? PACE * 1.5 : d.x < l.x - 44 ? PACE : 0, dt); d.run = s < 0 ? 1 : 0; d.pose = i => ({ neck: s > 0.3 && s < 9 ? 0.45 * lifeStep(s, 0.3 + i * 0.5, 1 + i * 0.5) * (1 - lifeStep(s, 7, 8.5)) * (0.9 + 0.1 * Math.sin(s * 9 + i)) : 0, sit: 0.9 * lifeStep(s, 9, 10.5) * (1 - lifeStep(s, 13, 14)) })
           if (!gone) { actor(f, f.x > l.x - (s > 8.5 ? 20 : 170) && s > 0 ? 0 : PACE * (s > 8.5 ? 1.1 : s > 0 ? 2.6 : 4), dt); f.run = s > 0 ? 0 : 0.7; h.x = f.x; h.walked = f.walked; h.gait = f.gait } else actor(h, PACE * 1.4, dt); f.hide = gone; h.hide = !gone } },
     { id: "ambush", name: "The ambush", text: "This time the raiders do not think again. A guard falls, then one of them.", rare: true, zoom: 1.4, long: 46,
       start: W => { const c = W * 0.5, P = (x, dir, more) => newActor(group("r", [beast(0, "horse", seated(RAIDER))]), x, dir, Object.assign({ v: PACE * 5, quick: 3 }, more)), a = P(c + 560, -1), b = P(c + 830, -1)
-          return [prop(paintBlood, 0, { k: 0, fade: 1 }), prop(paintBlood, 0, { k: 0, fade: 1 }), newActor(group("m", byId("merchants").units.slice(0, 3)), c - 330, 1, { v: PACE }), newActor(group("g1", [person(0, man(INDIGO, CREAM, { spear: true, shield: CLAY }))]), c - 170, 1, { v: PACE, quick: 4 }), newActor(group("g2", [person(0, man(INDIGO, RUST, { spear: true, shield: CLAY }))]), c - 262, 1, { v: PACE, quick: 4 }),
+          return [prop(paintBlood, 0, { k: 0 }), prop(paintBlood, 0, { k: 0 }), newActor(group("m", byId("merchants").units.slice(0, 3)), c - 330, 1, { v: PACE }), newActor(group("g1", [person(0, man(INDIGO, CREAM, { spear: true, shield: CLAY }))]), c - 170, 1, { v: PACE, quick: 4 }), newActor(group("g2", [person(0, man(INDIGO, RUST, { spear: true, shield: CLAY }))]), c - 262, 1, { v: PACE, quick: 4 }),
               a, b, newActor(group("h", [beast(0, "horse", () => {})]), 0, 1, { hide: true, quick: 3 }), newActor(group("z", [person(0, man(RAIDER.robe, RAIDER.scarf))]), 0, -1, { hide: true, push: 60 }),
               prop(paintSabre, 0, { on: a, swing: 0, out: 0, front: true }), prop(paintSabre, 0, { on: b, swing: 0, out: 0, front: true }), prop(paintSpurt, 0, { s: -1, up: 56, dir: -1, front: true }), prop(paintSpurt, 0, { s: -1, up: 84, dir: 1, front: true })] },
       step: (A, t, dt) => { const [b1, b2, m, g, q, r, e, h, z, s1, s2, j1, j2] = A
@@ -1146,22 +1194,23 @@ const CRUDE = [
           s2.swing = 0; z.dir = -1; thrown(z, w, dt); j1.s = s; j2.s = w; stain(b1, s, 0.8, 1.7); stain(b2, w, 0.8, 1.6) } },
     { id: "duel", name: "The duel", text: "Two riders, a single pass. The horse comes back to look for its rider.", rare: true, zoom: 1.5, long: 38,
       start: W => { const c = W * 0.5, a = newActor(group("a", [beast(0, "grey", seated(WHITE))]), c - 640, 1, { v: PACE * 5.5, quick: 2 }), b = newActor(group("b", [beast(0, "horse", seated(RAIDER))]), c + 640, -1, { v: PACE * 5.5, quick: 2 })
-          return [prop(paintBlood, 0, { k: 0, fade: 1 }), { prop: "vulture", x: c - 60, hide: true }, b, newActor(group("h", [beast(0, "horse", () => {})]), 0, -1, { hide: true, quick: 1.4 }), newActor(group("z", [person(0, man(RAIDER.robe, RAIDER.scarf))]), 0, -1, { hide: true, push: 210 }), a, prop(paintSabre, 0, { on: a, swing: 0, out: 0, front: true }), prop(paintSabre, 0, { on: b, swing: 0, out: 0, front: true }), prop(paintSpurt, 0, { s: -1, up: 88, dir: -1, front: true })] },
+          return [prop(paintBlood, 0, { k: 0 }), { prop: "vulture", x: c - 60, hide: true }, b, newActor(group("h", [beast(0, "horse", () => {})]), 0, -1, { hide: true, quick: 1.4 }), newActor(group("z", [person(0, man(RAIDER.robe, RAIDER.scarf))]), 0, -1, { hide: true, push: 210 }), a, prop(paintSabre, 0, { on: a, swing: 0, out: 0, front: true }), prop(paintSabre, 0, { on: b, swing: 0, out: 0, front: true }), prop(paintSpurt, 0, { s: -1, up: 88, dir: -1, front: true })] },
       step: (A, t, dt) => { const [bl, vu, b, h, z, a, s1, s2, j] = A
           if (A.hit === undefined && b.x < a.x + 34) { A.hit = t; h.x = b.x; h.v = b.v; h.walked = b.walked; h.gait = b.gait; h.run = 0.9; h.r = b.r; z.x = b.x; j.x = b.x } const s = A.hit === undefined ? -1 : t - A.hit
           actor(a, s < 0 ? PACE * 5.5 : s < 1 ? PACE * 4 : s < 8 ? 0 : PACE * (s < 14 ? 1 : 1.5), dt); a.run = s < 1 ? 0.9 : 0; if (s > 4.5 && s < 8) a.dir = -1; else a.dir = 1; if (s < 0) { actor(b, PACE * 5.5, dt); b.run = 0.9 } b.hide = s >= 0; h.hide = s < 0
           if (s >= 0) { if (s < 4.5) { actor(h, s < 1.6 ? PACE * 5 : 0, dt); h.run = s < 1.6 ? 0.9 : 0 } else if (s > 32) { h.dir = -1; actor(h, s > 32.7 ? PACE : 0, dt) } else { h.run = 0; walkTo(h, z.x - 138, PACE * 1.1, dt); if (Math.abs(h.x - z.x + 138) < 25) h.dir = 1 } h.all = { neck: 0.5 * lifeStep(s, 13, 15) * (1 - lifeStep(s, 30, 31.5)) * (0.94 + 0.06 * Math.sin(t * 1.3)) } }
           const near = lifeStep(120 - (b.x - a.x), 0, 90); s1.swing = s < 0 ? near * 0.5 : Math.min(1, 0.5 + s * 4); s2.swing = near * 0.3; s1.out = lifeStep(900 - b.x + a.x, 0, 200) * (1 - lifeStep(s, 3.4, 4.2)); s2.out = s1.out
-          thrown(z, s, dt); if (s < 1.2) bl.x = z.x - 40; j.s = s; stain(bl, s, 1, 1.9); vu.hide = s < 14; vu.near = lifeStep(s, 14, 21) } }
+          thrown(z, s, dt); if (s < 1.2) bl.x = z.x - 40; j.s = s; stain(bl, s, 1, 1.9); circle(A, vu, s, 14) } }
 ]
 
 // Qt's own ellipse() takes a box and no rotation
 function oval(ctx, x, y, rx, ry, a) { ctx.save(); ctx.translate(x, y); if (a) ctx.rotate(a); ctx.scale(Math.max(0.001, rx), Math.max(0.001, ry)); ctx.moveTo(1, 0); ctx.arc(0, 0, 1, 0, 6.2832); ctx.restore() }
 // what Scene.qml may use: constants of a library are not visible from outside
 function groups() { return CARAVANS }
-function scenes() { return [].concat(ENCOUNTERS, WATER.filter(e => e.id !== "after_rain"), TALES, CRUDE) }
+function scenes() { return [].concat(ENCOUNTERS, WATER, TALES, CRUDE) }
 function stride() { return STRIDE }
-function standing() { return ENOUGH }
+function atPool(A) { const [w, m] = A; return m.x > w.x - w.r - 160 && m.x - caravanUnits(m.c) < w.x + w.r + 160 }
+function standing(q) { return { water: q, green: q, palm: q, dry: 0, mud: 0 } }
 // jaw position -> the two frames to blend
 function jaw(open) { const L = TG.ops; let i = 0; while (i < L.length - 2 && L[i + 1] <= open) i++; return [i, i + 1, Math.max(0, Math.min(1, (open - L[i]) / (L[i + 1] - L[i])))] }
 // the light of the page's three hours, in between by the height of the sun

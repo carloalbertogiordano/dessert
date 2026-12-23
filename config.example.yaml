@@ -4,6 +4,8 @@ birthday: ""            # day/month, e.g. 14/05: that day the desert celebrates
 place: auto             # auto (found from nearby WiFi), a town ("Lucca"), or "43.84, 10.50"
                         # sun, moon, stars, wind, rain and local time are those of this place
 
+caravan_size: normal    # small, normal, large: how many travel together, give or take; fewer on battery
+
 rest:
   when_covered: true    # under a maximised window only the caravan goes on, one step a second
   on_battery: saver     # what to do without the charger:

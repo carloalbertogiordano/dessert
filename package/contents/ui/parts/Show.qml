@@ -25,12 +25,12 @@ Item {
     property real storm: 0
     property var cast: []                          // the actors that are not props
     property rect board: Qt.rect(0, 0, 0, 0)       // the part of the screen the props need, beat by beat
-    property bool soft: false                      // something stands there from the start: it fades in and out
+    property bool soft: false                      // there is no lake here: one rises for the scene, and dries up after it
     property var seen: { try { return JSON.parse(root.wall.configuration.Seen || "{}") } catch (e) { return {} } }
     opacity: 0
     function look(dx, dy) {
         const c = root.lifeC, h = Tales.hourLight(root.elev), st = Dunes.lightState(root.duneOpts()), hz = root.duneOpts().horizon
-        return Object.assign({ k: root.lifeK, wind: root.wind, t: root.clock, sand: Dunes.duneMix(st.lit, hz, 0.12), ground: X => root.skyline(X + dx) - dy }, c, h, { lightX: c.lightX - dx })
+        return Object.assign({ k: root.lifeK, wind: root.wind, t: root.clock, sand: Dunes.duneMix(st.lit, hz, 0.12), crest: Dunes.crestSand(root.duneOpts()), ground: X => root.skyline(X + dx) - dy }, c, h, { lightX: c.lightX - dx })
     }
     function sky() { return [0, 3].map(i => { const c = root.skyColor(i); return [Math.round(c.r * 255), Math.round(c.g * 255), Math.round(c.b * 255)] }) }
     // the ground made level around x: it takes the lowest height there, so that nothing floats
@@ -68,8 +68,8 @@ Item {
         return C.length ? C[Math.floor(Math.random() * C.length)] : ""
     }
     function play(id) {
-        const e = Tales.scenes().find(e => e.id === id); if (!e || on || !root.field.layers.length) return false
-        let A = e.start(span); const pool = A.find(a => a.prop === "pool"), hole = A.find(a => a.rise !== undefined), C = root.lifeK
+        const e = typeof id === "string" ? Tales.scenes().find(e => e.id === id) : id; if (!e || on || !root.field.layers.length) return false
+        id = e.id; let A = e.start(span); const pool = A.find(a => a.prop === "pool"), hole = A.find(a => a.rise !== undefined), C = root.lifeK
         let tall = 0; k = C; r = 0; y0 = 0; at = 0
         if (id === "flying_carpet") {                    // round the real moon, at its size
             const up = moonItem.visible, mx = up ? moonItem.x + moonItem.width / 2 : root.width * 0.6, my = up ? moonItem.y + moonItem.height / 2 : root.height * 0.2
@@ -84,11 +84,11 @@ Item {
         if (id === "flying_carpet") tall = Math.ceil(330 * k)
         A = Tales.begin(e, span, -at / k, (root.width - at) / k); soft = false
         if (id === "flying_carpet") A[0].hide = true
-        if (pool) { const w = A.find(a => a.prop === "pool"); w.r = r; w.life = oasis.there ? Object.assign({}, oasis.life, { rain: 0 }) : Tales.standing(); oasis.busy = oasis.there; soft = !oasis.there }
+        if (pool) { const w = A.find(a => a.prop === "pool"); w.r = r; w.life = oasis.there ? Object.assign({}, oasis.life, { rain: 0 }) : Tales.standing(0); oasis.busy = oasis.there; soft = !oasis.there }
         board = Qt.rect(0, y0, 0, tall)
-        const s = Object.assign({}, seen), now = Date.now(); if (rare.includes(id)) s[id] = s.last = now; else s.common = id
+        const s = Object.assign({}, seen), now = Date.now(); if (rare.includes(id)) s[id] = s.last = now; else if (id !== "halt") s.common = id
         seen = s; root.keep("Seen", JSON.stringify(s))
-        t = A.from; storm = 0; acts = A; ev = e; cast = A.filter(a => !a.prop); opacity = soft ? 0 : 1; frame(); console.warn("dessert: scene", id); return true
+        t = A.from; storm = 0; acts = A; ev = e; cast = A.filter(a => !a.prop); opacity = 1; frame(); console.warn("dessert: scene", id); return true
     }
     // the props' canvases go where the props are
     function frame() {
@@ -98,15 +98,18 @@ Item {
     }
     // one step of the script; the scene is over when everyone has left the screen. False: it has just ended
     function advance(dt) {
-        const A = acts; t += dt; Tales.run(ev, A, t, dt, span)
-        if (A.ended === undefined && (t > ev.long && Tales.gone(A) || t > ev.long + 600)) { A.ended = t; A.fades = soft || Tales.traces(A) }
-        if (A.ended === undefined || A.fades && t - A.ended < 6) return true
+        const A = acts; t += dt; if (A.ended === undefined) Tales.run(ev, A, t, dt, span)
+        if (A.ended === undefined && (t > ev.long && Tales.gone(A) || t > ev.long + 900)) A.ended = t
+        const s = A.ended === undefined ? 0 : t - A.ended
+        if (soft) A.find(a => a.prop === "pool").life = Tales.standing(Tales.lifeStep((t - A.from) / 8, 0, 1) * (1 - Tales.lifeStep(s / 8, 0, 1)))
+        if (A.ended === undefined || Tales.close(A, s) || soft && s < 8) return true
         finish(); return false
     }
     function finish() {
         const c = acts.find(a => (a.prop === "cairn" || a.prop === "bones") && !a.hide)
         if (c && (c.k === undefined || c.k > 0.5)) root.keep("Relic", [c.prop, ((at + c.x * k) / root.width).toFixed(4), Date.now()].join("|"))
         ev = null; acts = null; cast = []; storm = 0; oasis.busy = false; opacity = 0
+        if (caravan.walking) return      // the scene was asked for while they were crossing: they are still on their way
         caravan.who = null; caravan.wait = 150 + Math.random() * 300; caravan.walked = root.width + caravan.len + 1
     }
     // at night there are no caravans to count: now and then a tale, when one is due
@@ -129,8 +132,8 @@ Item {
     Connections {
         target: root; enabled: show.on
         function onBeat(dt) {
-            const A = show.acts; if (!show.advance(dt)) return
-            show.opacity = (show.soft ? root.clamp((show.t - A.from) / 2, 0, 1) : 1) * (A.fades ? root.clamp(1 - (show.t - A.ended) / 6, 0, 1) : 1) * (1 - (A.veil || 0))      // a night goes by: they fade and come back
+            if (!show.advance(dt)) return
+            const A = show.acts
             const c = show.cave; if (c) { show.rise = c.rise; show.open = c.open; show.glow = c.glow * (0.86 + 0.14 * Math.sin(root.clock * 5) * Math.sin(root.clock * 3.1)); show.pour = c.pour }
             show.storm = A.storm || 0
             for (let i = 0; i < troops.count; i++) troops.itemAt(i).follow(show.cast[i], show.at, dt)
