@@ -29,3 +29,4 @@ install -m 644 ../systemd/dessert-locate.service ../systemd/dessert-locate.timer
 [ -e "$CONF/dessert/config.yaml" ] || cp ../config.example.yaml "$CONF/dessert/config.yaml"
 systemctl --user daemon-reload && systemctl --user enable --now dessert-locate.timer || echo "No systemd: run 'dessert locate' yourself, or set 'place' in the settings."
 echo "Copied. Log out and in again, then: gnome-extensions enable $ID"
+echo "Experimental: please report bugs with the log, see gnome/README.md"

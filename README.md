@@ -1,5 +1,7 @@
 # Dessert
 
+> **This is the `gnome` branch**, an experimental version for GNOME 50 that has not been tested in depth. How to install it and how to report bugs: [gnome/README.md](gnome/README.md). For KDE Plasma use the [`main` branch](https://github.com/carloalbertogiordano/dessert).
+
 A living desert for KDE Plasma 6. The sun, the moon and the stars are where they really are above you; the wind, the clouds and the rain are those outside your window; the dunes move with that wind, day after day.
 
 ![Evening](docs/evening.jpg)
