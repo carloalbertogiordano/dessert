@@ -33,6 +33,14 @@ An oasis lies on one of the first three, a different one each time (`poolPlane`)
 - People are two shapes, the robe and a darker cloak that opens behind, then a dark head and a turban. The face is never drawn.
 - Cloth goes downwind: `o.wind` moves cloaks, veils, turban ends and flags, all the same way.
 
+## Plants
+
+- The same hand as the animals: curves, `limb` for trunks, `lit` for the sun on the edge. Never a zigzag, never balls for fruit.
+- A palm is a **date palm**: a slender trunk that leans, a round crown in two layers (the dark leaves behind, the green ones in front), leaflets only on the underside of each leaf, last year's leaves and the dates hanging below.
+- Leaves are dull green, close to the silhouette. They are never the accent: that belongs to who comes to drink.
+- They grow in uneven groups: a tall one, one leaning away, a young one all leaves; another alone across the water. Grass fills some gaps, not all.
+- They grow and dry over days. Look at them on day 9, 16 and 30, and at all three distances.
+
 ## Colour
 
 - `tint(o, colour)` for everything, never a plain colour: it deepens the tone and follows the light of the hour.
