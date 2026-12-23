@@ -123,7 +123,7 @@ From 24 December to 6 January the three kings cross the desert by night, a littl
 - **Sun, Moon and stars** are where they are in your sky, with the Moon's real phase. Shooting stars multiply on the nights of the real meteor showers.
 - **Clouds, wind and rain** follow the weather at your place, in its own time zone.
 - **The dunes** move with the real wind, day after day. Strong wind lifts the sand.
-- **An oasis** is born after a day of real heavy rain, and dries up in about 40 days. While there is water, more caravans come that way, and they all stop to drink.
+- **An oasis** is born after a day of real heavy rain, and dries up in about 40 days. It may lie far away, along the middle dunes or nearer. While there is water, more caravans come that way, and whoever passes beside it stops to drink.
 - **Storks, a vulture, dust devils, heat shimmer** and, at night, a camp around the fire.
 
 ## Install

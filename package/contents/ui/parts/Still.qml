@@ -15,7 +15,7 @@ Canvas {
     onDepsChanged: requestPaint()
     onPaint: {
         const ctx = getContext("2d"); ctx.reset(); if (!props.length || !root.field.layers.length) return
-        const o = show.look(x, y, plane); if (r > 0) o.ground = X => show.levelled(X + x, spot, flat, r) - y
+        const o = show.look(x, y, plane); if (r > 0) o.ground = X => show.levelled(X + x, spot, flat, r, plane) - y
         Tales.paintScene(ctx, width, height, props.map(p => Object.assign({ x: width / 2 / k }, p)), o, show.sky())
     }
 }

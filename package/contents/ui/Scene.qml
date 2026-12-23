@@ -143,6 +143,7 @@ Item {
     // ---- oasis: only after a day of at least 15 mm of real rain here; it dries up in about 40 days ----
     property real oasisSince: wall.configuration.OasisStart ?? 0
     property real oasisTry: -1                  // days since the rain, for previews
+    property int oasisPlane: Dunes.poolPlane(oasisSince)
     readonly property real oasisDay: oasisTry >= 0 ? oasisTry : oasisSince > 0 ? (now.getTime() - oasisSince) / 86400000 : 99
     property bool weatherKnown: false
     onNowChanged: moveSand()
@@ -344,6 +345,7 @@ Item {
 
     Camp { id: camp }
 
+    Item { id: poolStage; anchors.fill: parent }
     Still {
         id: oasis
         readonly property var life: Tales.poolLife(root.oasisDay)
@@ -351,8 +353,11 @@ Item {
         property bool busy: false                      // a scene is drawing it
         // the water stays in its hollow and moves only as far as the dunes push it
         property var bed: null
+        plane: root.oasisPlane; parent: plane === 0 ? farStage : poolStage      // far away the walkers of the nearer planes pass in front of it
+        onPlaneChanged: { bed = null; settle() }
         readonly property var land: there ? root.field : null
-        onLandChanged: if (land && land.layers.length) bed = Dunes.findBasin(root.width, land, k, bed ? bed.x : null) || { x: show.place(0), y: show.level(show.place(0), 240), r: 240 }
+        onLandChanged: settle()
+        function settle() { if (land && land.layers.length) bed = show.hollow(plane, bed ? bed.x : null) }
         spot: bed ? bed.x : 0; flat: bed ? bed.y : 0; r: bed ? bed.r : 0; visible: there && !busy && bed !== null
         props: there && bed ? [{ prop: "pool", r: bed.r, life: Object.assign({}, life, { rain: 0 }) }] : []
     }

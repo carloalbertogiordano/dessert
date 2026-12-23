@@ -19,11 +19,11 @@ Four planes (`PLANES` in `lib/dunes.js`), each on the crest of its own chain of 
 | Plane | Size | |
 |---|---|---|
 | far | 0.5 | Haze in the dark colour; the nearer dunes hide them now and then |
-| middle | 1 | Oasis, cave and camp are here |
+| middle | 1 | Cave and camp are here |
 | near | 1.45 | |
 | front | 2.3 | One passage in ten, never a scene |
 
-Every figure must work at all four: recognisable by its outline at half size, not empty at 2.3. Nothing takes the ground from `skyline(x)` without saying which plane.
+An oasis lies on one of the first three, a different one each time (`poolPlane`), and only who walks on that plane drinks. Every figure must work at all four: recognisable by its outline at half size, not empty at 2.3. Nothing takes the ground from `skyline(x)` without saying which plane.
 
 ## Shape
 
