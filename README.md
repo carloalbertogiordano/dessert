@@ -183,9 +183,20 @@ dessert lockscreen           # optional: on the lock screen too
 - **Meatloaf Dark**, the colours of windows and applications, and panels to match
 - a splash screen with dawn over the dunes
 - a Konsole profile you can see the desert through. If you make your own, turn blur off: with it the dunes are only a stain. `Opacity` is in `theme/konsole/MeatloafTramonto.colorscheme`; raise it if text is hard to read by day
-- a system monitor widget, to add to the desktop yourself
+- folder icons in the same colours, over [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) if you have it, which is not touched; without it the other icons are those of Breeze
+- [Bibata](https://github.com/ful1e5/Bibata_Cursor) cursors, recoloured
+- sounds: wind, caravan bells, a frame drum and sand
+- two widgets, to add yourself: a system monitor, and a sundial with the real shadow
 
-To change a colour, edit the files in `theme/` and run it again: it overwrites the installed copies. `theme/install.sh --uninstall` removes only the theme and goes back to the colours, panels, splash screen and Konsole profile you had before.
+Some parts wait for you to ask:
+
+- `sudo theme/login.sh` changes the login screen (SDDM with its Breeze theme), and `--uninstall` puts it back
+- a zsh prompt with the sun or the moon of the moment, if you use Oh My Zsh: write `ZSH_THEME="meatloaf"` in `~/.zshrc`
+- `fastfetch -c meatloaf`, with a small desert for a logo
+
+To change a colour, edit the files in `theme/` and run it again: it overwrites the installed copies. `theme/install.sh --uninstall` removes only the theme and goes back to what you had before.
+
+Icons and cursors keep their licence, the GPL 3 like Dessert; the authors of Papirus are in `theme/icons/Meatloaf/AUTHORS`.
 
 On GNOME 50 there is an experimental version, in the [`gnome` branch](https://github.com/carloalbertogiordano/dessert/tree/gnome/gnome#readme).
 

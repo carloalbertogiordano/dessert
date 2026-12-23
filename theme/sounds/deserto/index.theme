@@ -1,0 +1,8 @@
+[Sound Theme]
+Name=Deserto
+Comment=Wind, caravan bells, a frame drum and sand. Synthesised for Meatloaf Dark
+Inherits=ocean,freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo
