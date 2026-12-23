@@ -34,9 +34,11 @@ Item {
     property bool soft: false                      // there is no lake here: one rises for the scene, and dries up after it
     property var seen: { try { return JSON.parse(root.wall.configuration.Seen || "{}") } catch (e) { return {} } }
     opacity: 0
-    function look(dx, dy, p) {
+    function look(dx, dy, p) { return Object.assign(light(dx, dy, p), { t: root.clock }) }
+    // the same without the clock: a property that asks for this one is not worked out again at every beat
+    function light(dx, dy, p) {
         p = p ?? 1; const c = root.lifeOn(p), h = Tales.hourLight(root.elev), st = Dunes.lightState(root.duneOpts()), hz = root.duneOpts().horizon
-        return Object.assign({ k: root.lifeK * root.sizeOn(p), wind: root.wind, t: root.clock, sand: Dunes.duneMix(st.lit, hz, 0.12), crest: Dunes.crestSand(root.duneOpts(), Dunes.planes()[p].layer), ground: X => root.skyline(X + dx, p) - dy }, c, h, { lightX: c.lightX - dx })
+        return Object.assign({ k: root.lifeK * root.sizeOn(p), wind: root.wind, sand: Dunes.duneMix(st.lit, hz, 0.12), crest: Dunes.crestSand(root.duneOpts(), Dunes.planes()[p].layer), ground: X => root.skyline(X + dx, p) - dy }, c, h, { lightX: c.lightX - dx })
     }
     function sky() { return [0, 3].map(i => { const c = root.skyColor(i); return [Math.round(c.r * 255), Math.round(c.g * 255), Math.round(c.b * 255)] }) }
     // the ground made level around x: it takes the lowest height there, so that nothing floats
