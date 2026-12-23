@@ -8,6 +8,7 @@ Item {
     readonly property bool ok: root.cfg.animations.spaceships && root.motion && !root.calm && root.battery === "full"
     property bool on: false
     property string kind: "scout"
+    property string last: ""                       // the one before
     property int dir: 1
     property real px: 0
     property real y0: 0
@@ -23,7 +24,8 @@ Item {
     readonly property bool low: on && kind === "thopter"
     function start(what) {
         if (on) return
-        kind = kinds[what] ? what : ["carrier", "scout", "scout", "thopter", "thopter"][Math.floor(Math.random() * 5)]; dir = Math.random() < 0.5 ? 1 : -1; age = 0
+        const L = ["carrier", "scout", "scout", "thopter", "thopter"].filter(n => n !== last)      // never the same twice in a row
+        kind = last = kinds[what] ? what : L[Math.floor(Math.random() * L.length)]; dir = Math.random() < 0.5 ? 1 : -1; age = 0
         px = dir > 0 ? -m.w * k / 2 : root.width + m.w * k / 2; y0 = root.height * (kind === "thopter" ? 0.36 + 0.08 * Math.random() : 0.1 + 0.2 * Math.random()); climb = root.height * (Math.random() - 0.5) * (kind === "scout" ? 0.12 : 0.04); on = true
     }
     Timer { running: ships.ok && !ships.on; repeat: true; interval: 3000; onTriggered: if ((ships.next -= 3) < 0) { ships.next = 480 + 720 * Math.random(); ships.start() } }

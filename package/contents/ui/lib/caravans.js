@@ -506,7 +506,7 @@ function called(id) { const L = CARAVANS.concat(feast("birthday")), g = L.find(g
 function caravanUnits(c) { return c.units.reduce((a, u) => a + u.gap, 0) + 60 }
 function unitSeed(u, i) { return u.seed === undefined ? (i * 0.37) % 1 : u.seed }
 // one member; returns where its rope is tied
-function paintUnit(ctx, x, o, u, seed) { return lit(ctx, x, o, () => paintBare(ctx, x, o, u, seed)) }
+function paintUnit(ctx, x, o, u, seed) { const r = lit(ctx, x, o, () => paintBare(ctx, x, o, u, seed)); paintLight(ctx, x, o, u); return r }
 function paintBare(ctx, x, o, u, seed) {
     if (u.t === "camel") { const z = u.size || 1; return paintCamel(ctx, x, z === 1 ? o : Object.assign({}, o, { k: o.k * z }), o.walked / (STRIDE * o.k * z) + seed, u.load, seed) }
     if (u.t === "elephant") paintElephant(ctx, x, o, o.walked, u.e, seed)
@@ -521,7 +521,8 @@ function paintBare(ctx, x, o, u, seed) {
 function unitSpec(u, run) {
     const z = u.t === "beast" ? BEASTS[u.kind].s : (u.t === "camel" ? u.size : u.e.size) || 1, big = { w: 232 * z, h: 228 * z, fx: 118 * z, fy: 212 * z, lean: Math.max(28 * z, 21) }      // the small ones feel the ground a little further away: else every bump makes them rear
     if (u.e && u.e.box) return Object.assign({ lean: 0 }, u.e.box)
-    if (u.t === "person") return { w: 128 * z, h: 168 * z, fx: 62 * z, fy: 156 * z, lean: 0, len: 46 * z }
+    if (u.t === "person") return u.light ? { w: 150 * z, h: 200 * z, fx: 70 * z, fy: 188 * z, lean: 0, len: 46 * z } : { w: 128 * z, h: 168 * z, fx: 62 * z, fy: 156 * z, lean: 0, len: 46 * z }      // room for the halo of a lamp
+    if (u.t === "camel" && u.light) Object.assign(big, { h: 264 * z, fy: 248 * z })
     if (u.t === "camel") return Object.assign(big, { len: STRIDE * z })
     if (u.t === "beast") return Object.assign(big, { len: 2 * BEASTS[u.kind].reach / STANCE * z * (1 + run * 0.55) * STANCE / (STANCE - 0.27 * run) })
     if (u.t === "elephant") return Object.assign(big, { w: 250 * z, len: 30 / STANCE * z })
@@ -533,7 +534,7 @@ function cast(c, pace, gallop) {
     const id = f => typeof f !== "function" ? f : (fns.includes(f) || fns.push(f), "f" + fns.indexOf(f))
     const units = c.units.map((u, i) => {
         off += u.gap
-        const key = JSON.stringify([u.t, u.kind, u.size, id(u.load), id(u.top), u.e], (k, v) => id(v)); let s = keys.indexOf(key)
+        const key = JSON.stringify([u.t, u.kind, u.size, id(u.load), id(u.top), u.e, u.light], (k, v) => id(v)); let s = keys.indexOf(key)
         if (s < 0) {
             const spec = unitSpec(u, run), once = spec.len / pace, loops = Math.max(1, Math.min(4, Math.round(1.3 / once)))      // short strides: several on a sheet, or flags and arms would move too fast
             s = keys.push(key) - 1; sheets.push(Object.assign(spec, { u: u, run: run, loops: loops, secs: loops * once, cols: 8, frames: Math.max(8, Math.min(48, Math.ceil(loops * once * 17 / 8) * 8)) }))
@@ -604,7 +605,7 @@ function paintPose(ctx, o, a, u, seed, x, y) {
     Object.assign(o, { walked: a.walked * o.k, run: a.r === undefined ? a.run || 0 : a.r, go: a.go, ground: () => y, lightX: x + o.sun * 1e5 }, a.gait === undefined ? {} : { gait: a.gait * o.k }, o.hound ? { gait: o.hound.gait * o.k, run: o.hound.run, go: o.hound.go } : {})
     const k = o.k; let r = null
     if (ahead < 1) { ctx.save(); ctx.globalAlpha *= Math.min(1, 2 - 2 * ahead); if (thin < 1) { ctx.translate(x, 0); ctx.scale(thin, 1); ctx.translate(-x, 0) } r = paintUnit(ctx, x, o, u, seed); ctx.restore() }
-    if (ahead > 0) { ctx.save(); ctx.globalAlpha *= Math.min(1, 2 * ahead); lit(ctx, x, o, () => paintAhead(ctx, x, y, o, u, c)); ctx.restore() }
+    if (ahead > 0) { ctx.save(); ctx.globalAlpha *= Math.min(1, 2 * ahead); lit(ctx, x, o, () => paintAhead(ctx, x, y, o, u, c)); paintLight(ctx, x, o, u); ctx.restore() }
     const at = c => c ? [(c[0] - x) / k * o.dir * thin, (y - c[1]) / k] : [0, 0]
     return r ? at(r.head).concat(at(r.back)) : u.t === "camel" ? [0, 88, 0, 80] : [0, 46, 0, 46]      // seen from the front
 }
@@ -1610,6 +1611,81 @@ function hourLight(elev) { const f = (a, b, x) => Math.max(0, Math.min(1, (x - a
 // the last heavy rain (>= mm) that may have left an oasis: days = [[ms, mm]...] oldest first; since = when the present one began. It lasts 41 days, then the sand rests two weeks
 // (the first time ever: the latest such rain)
 function oasisStart(days, since, mm) { const first = !(since > 0); for (const [t, r] of days) if (r >= mm && (first || t > since + 55 * 86400000)) since = t; return since }
+
+// ======== by night: everybody with a light of their own (caravans_at_night in the settings) ========
+// a light = [kind, colour, [[u, v]...]]: where it hangs, in units of its bearer from the feet. Painted on the sheets with them: it costs nothing while they walk
+const AMBER = "255,190,104", FIRE = "255,150,64", GOLD = "255,214,120", ROSE = "255,150,118", TEALS = "120,226,206", PALE = "255,236,190", BLUE = "110,176,255", GREEN = "150,255,170", RED = "255,96,72", VIOLET = "206,150,255"
+// where a lantern hangs, or a torch burns, on whoever carries it
+function hook(u, torch) {
+    const e = u.e || {}, who = (u.load || u.top || {}).who
+    if (u.t === "person") return torch ? e.spear ? [11, 128] : [16, 92] : e.banner ? [8, 128] : e.staff ? [19, 74] : [16, 38]
+    if (u.t === "camel") return who ? torch ? [who.lance ? 12 : 25, who.lance ? 184 : 142] : [25, 110] : [-26, 104]
+    if (u.t === "cart") return torch ? [8, 144] : [20, 62]
+    if (u.t === "beast") return who ? torch ? [who.lance ? 10 : 23, who.lance ? 155 : 112] : [23, 80] : [-20, 92]
+    return [0, 60]
+}
+const hung = (hue, some) => (u, i) => !some || some(u, i) ? ["lantern", hue, [hook(u)]] : null, torch = some => (u, i) => some(u, i) ? ["torch", FIRE, [hook(u, true)]] : null
+const wild = (hue, at) => (u, i) => ["wild", hue, [at], i % 2 ? 0 : 4]      // no lamps for the animals: their eyes shine, and fireflies go with them
+const people = u => u.t === "person", laden = u => u.t === "camel", ridden = u => !!(u.load || u.top || {}).who, litter = u => u.load === LOADS.litter ? ["glow", ROSE, [[-3, 114]]] : null
+const FEAST = [ROSE, GOLD, TEALS, VIOLET, GREEN], paper = (u, i) => ["paper", FEAST[i % 5], [u.t === "person" && !(u.e.banner || u.e.staff) ? [17, 96] : hook(u)]]
+const NIGHT = {
+    merchants: hung(AMBER, (u, i) => i % 2 === 0),
+    salt: (u, i) => u.load === LOADS.salt ? ["glow", ROSE, [[-6, 74]]] : hung(AMBER)(u, i),                                  // lamps of salt, lit from within
+    nomads: (u, i) => litter(u) || (u.e && (u.e.staff || u.e.jar) || laden(u) ? hung(AMBER)(u, i) : u.kind === "dog" ? ["lantern", AMBER, [[44, 58]]] : null),
+    camel_riders: torch((u, i) => i % 2 === 0), horsemen: torch((u, i) => i % 2 === 0),
+    pilgrims: (u, i) => ["candle", GOLD, [ridden(u) ? hook(u) : u.e.staff ? [-1, 50] : [16, 46]]],                             // a candle each
+    shepherd: (u, i) => people(u) ? hung(AMBER)(u, i) : ["wild", GREEN, [], u.kind === "dog" ? 0 : 3],
+    wayfarer: hung(PALE, laden),                                                                                         // one, and a small one
+    royal_procession: (u, i) => litter(u) || (people(u) && !u.e.banner ? ["paper", GOLD, [u.e.parasol ? [28, 116] : [19, 78]]] : ["lantern", GOLD, [hook(u)]]),
+    water_carriers: hung(TEALS, (u, i) => u.kind || i === 0 || u.e.jar),
+    manuscripts: hung(PALE),
+    lanterns: () => null,                                                                                                // they have had theirs all along
+    oryx: wild(GREEN, [57, 87]), ostriches: wild(GOLD, [35, 119]), gazelles: wild(GREEN, [56, 88]), fennecs: wild(GREEN, [56, 61]),
+    camel_herd: (u, i) => people(u) ? hung(AMBER)(u, i) : ["wild", GOLD, [], 4],
+    wedding: (u, i) => litter(u) || paper(u, i), birthday: (u, i) => u.load === LOADS.cake ? null : paper(u, i),
+    army: torch((u, i) => i % 3 === 0 && !laden(u)),
+    falconer: (u, i) => ridden(u) ? ["torch", FIRE, [hook(u, true)]] : ["lantern", RED, [[44, 58]]],                            // the hounds with a lamp at the collar
+    elephants: (u, i) => u.t !== "elephant" ? hung(GOLD)(u, i) : ["string", GOLD, [[-46, 78], [-33, 72], [-20, 70], [-7, 72], [5, 78], [59, 112]]],
+    chariots: torch(u => u.t === "cart"),
+    archaeologist: (u, i) => i ? null : ["glow", GOLD, [[14, 60]]],                                                             // what he took shines
+    gods: (u, i) => ["glow", [VIOLET, TEALS, GOLD, GREEN, ROSE][i % 5], [[4, 82]]],
+    medjay: hung(BLUE), medjay_shield: (u, i) => people(u) ? ["glow", BLUE, [[8, 48]]] : hung(BLUE)(u, i),
+    deep_desert: (u, i) => ["globe", BLUE, [[-15, 92]]],                                                                 // they float behind the shoulder
+    pilot: (u, i) => i ? ["blink", RED, [[-20, 34]]] : ["beam", PALE, [[14, 44]]]
+}
+// the same group, each with a light
+function lamps(c) { const f = NIGHT[c.id]; return f ? Object.assign({}, c, { units: c.units.map((u, i) => { const l = f(u, i); return l ? Object.assign({}, u, { light: l }) : u }) }) : c }
+function unitSize(u) { return u.t === "beast" ? BEASTS[u.kind].s : (u.t === "camel" ? u.size : u.e && u.e.size) || 1 }
+function paintLight(ctx, x, o, u) {
+    if (!u.light) return
+    const [kind, hue, at, flies] = u.light, z = unitSize(u), k = o.k * z, y = o.ground(x), low = 1 - 0.3 * (o.kneel || 0), P = (a, b) => [x + o.dir * a * k, y - b * low * k], core = lifeMix(hue.split(",").map(Number), [255, 250, 232], 0.6)
+    const halo = (p, r, a) => { const q = P(p[0], p[1]); glowAt(ctx, q[0], q[1], r * k, hue, a) }
+    const sand = (u, r, a) => { const q = P(u, 1); ctx.save(); ctx.translate(q[0], q[1]); ctx.scale(1, 0.19); glowAt(ctx, 0, 0, r * k, hue, a); ctx.restore() }      // what falls on the ground
+    if (kind === "wild") {
+        for (const p of at) { halo(p, 9, 0.5); disc(ctx, P, p[0], p[1], 1.9 * k, core) }
+        for (let i = 0; i < flies; i++) { const a = turn(o, 1.6) + i * 2.4, on = 0.5 + 0.5 * Math.sin(turn(o, 3) + i * 1.9), p = [-34 + i * 25 + 9 * Math.cos(a), (u.t === "camel" ? 132 : 112) + 16 * Math.sin(i * 2.1) + 7 * Math.sin(2 * a)], q = P(p[0], p[1]); glowAt(ctx, q[0], q[1], 7 * o.k, "220,255,130", 0.75 * on); disc(ctx, P, p[0], p[1], 0.9 * o.k * on, [240, 255, 190]) }
+        return
+    }
+    at.forEach((p, i) => {
+        const f = 0.88 + 0.12 * Math.sin(turn(o, kind === "torch" ? 11 : 6) + i * 2.3), w = kind === "lantern" || kind === "paper" ? 1.2 * Math.sin(turn(o, 2.6)) : 0, q = [p[0] + w, p[1]]
+        if (kind === "beam") {      // an electric torch, on the sand ahead
+            const a = P(q[0], q[1]), b = P(58, 2), g = ctx.createLinearGradient(a[0], a[1], b[0], b[1]); g.addColorStop(0, "rgba(" + hue + ",0.6)"); g.addColorStop(1, "rgba(" + hue + ",0)")
+            ctx.fillStyle = g; lifePath(ctx, P, [[q[0], q[1] + 1], [66, 14], [54, -4], [q[0], q[1] - 1]]); disc(ctx, P, q[0], q[1], 2.2 * k, core); return halo(q, 14, 0.6)
+        }
+        if (kind === "blink") { const on = Math.sin(turn(o, 4)) > 0 ? 1 : 0.2; halo(q, 24, 0.7 * on); return disc(ctx, P, q[0], q[1], 2.4 * k, lifeMix(o.dark, core, on)) }
+        if (kind === "string") { halo(q, 18, 0.6 * f); return disc(ctx, P, q[0], q[1], 2.2 * k, core) }
+        const big = kind === "torch" ? 48 : kind === "candle" ? 26 : kind === "glow" ? 44 : 42
+        sand(q[0] * 0.3, 54, (kind === "candle" ? 0.16 : 0.34) * f); halo(q, big, 0.62 * f)
+        if (kind === "lantern") { stroke(ctx, P, [[p[0], p[1] + 11], [q[0], q[1] + 4]], 1.1 * k, o.dark); ctx.fillStyle = lifeRgb(core); lifePath(ctx, P, [[q[0] - 2.5, q[1] - 4], [q[0] - 2.5, q[1] + 4], [q[0] + 2.5, q[1] + 4], [q[0] + 2.5, q[1] - 4]]); for (const v of [-4.4, 4.4]) stroke(ctx, P, [[q[0] - 2.8, q[1] + v], [q[0] + 2.8, q[1] + v]], 1.4 * k, o.dark) }
+        else if (kind === "paper") { if (u.t === "person" && !u.e.banner && !u.e.staff && !u.e.parasol) stroke(ctx, P, [[10, 52], [p[0], p[1] + 14]], 1.6 * k, o.dark); stroke(ctx, P, [[p[0], p[1] + 14], [q[0], q[1] + 6]], 1 * k, o.dark); disc(ctx, P, q[0], q[1], 6 * k, lifeMix(core, hue.split(",").map(Number), 0.75)); disc(ctx, P, q[0], q[1] - 1, 2.6 * k, core) }
+        else if (kind === "globe") { const b = 2 * Math.sin(turn(o, 2)); disc(ctx, P, q[0], q[1] + b, 3.4 * k, core) }
+        else if (kind === "candle") { stroke(ctx, P, [[q[0], q[1] - 7], [q[0], q[1] - 1]], 2 * k, lifeMix(CREAM, o.dark, 0.3)); disc(ctx, P, q[0], q[1] + 1, 1.5 * k, core) }
+        else if (kind === "torch") {
+            const s = 2 * Math.sin(turn(o, 9)) - 0.1 * o.wind, h = 13 + 3 * Math.sin(turn(o, 13)); if (u.t === "person" ? !u.e.spear : !((u.load || u.top || u.e || {}).who || u.e || {}).lance) stroke(ctx, P, [[q[0] - 3, q[1] - 34], [q[0], q[1]]], 2.4 * k, o.dark)
+            ctx.fillStyle = lifeRgb([255, 140, 50]); lifePath(ctx, P, [[q[0] - 4, q[1]], [q[0] - 6, q[1] + 6, q[0] - 2 + s, q[1] + 9, q[0] + s, q[1] + h], [q[0] + 2, q[1] + 9, q[0] + 6, q[1] + 5, q[0] + 4, q[1]]]); disc(ctx, P, q[0], q[1] + 3, 2.6 * k, [255, 236, 170])
+        }
+    })
+}
 
 // ======== the calendar: the three kings and the birthday ========
 LOADS.cake = c => {                                     // three tiers, icing, and candles that are really lit

@@ -65,6 +65,8 @@ One crosses the desert every five to twelve minutes, on foot, without hurry: far
 </tr>
 </table>
 
+By night they rest around the fire. With `caravans_at_night: true` in the [settings](#settings) all of them travel by night too, each with lights of its own: torches for the horsemen, a candle for every pilgrim, coloured lanterns for the wedding, glowing slabs of salt, a string of lamps on the elephants, fireflies and shining eyes for the wild animals.
+
 ## Encounters
 
 About one passage in seven, somebody meets somebody else.
@@ -204,11 +206,12 @@ On GNOME 50 there is an experimental version, in the [`gnome` branch](https://gi
 
 ## Settings
 
-`~/.config/dessert/config.yaml`, picked up within half a minute. Everything is on by default; [config.example.yaml](config.example.yaml) lists every switch.
+`~/.config/dessert/config.yaml`, picked up within half a minute. Everything is on by default, except the caravans by night; [config.example.yaml](config.example.yaml) lists every switch.
 
 ```yaml
 birthday: 14/05
 caravan_size: normal # small, normal, large
+caravans_at_night: true # off by default: all of them, all night long
 place: auto          # or "Lucca", or "43.84, 10.50"
 rest:
   on_battery: saver  # full, slow, saver, still

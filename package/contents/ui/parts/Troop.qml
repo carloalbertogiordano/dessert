@@ -78,9 +78,13 @@ Item {
             readonly property real cx: troop.lead - troop.dir * (modelData.off - (pose?.hound?.step ?? 0)) * k + (pose?.dx ?? 0) * k      // dx: a few steps of their own
             readonly property real leaning: s.lean > 0 ? 1 : pose?.lie ?? 0
             readonly property real half: (s.lean || 35) * k
-            readonly property real gl: troop.ground(leaning > 0 ? cx - half : cx)
-            readonly property real gr: leaning > 0 ? troop.ground(cx + half) : gl
-            readonly property real tilt: leaning > 0 ? Math.atan2(gr - gl, 2 * half) * leaning : 0
+            readonly property bool near: cx > -130 * k && cx < root.width + 130 * k && cx < troop.edge
+            // worked out in one go: as a chain of properties each of them would be reckoned again for every link before it. Nothing for whoever is out of sight
+            readonly property var stand: {
+                if (!near) return { y: 0, tilt: 0 }
+                const l = leaning, a = troop.ground(l > 0 ? cx - half : cx), b = l > 0 ? troop.ground(cx + half) : a
+                return { y: (a + b) / 2 - (troop.lift + (u.up || 0)) * k, tilt: l > 0 ? Math.atan2(b - a, 2 * half) * l : 0 }
+            }
             readonly property alias sprite: sprite
             readonly property var hand: hand.item
             readonly property var ties: drawn ? hand.item.ties : Tales.sheetTies(s, sprite.frame)
@@ -89,18 +93,16 @@ Item {
             readonly property int facing: yaw < 0 ? -1 : 1
             function turn(dt) { yaw = Tales.swing(yaw, side, u, dt) }
             function tie(u, v) {                      // body units -> screen
-                const c = Math.cos(tilt), n = Math.sin(tilt); u *= facing
-                return Qt.point(x + (u * c + v * n) * k, y + (u * n - v * c) * k)
+                const c = Math.cos(stand.tilt), n = Math.sin(stand.tilt); u *= facing
+                return Qt.point(cx + (u * c + v * n) * k, stand.y + (u * n - v * c) * k)
             }
-            readonly property point muzzle: tie(ties[0], ties[1])
-            readonly property point saddle: tie(ties[2], ties[3])
-            x: cx; y: (gl + gr) / 2 - (troop.lift + (u.up || 0)) * k; z: -index
-            visible: cx > -130 * k && cx < root.width + 130 * k && cx < troop.edge
-            rotation: tilt * 180 / Math.PI; transformOrigin: Item.TopLeft
+            x: cx; y: stand.y; z: -index
+            visible: near
+            rotation: stand.tilt * 180 / Math.PI; transformOrigin: Item.TopLeft
             ShaderEffect {
                 id: sprite
                 readonly property var s: walker.s
-                readonly property int frame: { troop.tick; return Tales.sheetFrame(s, walker.modelData.seed, troop.act ? Tales.sheetWalk(troop.act, walker.u, troop.pace.run) * walker.k : troop.walked, walker.k) }
+                readonly property int frame: { if (!walker.near) return 0; troop.tick; return Tales.sheetFrame(s, walker.modelData.seed, troop.act ? Tales.sheetWalk(troop.act, walker.u, troop.pace.run) * walker.k : troop.walked, walker.k) }
                 property var src: walker.paper ?? blank
                 property vector4d cell: { const w = 1 / s.cols, h = s.cols / s.frames, c = frame % s.cols, r = Math.floor(frame / s.cols); return walker.facing > 0 ? Qt.vector4d(c * w, r * h, w, h) : Qt.vector4d((c + 1) * w, r * h, -w, h) }
                 visible: walker.paper !== null && !walker.drawn
@@ -171,20 +173,21 @@ Item {
             required property int index
             readonly property var from: { walkers.count; return modelData.rope ? walkers.itemAt(index) : null }
             readonly property var ahead: { walkers.count; return modelData.rope ? walkers.itemAt(index - 1) : null }
-            readonly property point m: from ? from.muzzle : Qt.point(0, 0)
-            readonly property point n: ahead ? ahead.saddle : Qt.point(1, 0)
-            readonly property point a: m.x < n.x ? m : n      // left end first, or it would sag upwards
-            readonly property point b: m.x < n.x ? n : m
+            readonly property var line: {      // from the muzzle to the saddle ahead; left end first, or it would sag upwards
+                if (!visible) return { x: 0, y: 0, long: 1, turn: 0 }
+                const m = from.tie(from.ties[0], from.ties[1]), n = ahead.tie(ahead.ties[2], ahead.ties[3]), a = m.x < n.x ? m : n, b = m.x < n.x ? n : m
+                return { x: a.x, y: a.y - 2, long: Math.hypot(b.x - a.x, b.y - a.y), turn: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI }
+            }
             readonly property string ink: JSON.stringify(troop.look.dark)
             onInkChanged: requestPaint()
             onWidthChanged: requestPaint()
             visible: from !== null && ahead !== null && from.visible && ahead.visible
             antialiasing: true
             width: Math.ceil(62 * troop.k); height: Math.ceil(16 * troop.k)
-            x: a.x; y: a.y - 2
+            x: line.x; y: line.y
             transform: [
-                Scale { xScale: Math.hypot(b.x - a.x, b.y - a.y) / width },
-                Rotation { origin.y: 2; angle: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI }
+                Scale { xScale: line.long / width },
+                Rotation { origin.y: 2; angle: line.turn }
             ]
             onPaint: {
                 const ctx = getContext("2d"); ctx.reset()

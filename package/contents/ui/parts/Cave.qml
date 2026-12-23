@@ -11,8 +11,8 @@ Item {
     x: Math.round(show.spot - 330 * q); width: Math.ceil(760 * q); height: Math.ceil(350 * q); y: Math.round(show.flat + 5 * show.k) - height
     ShaderEffect {
         width: parent.width; height: parent.height
-        y: (1 - show.rise) * height; x: show.pour * 1.5 * show.k * Math.sin(root.clock * 47)
-        readonly property var look: { root.lifeC; return show.look(0, 0) }
+        y: (1 - show.rise) * height; x: show.pour > 0 ? show.pour * 1.5 * show.k * Math.sin(root.clock * 47) : 0
+        readonly property var look: { root.lifeC; return show.light(0, 0) }
         readonly property var jaw: Tales.jaw(show.open)
         function v3(c) { return Qt.vector3d(c[0] / 255, c[1] / 255, c[2] / 255) }
         property var src: caveTex
