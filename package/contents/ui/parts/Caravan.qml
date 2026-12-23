@@ -30,7 +30,7 @@ Item {
         if (visible) out = true
         walked += speed * dt; if (root.asleep) return      // nothing new sets out unseen
         paces = walked
-        if (over <= wait || root.birds || show.on || root.elev < -8 && !root.birthday) return
+        if (over <= wait || show.on || root.elev < -8 && !root.birthday) return
         if (root.battery === "still") return
         if (root.elev > 0 && !root.calm && --toEvent < 0) { toEvent = Math.round(root.cfg.frequency.encounter_every * (0.8 + 0.4 * Math.random())) - 1; if (show.play(show.choose())) return }
         const g = pickGroup(); if (g !== undefined) depart(g, Dunes.pickPlane(Math.random(), g?.dry ? odds.map((o, i) => wet && i === oasis.plane ? 0 : o) : odds))
@@ -38,18 +38,20 @@ Item {
     readonly property bool wet: oasis.there && oasis.life.water > 0.3
     readonly property var odds: [2.5, 4, 2.5, 1].map((o, i) => wet && i === oasis.plane ? 9 : wet ? o / 2 : o)      // water draws them
     function depart(g, p) {
+        recent = recent.concat(g ? g.id : "merchants").slice(-8)
         const q = Conf.crowd(root.cfg, root.battery) * (0.8 + 0.4 * Math.random()), c = g ? Tales.sized(g, q) : Tales.merchants(count(q))
         if (wet && p === oasis.plane && !g?.dry && show.play(Tales.halt(c, Dunes.planes()[p].haste))) return      // nobody walks past water, but those who never drink (they keep to the other planes)
         plane = p; trod = true; size = q; who = g ? c : null; walked = 0; wait = 300 + Math.random() * 420
         console.warn("dessert: caravan", g ? g.id : "merchants", Dunes.planes()[p].name)
     }
+    property var recent: []                        // who passed lately: nobody comes twice in a row
     property bool party: false                     // on the birthday, every other passage is the feast
     // where on the screen those between x = a and b have their feet
     function under(a, b) { let x = walked; return crew.units.map(u => x -= u.gap * k).filter(x => x > a && x < b) }
     function pickGroup() {
         if (root.birthday && (party = !party)) return Tales.feast("birthday")
         if (root.calm) return root.elev > -1 && Conf.wants(root.cfg, "merchants") ? null : undefined
-        const L = Tales.groups().filter(g => Conf.wants(root.cfg, g.id)).filter(g => g.dusk ? root.elev < 5 : root.elev > -1)
+        let L = Tales.groups().filter(g => Conf.wants(root.cfg, g.id)).filter(g => g.dusk ? root.elev < 5 : root.elev > -1), fresh = L.filter(g => !recent.includes(g.id)); if (fresh.length) L = fresh
         let x = Math.random() * L.reduce((a, g) => a + g.often, 0)
         for (const g of L) if ((x -= g.often) < 0) return g.id === "merchants" ? null : g
         return undefined

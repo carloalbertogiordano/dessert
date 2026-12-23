@@ -1287,6 +1287,35 @@ const CRUDE = [
 // Qt's own ellipse() takes a box and no rotation
 function oval(ctx, x, y, rx, ry, a) { ctx.save(); ctx.translate(x, y); if (a) ctx.rotate(a); ctx.scale(Math.max(0.001, rx), Math.max(0.001, ry)); ctx.moveTo(1, 0); ctx.arc(0, 0, 1, 0, 6.2832); ctx.restore() }
 // what Scene.qml may use: constants of a library are not visible from outside
+// open: the wings, 0 folded, 1 straight up as it lands or takes off
+function paintWader(ctx, x, y, k, dir, o, down, seed, open) {
+    const P = (u, v) => [x + dir * u * k, y - v * k], W = lifeMix([244, 236, 220], o.dark, 0.1 + 0.4 * (o.dim || 0)), B = lifeMix([40, 32, 34], o.dark, 0.3), R = [186, 74, 44], fill = (c, p) => { ctx.fillStyle = lifeRgb(c); lifePath(ctx, P, p) }, m = (a, b) => a + (b - a) * down
+    const wing = (u, c, d) => { const h = 50 * open; fill(c, [[u - 9, 33], [u - 16, 33 + h * 0.5, u - 14, 33 + h * 0.8, u - 9, 33 + h], [u + 2, 33 + h * 0.8, u + 8, 33 + h * 0.4, u + 7, 34]]); fill(d, [[u - 14, 33 + h * 0.55], [u - 15, 33 + h * 0.8, u - 12, 33 + h * 0.95, u - 9, 33 + h], [u - 4, 33 + h * 0.9, u - 1, 33 + h * 0.78, u + 1, 33 + h * 0.66], [u - 4, 33 + h * 0.66, u - 9, 33 + h * 0.62, u - 14, 33 + h * 0.55]]) }
+    if (open > 0.03) wing(4, lifeMix(W, o.dark, 0.3), B)
+    stroke(ctx, P, [[-1, 26], [1, 14], [-1, 0]], 2 * k, R); stroke(ctx, P, seed % 2 ? [[1, 26], [6, 17], [2, 14]] : [[2, 26], [4, 13], [3, 0]], 2 * k, R)
+    const n = [[9, 34], [m(17, 21), m(42, 27)], [m(13, 25), m(50, 18)], [m(17, 27), m(57, 11)]]; stroke(ctx, P, [n[3], [m(31, 29), m(54, -1)]], 2.4 * k, R)
+    ctx.strokeStyle = lifeRgb(W); ctx.lineWidth = 4 * k; ctx.lineCap = "round"; ctx.beginPath(); soft(ctx, P, n, true); ctx.stroke(); disc(ctx, P, n[3][0], n[3][1], 3.4 * k, W)
+    fill(W, [[-13, 30], [-8, 39, 6, 41, 12, 35], [11, 27, 2, 23, -5, 25], [-9, 26, -12, 28, -13, 30]]); if (open > 0.03) wing(-1, W, B); if (open < 0.6) fill(B, [[-21, 25], [-14, 33, -4, 36, 2, 33], [-2, 28, -10, 26, -21, 25]])
+}
+// insects, seen from very near
+function paintBug(ctx, x, y, k, o, kind, f) {      // f: which of its four poses
+    const dim = 0.6 * (o.dim || 0), g = [0, 1, 0, -1][f] * 1.6, shade = (c, m) => lifeMix(c, o.dark, Math.min(1, m + dim)); ctx.save(); ctx.translate(x, y); const P = (u, v) => [u * k, -v * k], D = shade([34, 24, 26], 0.3), S = shade([60, 66, 84], 0), fill = (c, p) => { ctx.fillStyle = lifeRgb(c); lifePath(ctx, P, p) }
+    if (kind !== "ball" && !(kind === "hopper" && f > 1)) { ctx.fillStyle = "rgba(40,20,16,.22)"; ctx.beginPath(); oval(ctx, 0, 1.2 * k, (kind === "ants" ? 3.4 : 13) * k, (kind === "ants" ? 0.8 : 1.8) * k); ctx.fill() }
+    if (kind === "scarab") { for (const [u, d, s] of [[-6, -5, 1], [0, 2, -1], [5, 6, 1]]) stroke(ctx, P, [[u, 4], [u + d * 0.7, 4], [u + d + g * s, 0]], 1.5 * k, D); fill(D, [[-9, 3], [-10, 10, -2, 13, 3, 12], [9, 11, 11, 7, 11, 4], [6, 1.5, -6, 1.5, -9, 3]]); fill(S, [[-7, 7], [-5, 11, 0, 12, 3, 11.4], [0, 9.6, -4, 9, -7, 7]]); stroke(ctx, P, [[4, 11.6], [5, 3]], 1 * k, [16, 12, 14]); stroke(ctx, P, [[10, 6], [13, 9]], 1.6 * k, D) }
+    if (kind === "ball") { disc(ctx, P, 0, 10.5, 10.5 * k, shade([124, 84, 54], 0.2)); for (const [u, v, r] of [[-4, 14, 3], [4, 7, 3.4], [3, 15, 1.8], [-4, 6, 2]]) disc(ctx, P, u, v, r * k, shade([98, 64, 42], 0.2)) }
+    if (kind === "scorpion") { const C = shade([150, 96, 48], 0.25), d = lifeMix(C, o.dark, 0.4); for (const u of [-5, -1, 3, 7]) stroke(ctx, P, [[u, 4], [u + (u - 1) * 0.5, 7], [u + (u - 1) * 0.9 + g * (u % 4 === 3 ? 1 : -1), 0]], 1.5 * k, d); fill(C, [[-9, 3], [-8, 8, 4, 9, 10, 6], [11, 4, 6, 2, 0, 2], [-4, 2, -7, 2, -9, 3]]); limb(ctx, P, [[-7, 5], [-22, 8], [-19, 21], [-8, 22]], 4.6, 2.6, k, C); fill(d, [[-10, 24], [-7, 24, -3, 21, -2, 17], [-5, 19, -8, 20, -10, 21]]); stroke(ctx, P, [[9, 5], [16, 9], [20, 6]], 2 * k, C); fill(C, [[19, 8], [23, 11, 28, 8, 28, 5], [24, 6], [27, 3], [23, 2, 19, 4, 19, 8]]) }
+    if (kind === "ants") { for (const u of [-1.5, 0, 1.5]) stroke(ctx, P, [[u, 1.5], [u * 2.2 + g * (u ? 0.5 : -0.5), 0]], 0.7 * k, D); for (const [u, r] of [[-2.6, 1.7], [0, 1.1], [2.2, 1.3]]) disc(ctx, P, u, 2, r * k, D); if (f % 2) disc(ctx, P, 4.4, 4, 1.7 * k, shade([226, 196, 140], 0.1)) }      // some carry a crumb
+    if (kind === "hopper") { const C = shade([128, 132, 66], 0.2), d = lifeMix(C, o.dark, 0.4); fill(C, [[-13, 5], [-6, 8, 5, 9, 9, 7], [11, 5, 9, 2, 5, 2], [-2, 2, -8, 3, -13, 5]]); stroke(ctx, P, f > 1 ? [[0, 5], [-10, 3], [-23, 0]] : [[0, 5], [-7, 14], [-11, 0]], 2 * k, d); stroke(ctx, P, f > 1 ? [[4, 3], [0, 0]] : [[4, 3], [6, 0]], 1.4 * k, d); if (f > 1) fill(shade([196, 176, 120], 0.1), [[4, 8], [0, 20, -10, 24, -18, 20], [-10, 14, -4, 10, 4, 8]]); stroke(ctx, P, [[9, 7], [15, 12]], 0.9 * k, d) }
+    ctx.restore()
+}
+// what hangs from the eagle's claws; x, y: where the claws hold it
+function paintPrey(ctx, x, y, k, o) {
+    const P = (u, v) => [x + u * k, y - (v + 14) * k], f = tint(o, [206, 160, 104]), fill = (col, p) => { ctx.fillStyle = lifeRgb(col); lifePath(ctx, P, p) }
+    fill(f, [[-12, -14], [-8, -9, 6, -9, 11, -13], [13, -18, 8, -21, 2, -20], [-4, -19, -10, -19, -12, -14]]); fill(f, [[10, -12], [14, -10, 19, -13, 21, -17], [17, -19, 12, -18, 10, -12]]); fill(f, [[12, -12], [10, -3], [16, -11]]); limb(ctx, P, [[-11, -15], [-20, -17], [-23, -28]], 6, 3, k, f); for (const u of [-7, -4, 6, 9]) stroke(ctx, P, [[u, -18], [u - 2, -27]], 2.2 * k, lifeMix(f, o.dark, 0.3))
+}
+const LITTLE = { id: "fennec", speed: 1, units: [beast(0, "fennec")] }
+function little() { return LITTLE }
+function pace() { return PACE }
 function groups() { return CARAVANS }
 function scenes() { return [].concat(ENCOUNTERS, WATER, TALES, CRUDE) }
 function stride() { return STRIDE }

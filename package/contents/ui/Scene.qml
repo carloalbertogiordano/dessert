@@ -247,14 +247,19 @@ Item {
     // ---- one clock for everything that moves, so each screen is redrawn once per beat; it stops when the scene is still ----
     signal beat(real dt)
     property real clock: 0
-    readonly property bool birds: storks.flying || vulture.visible
-    // one event at a time: caravan, storks or vulture never share the scene
-    readonly property bool taken: birds || show.on || caravan.visible && caravan.walking
-    readonly property bool stage: show.on || caravan.visible && caravan.walking || camp.visible || shimmer.visible || windy
+    readonly property bool birds: storks.busy || vulture.visible
+    // three clocks that know nothing of each other: caravans and scenes, birds, small animals. They only meet on the sand
+    readonly property bool taken: show.on || caravan.visible && caravan.walking
+    readonly property bool stage: show.on || caravan.visible && caravan.walking || camp.visible || shimmer.visible || windy || storks.flying || fennec.on
+    // where on the screen those on plane p have their feet
+    function folk(p) {
+        if (show.on) return show.plane === p ? show.cast.filter(a => !a.hide && a.c).reduce((L, a) => { let x = show.at + a.x * show.k; return L.concat(a.c.units.map(u => x -= a.dir * u.gap * show.k)) }, []) : []
+        return caravan.plane === p && caravan.visible && caravan.walking ? caravan.under(-1e9, 1e9) : []
+    }
     readonly property bool windy: root.cfg.animations.blowing_sand && !root.calm && root.wind > 16 && root.field.layers.length > 0
     Timer {
         property real last: 0
-        running: root.motion && (root.birds || root.stage || clouds.visible || magi.visible)
+        running: root.motion && (root.birds || root.stage || clouds.visible || magi.visible || bugs.on)
         repeat: true; interval: root.calm && !root.taken ? 200 : (root.birds ? 33 : root.stage ? 50 : 80) * (root.battery === "full" ? 1 : 2)
         onTriggered: {
             const n = Date.now(), dt = Math.min(0.25, (n - last) / 1000); last = n
@@ -291,6 +296,7 @@ Item {
 
     // Storks in a V, crossing the sky every few minutes by day
     BirdMap { id: storkMap; stork: true }
+    Item { id: sky; anchors.fill: parent }
     Storks { id: storks }
 
     // Dunes drawn live and lit by the real sun or moon (lib/dunes.js); repainted once a minute.
@@ -334,7 +340,8 @@ Item {
 
     Item { id: midStage; anchors.fill: parent }
     Caravan { id: caravan }
-    Eagle {}
+    Eagle { id: eagle }
+    Fennec { id: fennec }
 
     // The three kings: from 24 December to 6 January, by night, each night a little further, towards the comet
     readonly property bool birthday: { const b = Conf.dayMonth(cfg.birthday), d = there(now); return cfg.calendar.birthday && b !== null && b[0] === d.getUTCDate() && b[1] === d.getUTCMonth() + 1 }
@@ -394,6 +401,7 @@ Item {
         onPaint: { const ctx = getContext("2d"); ctx.reset(); ctx.translate(0, -y); Dunes.paintDunes(ctx, width, root.height, root.field, root.duneOpts(), 4, 5) }
     }
     Skin { map: frontMap; front: 1 }
+    Bugs { id: bugs }
     Item { id: frontStage; anchors.fill: parent }
     Plumes { from: 4; to: 5 }
     Saltation { id: saltation }

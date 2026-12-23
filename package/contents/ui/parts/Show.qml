@@ -98,7 +98,7 @@ Item {
         board = Qt.rect(0, y0, 0, tall)
         const s = Object.assign({}, seen), now = Date.now(); if (rare.includes(id)) s[id] = s.last = now; else if (id !== "halt") s.common = id
         seen = s; root.keep("Seen", JSON.stringify(s))
-        t = A.from; storm = 0; acts = A; ev = e; cast = A.filter(a => !a.prop); opacity = 1; frame(); console.warn("dessert: scene", id, Dunes.planes()[plane].name); return true
+        t = A.from; storm = 0; acts = A; ev = e; cast = A.filter(a => !a.prop); opacity = 1; frame(); console.warn("dessert: scene", id, id === "halt" ? cast[0].c.id : "", Dunes.planes()[plane].name); return true
     }
     // the props' canvases go where the props are
     function frame() {
@@ -134,6 +134,9 @@ Item {
             const [a, b, c] = show.ask.split(":"); root.keep("ShowEvent", "-" + Date.now())      // always a new value: one equal to what was loaded is not written, and the scene would play again at the next login
             if (a === "oasis") { root.oasisTry = b === undefined || b === "" ? -1 : Number(b); root.oasisPlane = root.oasisTry < 0 ? Dunes.poolPlane(root.oasisSince) : c === undefined ? Math.floor(Math.random() * 3) : Math.max(0, Dunes.planeNamed(c)); return }
             if (a === "magi") { root.magiTry = b === undefined || b === "" ? -1 : Number(b); return }
+            if (a === "storks") { if (!storks.flying) storks.start(true); return }
+            if (a === "insects") { bugs.start(); bugs.start(); return }
+            if (a === "fennec") { fennec.start(b === undefined ? undefined : Math.min(2, Math.max(0, Dunes.planeNamed(b)))); return }
             root.asked = true; if (show.on) show.finish()      // what was asked for takes the place of what is there
             if (a === "caravan") { const g = Tales.groups().concat(Tales.feast("birthday")).find(g => g.id === b); if (g) caravan.depart(b === "merchants" ? null : g, Math.max(0, c === undefined ? (caravan.wet ? oasis.plane : 1) : Dunes.planeNamed(c))); return }
             show.play(a, b === undefined ? 1 : Dunes.planeNamed(b))
