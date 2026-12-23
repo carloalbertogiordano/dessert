@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Print today's sunrise and sunset (Unix epoch), cached per day, for the position found by "dessert locate".
+
+Output: "<rise> <set>". Used by the zsh prompt to pick day/dusk/night.
+Same low-precision formula as the sundial (sky.js).
+"""
+import math
+import os
+import time
+from datetime import datetime
+
+DIR = os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache")
+LAT, LON = 41.9, 12.5   # until a position is found
+try:
+    LAT, LON = map(float, open(DIR + "/dessert-location").read().split())
+except (OSError, ValueError):
+    pass
+CACHE = DIR + "/dessert-sun"
+RAD = math.pi / 180
+J2000 = 946728000  # 2000-01-01T12:00:00Z
+
+
+def elevation(ts):
+    d = (ts - J2000) / 86400
+    g = (357.529 + 0.98560028 * d) * RAD
+    q = 280.459 + 0.98564736 * d
+    L = (q + 1.915 * math.sin(g) + 0.020 * math.sin(2 * g)) * RAD
+    e = (23.439 - 0.00000036 * d) * RAD
+    ra = math.atan2(math.cos(e) * math.sin(L), math.cos(L))
+    dec = math.asin(math.sin(e) * math.sin(L))
+    gmst = (18.697374558 + 24.06570982441908 * d) % 24
+    H = (gmst * 15 + LON) * RAD - ra
+    phi = LAT * RAD
+    return math.asin(math.sin(phi) * math.sin(dec) + math.cos(phi) * math.cos(dec) * math.cos(H)) / RAD
+
+
+def today():
+    t0 = int(datetime.now().replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
+    rise = set_ = None
+    prev = elevation(t0)
+    for m in range(2, 1441, 2):
+        ts = t0 + m * 60
+        e = elevation(ts)
+        if prev < -0.8 <= e:
+            rise = ts
+        if e < -0.8 <= prev:
+            set_ = ts
+        prev = e
+    return t0, rise or t0 + 6 * 3600, set_ or t0 + 18 * 3600
+
+
+def main():
+    t0 = int(datetime.now().replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
+    try:
+        day, rise, set_ = map(int, open(CACHE).read().split())
+        if day != t0:
+            raise ValueError
+    except (OSError, ValueError):
+        day, rise, set_ = today()
+        os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+        with open(CACHE, "w") as f:
+            f.write(f"{day} {rise} {set_}\n")
+    print(rise, set_)
+
+
+if __name__ == "__main__":
+    main()

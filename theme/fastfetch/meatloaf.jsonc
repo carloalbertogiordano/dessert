@@ -1,0 +1,32 @@
+// fastfetch -c meatloaf
+{
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+    "logo": {
+        "type": "file-raw",
+        "source": "~/.local/share/fastfetch/presets/meatloaf-logo.txt",
+        "width": 48,
+        "height": 14,
+        "padding": { "top": 1, "right": 3 }
+    },
+    "display": {
+        "separator": "  ",
+        "color": { "keys": "38;2;233;168;106", "title": "38;2;245;237;216", "output": "38;2;232;213;183" }
+    },
+    "modules": [
+        "title",
+        { "type": "custom", "format": "\u001b[38;2;134;104;111m────────────────────────────" },
+        { "type": "os", "key": "system  " },
+        { "type": "kernel", "key": "kernel  " },
+        { "type": "uptime", "key": "uptime  " },
+        { "type": "packages", "key": "packages" },
+        { "type": "de", "key": "desktop " },
+        { "type": "theme", "key": "theme   " },
+        { "type": "icons", "key": "icons   " },
+        { "type": "terminal", "key": "terminal" },
+        { "type": "cpu", "key": "cpu     " },
+        { "type": "memory", "key": "memory  " },
+        { "type": "battery", "key": "battery " },
+        "break",
+        { "type": "colors", "symbol": "circle" }
+    ]
+}
