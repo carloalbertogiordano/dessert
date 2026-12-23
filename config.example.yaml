@@ -71,6 +71,7 @@ caravans:
   gods: true               # Procession of the gods
   medjay: true             # The medjay
   deep_desert: true        # People of the deep desert
+  pilot: true              # The pilot and his prisoner
 
 encounters:
   greeting: true           # Two caravans meet

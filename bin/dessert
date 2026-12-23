@@ -31,7 +31,9 @@ def shell(script):
 
 def names():
     js = open(DATA + "/contents/ui/lib/config.js").read()
-    return {kind.lower(): re.findall(r'"(\w+)"', re.search(r"const " + kind + r" = \[(.*?)\]", js).group(1)) for kind in ("CARAVANS", "ENCOUNTERS", "RARE")}
+    known = {kind.lower(): re.findall(r'"(\w+)"', re.search(r"const " + kind + r" = \[(.*?)\]", js).group(1)) for kind in ("CARAVANS", "ENCOUNTERS", "RARE")}
+    known["caravans"].append("medjay_shield")      # the other look of the medjay
+    return known
 
 
 PLANES = ("far", "middle", "near", "front")

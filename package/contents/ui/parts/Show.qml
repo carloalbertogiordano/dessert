@@ -145,7 +145,7 @@ Item {
             if (a === "insects") { bugs.start(); bugs.start(); return }
             if (a === "fennec") { fennec.start(b === undefined ? undefined : Math.min(2, Math.max(0, Dunes.planeNamed(b)))); return }
             root.asked = true; if (show.on) show.finish()      // what was asked for takes the place of what is there
-            if (a === "caravan") { const g = Tales.groups().concat(Tales.feast("birthday")).find(g => g.id === b); if (g) caravan.depart(b === "merchants" ? null : g, Math.max(0, c === undefined ? (caravan.wet ? oasis.plane : 1) : Dunes.planeNamed(c))); return }
+            if (a === "caravan") { const g = Tales.called(b); if (g) caravan.depart(b === "merchants" ? null : g, Math.max(0, c === undefined ? (caravan.wet ? oasis.plane : 1) : Dunes.planeNamed(c))); return }
             show.play(a, b === undefined ? 1 : Dunes.planeNamed(b))
         }
     }
