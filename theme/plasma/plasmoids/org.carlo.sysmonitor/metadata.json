@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "KPlugin": {
+        "Id": "org.carlo.sysmonitor",
+        "Name": "Meatloaf system monitor",
+        "Name[it]": "Monitor di sistema",
+        "Description": "CPU, temperature, RAM and network in the Meatloaf Dark colours",
+        "Description[it]": "CPU, temperatura, RAM e rete in tema Meatloaf Dark",
+        "Category": "System Information",
+        "Icon": "utilities-system-monitor",
+        "Version": "1.0",
+        "License": "GPL-3.0",
+        "Authors": [{ "Name": "Carlo Alberto Giordano" }]
+    }
+}

@@ -173,9 +173,21 @@ git clone https://github.com/carloalbertogiordano/dessert
 cd dessert
 ./install.sh                 # also updates; --no-wallpaper installs without switching to it
 dessert lockscreen           # optional: on the lock screen too
+./install.sh --theme         # optional: the rest of the desktop in the same colours
 ```
 
 `./install.sh --uninstall` removes it and leaves your settings.
+
+### The theme
+
+`--theme` adds what is in [`theme/`](theme) and switches to it:
+
+- **Meatloaf Dark**, the colours of windows and applications, and panels to match
+- a splash screen with dawn over the dunes
+- a Konsole profile you can see the desert through. If you make your own, turn blur off: with it the dunes are only a stain. `Opacity` is in `theme/konsole/MeatloafTramonto.colorscheme`; raise it if text is hard to read by day
+- a system monitor widget, to add to the desktop yourself
+
+To change a colour, edit the files in `theme/` and run it again: it overwrites the installed copies. `theme/install.sh --uninstall` removes only the theme and goes back to the colours, panels, splash screen and Konsole profile you had before.
 
 On GNOME 50 there is an experimental version, in the [`gnome` branch](https://github.com/carloalbertogiordano/dessert/tree/gnome/gnome#readme).
 
@@ -243,7 +255,7 @@ The three kings and your birthday are kept in `slow` and `saver`.
 
 ## Development
 
-`node tests/test.mjs` checks the settings, the calendar, the eclipses, that every animal exists, that no actor ever jumps and a few rules of the drawing. `python3 tests/render.py` (needs PySide6) plays every scene and every caravan off screen, by day and by night, and fails at the first QML warning. `Scene.qml` holds the settings, the weather and the clock, `parts/` what is seen, `lib/` how it is painted. After changing a shader: `qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o X.frag.qsb X.frag`. The cave is sculpted in `tools/cave` (PyTorch) and drawn from `images/cave.png`.
+`tests/theme.sh` installs and removes the theme in an empty home. `node tests/test.mjs` checks the settings, the calendar, the eclipses, that every animal exists, that no actor ever jumps and a few rules of the drawing. `python3 tests/render.py` (needs PySide6) plays every scene and every caravan off screen, by day and by night, and fails at the first QML warning. `Scene.qml` holds the settings, the weather and the clock, `parts/` what is seen, `lib/` how it is painted. After changing a shader: `qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o X.frag.qsb X.frag`. The cave is sculpted in `tools/cave` (PyTorch) and drawn from `images/cave.png`.
 
 How the figures are drawn, and the rules for adding one: [docs/DRAWING.md](docs/DRAWING.md).
 

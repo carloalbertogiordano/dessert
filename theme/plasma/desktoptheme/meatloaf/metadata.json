@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Id": "meatloaf",
+        "Name": "Meatloaf",
+        "Description": "Breeze with smoothly rounded panels, for the Meatloaf Dark colours",
+        "Description[it]": "Breeze con pannelli ad angoli continui, per lo schema Meatloaf Dark",
+        "Authors": [{ "Name": "Carlo Alberto Giordano" }],
+        "Version": "1.1",
+        "License": "GPL-3.0"
+    },
+    "X-Plasma-API": "5.0"
+}
