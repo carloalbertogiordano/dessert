@@ -233,6 +233,10 @@ Icons and cursors keep their licence, the GPL 3 like Dessert; the authors of Pap
 
 On GNOME 49, 50 and 51 there is an experimental version, in the [`gnome` branch](https://github.com/carloalbertogiordano/dessert/tree/gnome/gnome#readme).
 
+## When Plasma is updated
+
+Tried on Plasma 6.6, 6.7 and 6.8, in containers. If an update takes away a module of KDE that Dessert uses, only what depends on it stops: the rest under a maximised window, the saving on battery, or reading your settings (the default ones are used). If the scene cannot be loaded at all you see a plain dusk instead of a black screen; the panel and the icons are not touched.
+
 ## Settings
 
 `~/.config/dessert/config.yaml`, picked up within half a minute. Everything is on by default, except the caravans by night; [config.example.yaml](config.example.yaml) lists every switch.
@@ -300,7 +304,7 @@ The three kings and your birthday are kept in `slow` and `saver`.
 
 ## Development
 
-`tests/theme.sh` and `tests/theme-gnome.sh` install and remove the themes in an empty home. `tests/gnome.sh 45` tries the GNOME version in containers with the GNOME of that Fedora (43, 44, 45, rawhide), whole and with pieces of the shell missing: run it on every new GNOME. `node tests/test.mjs` checks the settings, the calendar, the eclipses, that every animal exists, that no actor ever jumps and a few rules of the drawing. `python3 tests/render.py` (needs PySide6) plays every scene and every caravan off screen, by day and by night, and fails at the first QML warning. `Scene.qml` holds the settings, the weather and the clock, `parts/` what is seen, `lib/` how it is painted. After changing a shader: `qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o X.frag.qsb X.frag`. The cave is sculpted in `tools/cave` (PyTorch) and drawn from `images/cave.png`.
+`tests/theme.sh` and `tests/theme-gnome.sh` install and remove the themes in an empty home. `tests/gnome.sh 45` tries the GNOME version in containers with the GNOME of that Fedora (43, 44, 45, rawhide), whole and with pieces of the shell missing: run it on every new GNOME. `tests/plasma.sh 45` tries Dessert in containers with the Plasma of that Fedora (43, 44, 45, rawhide), whole and with modules of KDE missing: run it on every new Plasma. `node tests/test.mjs` checks the settings, the calendar, the eclipses, that every animal exists, that no actor ever jumps and a few rules of the drawing. `python3 tests/render.py` (needs PySide6) plays every scene and every caravan off screen, by day and by night, and fails at the first QML warning. `Scene.qml` holds the settings, the weather and the clock, `parts/` what is seen, `lib/` how it is painted. After changing a shader: `qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o X.frag.qsb X.frag`. The cave is sculpted in `tools/cave` (PyTorch) and drawn from `images/cave.png`.
 
 How the figures are drawn, and the rules for adding one: [docs/DRAWING.md](docs/DRAWING.md).
 

@@ -24,7 +24,8 @@ if [ "$UNINSTALL" ]; then
     exit 0
 fi
 
-case "$(plasmashell --version 2>/dev/null)" in *" 6."*) ;; *) echo "Dessert needs KDE Plasma 6." >&2; exit 1;; esac
+# asking plasmashell for its version needs a session, and crashes some versions without one
+command -v plasmashell >/dev/null && command -v kwriteconfig6 >/dev/null || { echo "Dessert needs KDE Plasma 6." >&2; exit 1; }
 
 # a new copy next to the old one, then swap: a failed copy never leaves half a wallpaper
 mkdir -p "$DATA" "$HOME/.local/bin" "$UNITS" "$CONF/dessert"
