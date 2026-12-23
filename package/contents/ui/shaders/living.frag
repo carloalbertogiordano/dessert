@@ -16,21 +16,24 @@ float lnoise(vec2 p) {
     return mix(mix(lh21(i), lh21(i + vec2(1, 0)), f.x), mix(lh21(i + vec2(0, 1)), lh21(i + vec2(1, 1)), f.x), f.y);
 }
 vec4 over(vec4 dst, vec3 c, float a) { a = clamp(a, 0.0, 1.0); return vec4(c * a + dst.rgb * (1.0 - a), a + dst.a * (1.0 - a)); }
+// a slide: a small bite under the crest, a thin sheet that spreads as it runs, and a lobed toe where it stops. Barely another tone of the same sand
 vec4 slide(vec4 acc, vec2 px, vec4 av, vec3 lit, vec3 dark) {
     if (av.z < 0.0) return acc;
-    vec2 p = px - av.xy;                                   // px from the start of the slide
-    float q = p.y, side = p.x - 0.34 * q, age = av.z;
-    float head = 250.0 * (1.0 - exp(-age * 0.2)) * (0.7 + 0.5 * lh21(vec2(av.w, 3.0)));
-    side += 7.0 * (lnoise(vec2(q / 45.0, av.w)) - 0.5);      // it wanders a little on its way down
-    float w = 2.5 + 0.05 * q + 6.0 * smoothstep(head - 70.0, head - 12.0, q) + 5.0 * (lnoise(vec2(q / 21.0, av.w + 9.0)) - 0.5);
-    w = max(w, 2.0);
-    float front = head - 0.09 * side * side + 9.0 * (lnoise(vec2(side / 6.0, av.w)) - 0.5);      // rounded, lobed toe
-    float m = smoothstep(w, w - 2.5, abs(side)) * smoothstep(front + 2.0, front - 3.0, q) * smoothstep(-1.0, 4.0, q);
-    float fresh = smoothstep(0.0, 0.8, age) * exp(-age / 22.0);
-    float moving = exp(-age * 0.2);
-    float grain = lnoise(vec2(side / 1.7, q / 22.0 - age * 9.0 * moving));
-    acc = over(acc, dark, 0.5 * fresh * m * smoothstep(w - 4.5, w - 1.0, abs(side)));      // the levees at the edges
-    return over(acc, lit, fresh * m * smoothstep(w, w - 4.0, abs(side)) * (0.22 + 0.45 * grain));
+    vec2 p = px - av.xy;
+    float q = p.y, side = p.x - 0.34 * q, age = av.z, big = 0.55 + 0.75 * lh21(vec2(av.w, 3.0));
+    if (q < -3.0 || q > 300.0 || abs(side) > 60.0) return acc;
+    float run = 1.0 - exp(-age * 0.32), head = 190.0 * big * run;
+    side += 9.0 * (lnoise(vec2(q / 60.0, av.w)) - 0.5);
+    float w = big * (5.0 + 0.10 * q + 5.0 * (lnoise(vec2(q / 26.0, av.w + 9.0)) - 0.5)), u = side / max(w, 1.0);
+    float toe = head * (1.0 - 0.22 * u * u) - 16.0 * lnoise(vec2(side / 7.0, av.w + 5.0));      // fingers, some further than others
+    float m = smoothstep(1.0, 0.45, abs(u)) * smoothstep(toe + 3.0, toe - 10.0, q) * smoothstep(-1.0, 5.0, q);
+    float fresh = smoothstep(0.0, 1.0, age) * exp(-age / 30.0), moving = exp(-age * 0.32);
+    float grain = lnoise(vec2(side / 1.3, q / 16.0 - age * 11.0 * moving));
+    float bite = smoothstep(9.0 * big, 2.0, length(vec2(side * 0.7, q - 3.0))) * smoothstep(-2.0, 1.0, q);      // what is missing at the top
+    float rim = m * smoothstep(toe - 16.0, toe - 3.0, q);
+    acc = over(acc, lit, fresh * m * (0.10 + 0.20 * grain + 0.22 * grain * moving));
+    acc = over(acc, dark, fresh * 0.16 * rim);
+    return over(acc, dark, fresh * 0.34 * bite);
 }
 // cloud shadows on the ground plane: slower far away, bent by the faces
 vec4 shade(vec4 c, vec2 uv, float layer, float face) {

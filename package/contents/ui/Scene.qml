@@ -334,6 +334,7 @@ Item {
 
     Item { id: midStage; anchors.fill: parent }
     Caravan { id: caravan }
+    Eagle {}
 
     // The three kings: from 24 December to 6 January, by night, each night a little further, towards the comet
     readonly property bool birthday: { const b = Conf.dayMonth(cfg.birthday), d = there(now); return cfg.calendar.birthday && b !== null && b[0] === d.getUTCDate() && b[1] === d.getUTCMonth() + 1 }

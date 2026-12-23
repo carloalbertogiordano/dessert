@@ -44,6 +44,8 @@ Item {
         console.warn("dessert: caravan", g ? g.id : "merchants", Dunes.planes()[p].name)
     }
     property bool party: false                     // on the birthday, every other passage is the feast
+    // where on the screen those between x = a and b have their feet
+    function under(a, b) { let x = walked; return crew.units.map(u => x -= u.gap * k).filter(x => x > a && x < b) }
     function pickGroup() {
         if (root.birthday && (party = !party)) return Tales.feast("birthday")
         if (root.calm) return root.elev > -1 && Conf.wants(root.cfg, "merchants") ? null : undefined
