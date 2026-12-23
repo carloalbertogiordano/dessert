@@ -260,7 +260,7 @@ Item {
     Timer {
         property real last: 0
         running: root.motion && (root.birds || root.stage || clouds.visible || magi.visible || bugs.on)
-        repeat: true; interval: root.calm && !root.taken ? 200 : (root.birds ? 33 : root.stage ? 50 : 80) * (root.battery === "full" ? 1 : 2)
+        repeat: true; interval: root.calm && !root.taken ? 200 : (root.birds || show.flight ? 33 : root.stage ? 50 : 80) * (root.battery === "full" ? 1 : 2)
         onTriggered: {
             const n = Date.now(), dt = Math.min(0.25, (n - last) / 1000); last = n
             root.clock = (root.clock + dt) % 5000

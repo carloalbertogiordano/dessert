@@ -4,7 +4,7 @@
 
 const CARAVANS = ["merchants", "salt", "nomads", "camel_riders", "horsemen", "pilgrims", "shepherd", "wayfarer", "royal_procession", "water_carriers", "manuscripts", "lanterns", "oryx", "wedding", "army", "falconer", "camel_herd", "elephants", "chariots", "ostriches", "gazelles", "fennecs", "archaeologist", "gods", "medjay", "deep_desert"]
 const ENCOUNTERS = ["greeting", "overtaking", "hunt", "curious_fennec", "lost_goat", "rescue", "birth", "raiders", "sandstorm", "watering", "mirage", "camel_knows"]
-const RARE = ["successful_hunt", "ambush", "duel", "too_late", "fallen_camel", "sunbather", "flying_carpet", "forty_thieves", "cave_of_wonders", "visitors"]
+const RARE = ["successful_hunt", "ambush", "duel", "too_late", "fallen_camel", "sunbather", "flying_carpet", "forty_thieves", "cave_of_wonders", "visitors", "impostor"]
 const SKY = ["clouds", "shooting_stars", "eclipses", "storks", "vulture", "insects", "fennec", "spaceships", "worm", "heat_shimmer", "dust_devil", "blowing_sand", "living_dunes", "oasis", "night_camp"]
 
 function all(names) { const o = {}; for (const k of names) o[k] = true; return o }

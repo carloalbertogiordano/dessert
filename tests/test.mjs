@@ -47,6 +47,10 @@ for (const e of T.scenes().concat(HALTS)) for (const [left, right] of [[-300, 19
     // then the sand covers what lies there: nothing is left, and nothing goes before it is covered
     let n = 0; for (let was = A.slice(0, cast).map(a => !!a.hide); T.close(A, n); n += dt) { assert(n < 30); A.slice(0, cast).forEach((a, i) => { if (a.hide && !was[i]) assert(a.prop === "vulture" ? a.away > 300 : A.some(d => d.under && d.under.includes(a) && d.k > 0.97), say("goes in sight", a)); was[i] = !!a.hide }) }
     assert(!A.some(a => !a.hide && (a.all && a.all.lie > 0.9 || a.prop === "vulture")), say("is left behind")) }
+// the visitors' ship glides: no jump, no sudden change of speed, and it hangs still while the beam is on
+for (const id of ["visitors", "impostor"]) for (const right of [1900, 4000]) { const e = T.scenes().find(e => e.id === id), A = T.begin(e, 1600, 1600 - right, right), s = A.find(a => a.prop === "saucer"), dt = 0.05; let was = null, v = null
+    for (let t = A.from; t < e.long; t += dt) { T.run(e, A, t, dt, 1600); if (s.hide) { was = v = null; continue } const now = [s.x, s.y, s.tilt * 10]; if (was) { const w = now.map((q, i) => (q - was[i]) / dt); if (v) w.forEach((q, i) => assert(Math.abs(q - v[i]) < 25, `${id}: the ship jerks at ${t.toFixed(1)} (${i})`)); v = w }
+        was = now; if (s.beam) assert(Math.abs(s.x - s.over) < 0.5, "the beam moves") } }
 { let y = 1, n = 0; const u = { t: "person" }; while (y !== -1) { const q = T.swing(y, -1, u, 0.05); assert(q < y); y = q; n++ } assert(n > 8 && n < 14); assert.equal(T.swing(1, -1, { t: "beast", kind: "fennec" }, 0.05), -1) }
 const DAY = 864e5, o = T.oasisStart
 assert.equal(o([[2 * DAY, 16], [9 * DAY, 40]], 0, 15), 9 * DAY); assert.equal(o([[DAY, 3]], 0, 15), 0); assert.equal(o([[30 * DAY, 20]], DAY, 15), DAY); assert.equal(o([[57 * DAY, 20], [60 * DAY, 30]], DAY, 15), 57 * DAY)
