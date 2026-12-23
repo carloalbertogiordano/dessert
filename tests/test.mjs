@@ -119,4 +119,18 @@ for (const [W, H] of [[2560, 1440], [1366, 768]]) for (let m = -9; m < 30; m += 
         assert.deepEqual(c, S.comet(at(28), 12)); const [alt, az] = S.altAz(c.ra, c.dec, S.lst(at(23), 12), 42); assert(alt > 25 && az > 90 && az < 270, "the comet is not in sight") }
     const runs = N.join("").split("0").filter(x => x).map(x => x.length); assert(runs.length > 7 && runs.slice(1, -1).every(n => n % 8 === 0), "nights of the comet " + runs); assert(S.comet(new Date(), 12, true))
     assert(Math.abs(S.tail(30, 180, -20, 180) + Math.PI / 2) < 1e-6, "sun below: tail up"); assert(Math.abs(S.tail(5, 180, 0, 260)) > 2.5, "sun on the right: tail to the left") }
+// who notices whom: everybody's gestures begin and end at rest, nobody stops for ever, and the dog comes back to its place and into step
+{ const N = lib("notice.js", "SIGHTS,DOES,mind,notice,pace,gesture,sort,hound,houndStep"), A = lib("caravans.js", "groups,unitSeed,stepping,pace,actor")
+    assert.deepEqual(Object.keys(N.DOES).sort(), Object.keys(N.SIGHTS).sort())
+    for (const kind in N.SIGHTS) for (const at of [-300, 900, 2300]) for (const g of A.groups()) { const m = N.mind(), sees = [{ kind, x: at, n: 1 }]; let t = 0, was = g.units.map(() => ({})), stood = 0
+        for (; t < N.SIGHTS[kind].rest - 1 || m.kind; t += 0.05) { N.notice(m, sees, 1400, 700, 0.5, 0.05); assert(t < 400); if (N.pace(m) === 0) stood += 0.05
+            was = g.units.map((u, i) => { const p = N.gesture(m, u, A.unitSeed(u, i), 1000); for (const n in { ...p, ...was[i] }) if (!["dir", "aim"].includes(n)) { const d = Math.abs((p[n] || 0) - (was[i][n] || 0)); assert(d < 0.45, kind + ": " + n + " jumps by " + d + " for " + g.id) } return p }) }
+        assert(stood < 10, "they stand there for ever"); for (const p of was) assert(Object.values(p).every(v => Math.abs(v) < 0.01)) }
+    { const m = N.mind(); N.notice(m, [{ kind: "fennec", x: 100, n: 1 }, { kind: "worm", x: 0, n: 1 }], 1400, 700, 0.5, 0.05); assert.equal(m.kind, "worm") }
+    for (const prey of [300, -300, NaN]) for (const v of [27, 0]) { const h = N.hound(1000), len = 41; let w = 1000, t = 0, far = 0, was = 0; while (N.houndStep(h, 0.05, prey, v, w, A.pace(), len, A.stepping)) { w += v * 0.05; assert((t += 0.05) < 40, "the dog never comes back"); far = Math.max(far, Math.abs(h.step)); assert(Math.abs(h.step - was) < 9); was = h.step }
+        assert(Math.abs(h.step) < 1.5); assert(isNaN(prey) || far > 150); const d = Math.abs((h.gait - w) % len); assert(Math.min(d, len - d) < 2, "out of step") }
+    const W = lib("wild.js", "foxNew,foxStep,bugNew,bugStep,bugPath,aside"); let seed = 9; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647
+    for (let i = 0; i < 20; i++) { const f = W.foxNew(0, 4900, rnd), a = { x: f.x, dir: f.dir, walked: 0, v: 40, go: 1, quick: 5 }; let t = 0, got = false; while (W.foxStep(f, a, 0.05, [], 0, 4900, A.pace(), A.actor, rnd)) { got = got || Math.abs(a.x - 2600) < 100; f.prey = got ? NaN : 2600; assert((t += 0.05) < 600, "the fennec stays with the storks") } assert(got, "never reaches the storks") }
+    { const p = W.bugPath(2560, 1440, () => 1080, rnd), b = W.bugNew("scarab", p, 1.15, rnd); b.foe = true; b.s = 60; let t = 0; while (W.bugStep(b, 0.08, 50, rnd)) assert((t += 0.08) < 60, "the beetle backs for ever") }
+    assert(Math.abs(W.aside([0, 0], [0, 0], 1)) > 20 && Math.abs(W.aside([200, 0], [0, 0], 1)) < 0.1) }
 console.log("ok")

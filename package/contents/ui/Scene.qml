@@ -257,6 +257,21 @@ Item {
         if (show.on) return show.plane === p ? show.cast.filter(a => !a.hide && a.c).reduce((L, a) => { let x = show.at + a.x * show.k; return L.concat(a.c.units.map(u => x -= a.dir * u.gap * show.k)) }, []) : []
         return caravan.plane === p && caravan.visible && caravan.walking ? caravan.under(-1e9, 1e9) : p === 3 && herald.on ? [herald.px] : []
     }
+    // what there is to be seen just now: who cares, and what they do about it, is in lib/notice.js. n tells one from the next
+    property var flash: ({ kind: "", x: 0, n: 0, until: 0 })
+    function tell(kind, x, secs) { flash = { kind: kind, x: x, n: flash.n + 1, until: Date.now() + secs * 1000 } }      // something that lasts but a moment
+    function sights() {
+        const L = []
+        if (worm.out) L.push({ kind: "worm", x: worm.at, n: 0 })
+        if (ships.on) L.push({ kind: ships.low ? "flyer" : "ship", x: ships.px, n: 0 })
+        if (vulture.visible) L.push({ kind: "vulture", x: vulture.px, n: 0 })
+        if (storks.phase === "up") L.push({ kind: "flush", x: oasis.spot, n: 0 })
+        if (fennec.on && fennec.plane === caravan.plane) L.push({ kind: "fennec", x: fennec.px, n: 0 })
+        if (flash.kind && Date.now() < flash.until) L.push(flash)
+        return L
+    }
+    Timer { running: root.motion && root.wind > 26 && caravan.visible && caravan.walking && !show.on; repeat: true; interval: 25000; onTriggered: if (Math.random() < 0.6) root.tell("gust", 0, 1) }
+    Connections { target: meteor; ignoreUnknownSignals: true; function onSeenChanged() { root.tell("star", root.width * 0.6, 1); camp.wonder() } }
     readonly property bool windy: root.cfg.animations.blowing_sand && !root.calm && root.wind > 16 && root.field.layers.length > 0
     Timer {
         property real last: 0

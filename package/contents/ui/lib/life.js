@@ -51,6 +51,7 @@ function paintCamp(ctx, o) {
         const Q = (u, v) => P(s[0] + s[1] * u, v)
         ctx.fillStyle = lifeRgb(o.dark)
         lifePath(ctx, Q, [[-13, -1], [-14, 18, -9, 36, -2, 40], [5, 36, 8, 26, 9, 18], [15, 14, 19, 6, 19, -1]])
+        if (o.point && s[1] > 0) { const p = o.point, a = Q(3, 35), b = Q(9 + 6 * p, 26 + 19 * p), c = Q(12 + 12 * p, 18 + 42 * p); ctx.strokeStyle = lifeRgb(o.dark); ctx.lineWidth = 3.6 * k; ctx.lineCap = ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.stroke() }
         const h = Q(1, 46); ctx.beginPath(); ctx.arc(h[0], h[1], 6 * k, 0, 6.3); ctx.fill()
         ctx.strokeStyle = "rgba(255,176,96," + 0.8 * fl + ")"; ctx.lineWidth = 1.6 * k
         const a = Q(6.5, 49), b = Q(5, 38), c = Q(9, 20)
