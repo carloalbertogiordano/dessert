@@ -34,7 +34,7 @@ for (const [W, H] of [[1366, 768], [1920, 1080], [2560, 1440]]) for (let m = 0, 
     for (let u = -1; u <= 1; u += 0.1) { const X = b.x + u * b.r * k; assert(Math.min(f.layers[2].crestAt(X), f.layers[3].crestAt(X)) < b.y - 2, "the lake stands against the sky") }
     if (was !== null && Math.abs(b.x - was) > W * 0.05) assert(++hops <= 3, "the lake hops"); was = b.x }
 // whatever the width: no actor ever jumps, appears or vanishes in sight, no gesture snaps, and in the end everyone has left
-const HALTS = T.groups().map(g => Object.assign(T.halt(g), { id: "halt " + g.id }))
+const HALTS = T.groups().map(g => Object.assign(T.halt(g, D.planes()[1].haste), { id: "halt " + g.id }))
 for (const e of T.scenes().concat(HALTS)) for (const [left, right] of [[-300, 1900], [-900, 4000], [-2900, 2000]]) { const A = T.begin(e, 1600, left, right), dt = 0.05, was = new Map(); let t = A.from; const cast = A.length
     const seen = a => !a.hide && a.x > left - 60 && a.x < right + 60, say = (m, a) => `${e.id}, ${left}..${right}: ${a?.c?.id ?? ""} ${m} at ${t.toFixed(1)}`
     A.forEach(a => assert(!(a.c || a.walks) || !seen(a), say("starts in sight", a)))

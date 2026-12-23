@@ -166,8 +166,9 @@ function tracePolyDir(ctx, L, x0, x1) {
     ctx.lineTo(x1, L.crestAt(x1))
 }
 
-// where they walk: far, middle, near, front. Which chain, how large they are there, how much haze lies in between
-const PLANES = [{ name: "far", layer: 1, size: 0.5, haze: 0.45 }, { name: "middle", layer: 2, size: 1, haze: 0 }, { name: "near", layer: 3, size: 1.45, haze: 0 }, { name: "front", layer: 4, size: 2.3, haze: 0 }]
+// where they walk: far, middle, near, front. Which chain, how large they are there, how much haze lies in between.
+// haste is added to the speed of a caravan: at a true pace the small ones seem to stand still beside the large
+const PLANES = [{ name: "far", layer: 1, size: 0.5, haze: 0.45, haste: 0.5 }, { name: "middle", layer: 2, size: 1, haze: 0, haste: 0.5 }, { name: "near", layer: 3, size: 1.45, haze: 0, haste: 0.2 }, { name: "front", layer: 4, size: 2.3, haze: 0, haste: 0 }]
 function planes() { return PLANES }
 function planeNamed(s) { return PLANES.findIndex(p => p.name === s) }
 // r = 0..1, odds = one weight for each plane

@@ -304,14 +304,15 @@ Item {
     // whoever walks on plane p is drawn here; what stands beside the water comes after it
     function standOn(p, late) { return p === 0 ? farStage : p === 3 ? frontStage : p === 2 || late ? nearStage : midStage }
     Item {
-        id: backGround
         anchors.fill: parent
         Canvas {
+            id: backDunes
             anchors.fill: parent
             readonly property var deps: [root.elev, root.moonLight, root.field]
             onDepsChanged: requestPaint()
             onPaint: { const ctx = getContext("2d"); ctx.reset(); Dunes.paintDunes(ctx, width, height, root.field, root.duneOpts(), 0, 4) }
         }
+        Shimmer { id: shimmer }      // of the dunes alone: with walkers in its source every beat would draw two frames
         Item { id: farStage; anchors.fill: parent }
         Canvas {      // the nearer chains once more, over those who walk far away; only while there is somebody
             anchors.fill: parent
@@ -321,7 +322,6 @@ Item {
             onPaint: { const ctx = getContext("2d"); ctx.reset(); Dunes.paintDunes(ctx, width, height, root.field, root.duneOpts(), 2, 4) }
         }
     }
-    Shimmer { id: shimmer }
     SkinState { id: skin }
     DuneMap { id: backMap; from: 0; to: 4 }
     DuneMap { id: frontMap; from: 4; to: 5 }
