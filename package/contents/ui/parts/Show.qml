@@ -62,6 +62,7 @@ Item {
         const day = root.elev > 4, pool = oasis.there && oasis.life.water > 0.3
         if (id === "flying_carpet") return root.nightness > 0.6 && moonItem.visible && root.cloud < 0.7
         if (id === "forty_thieves" || id === "cave_of_wonders") return day || root.elev < -8
+        if (id === "visitors") return root.elev < -10 && root.cloud < 0.85
         if (id === "sunbather") return root.elev > 10 && root.cloud < 0.6 && !root.rain
         if (id === "sandstorm") return day && root.wind > 22
         if (id === "mirage" || id === "camel_knows") return shimmer.heat > 0 && root.cloud < 0.25 && (id === "mirage" || pool)
@@ -135,6 +136,8 @@ Item {
             if (a === "oasis") { root.oasisTry = b === undefined || b === "" ? -1 : Number(b); root.oasisPlane = root.oasisTry < 0 ? Dunes.poolPlane(root.oasisSince) : c === undefined ? Math.floor(Math.random() * 3) : Math.max(0, Dunes.planeNamed(c)); return }
             if (a === "magi") { root.magiTry = b === undefined || b === "" ? -1 : Number(b); return }
             if (a === "storks") { if (!storks.flying) storks.start(true); return }
+            if (a === "worm") { worm.start(); return }
+            if (a === "ship") { ships.start(b); return }
             if (a === "insects") { bugs.start(); bugs.start(); return }
             if (a === "fennec") { fennec.start(b === undefined ? undefined : Math.min(2, Math.max(0, Dunes.planeNamed(b)))); return }
             root.asked = true; if (show.on) show.finish()      // what was asked for takes the place of what is there
@@ -155,6 +158,7 @@ Item {
     }
     Image { id: caveTex; source: show.cave ? "../images/cave.png" : ""; visible: false; smooth: true }
     Cave {}
+    Saucer {}
     Pool { id: lake; visible: show.soft; plane: show.plane; life: show.soft ? show.pond : null; spot: show.spot; flat: show.flat; r: show.r; changing: life !== null && life.water < 1 }
     Board { id: back; plane: show.cast.length ? "back" : "" }
     Repeater {
@@ -168,6 +172,7 @@ Item {
             wind: root.wind + 45 * show.storm
         }
     }
+    Saucer { part: 1 }
     Board { id: front; plane: "front"; idle: !show.cast.length }
     Cave { front: 1 }
 }

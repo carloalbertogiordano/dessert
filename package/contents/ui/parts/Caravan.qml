@@ -23,12 +23,15 @@ Item {
     readonly property real speed: Life.caravanSpeed(k) * ((who ? who.speed : 1) + Dunes.planes()[plane].haste)
     property real walked: root.width * 0.62        // the leader's x; keeps counting while the tracks fade
     property real paces: walked                    // what the legs go by: they rest while a window covers the screen
+    property real gait: 1                          // 0: they have stopped to look up
     property real wait: 480                        // seconds before the next one
     readonly property real over: (walked - root.width - len) / speed      // seconds since it left the screen
     readonly property bool walking: over < 0
     function advance(dt) {
         if (visible) out = true
-        walked += speed * dt; if (root.asleep) return      // nothing new sets out unseen
+        // a flyer low over their heads: they slow down, stop and look
+        const awe = ships.low && !who?.dry && !root.asleep && Math.abs(ships.px - walked + len / 2) < 420 * root.lifeK ? 0 : 1; gait += (awe - gait) * Math.min(1, dt * 1.6)
+        walked += speed * gait * dt; if (root.asleep) return      // nothing new sets out unseen
         paces = walked
         if (over <= wait || show.on || root.elev < -8 && !root.birthday) return
         if (root.battery === "still") return

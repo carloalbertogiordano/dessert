@@ -48,7 +48,7 @@ Item {
             }
         }
         function step(dt) {
-            const p = at, q = other.at; let near = q ? Math.hypot(p[0] - q[0], p[1] - q[1]) : 1e9
+            const p = at, q = other.at; let near = worm.out && worm.t < 6 ? 0 : q ? Math.hypot(p[0] - q[0], p[1] - q[1]) : 1e9
             for (const x of root.folk(3)) near = Math.min(near, Math.hypot(p[0] - x, p[1] - root.skyline(x, 3)) * 0.5)
             if (!Wild.bugStep(bug, dt, near, Math.random)) bug = null; tick++
         }

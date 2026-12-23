@@ -11,6 +11,7 @@ Item {
     property var act: null
     property var mind: null
     property real next: 60
+    property real fright: 0                        // seconds left of being scared by the worm
     property real hunter: NaN                      // px: the eagle that is after it
     readonly property real k: root.lifeK * root.sizeOn(plane)
     readonly property real px: { troop.tick; return act ? act.x * k : NaN }
@@ -27,6 +28,7 @@ Item {
     Connections {
         target: root; enabled: fennec.on
         function onBeat(dt) {
+            if (fennec.fright > 0) { fennec.fright -= dt; fennec.mind.scared = 1.2 }
             const f = fennec, folk = root.folk(f.plane).concat(isNaN(f.hunter) ? [] : [f.hunter]).map(x => x / f.k)
             if (Wild.foxStep(f.mind, f.act, dt, folk, 0, root.width / f.k, Tales.pace(), Tales.actor, Math.random)) troop.follow(f.act, 0, dt); else f.taken()
         }
