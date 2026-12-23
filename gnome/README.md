@@ -29,18 +29,19 @@ The settings and `dessert show` work as [in the main README](../README.md#settin
 `gnome/install.sh --theme` also puts the desktop in the colours of the desert, like [the one for Plasma](../README.md#the-theme):
 
 - dark style, orange accent and the Meatloaf Dark colours in libadwaita applications, from the next time they are opened. Older GTK 3 applications and most Flatpaks keep their own colours
+- the folder icons (over Papirus, if you have it), cursors and sounds of the desert
 - Ptyxis, the terminal, in the same colours and 75% transparent. Open it once before you install, so that it has a profile to change
 
-A maximised terminal still puts the desert at rest: `see_through` works only on Plasma. There is no splash screen, panel or system monitor here.
+A maximised terminal still puts the desert at rest: `see_through` works only on Plasma. There is no splash screen, panel, login screen or widget here. The zsh prompt and `fastfetch -c meatloaf` work [as on Plasma](../README.md#the-theme).
 
-To change a colour, edit `gnome/theme/` and run it again. `gnome/theme.sh --uninstall` removes only the theme and goes back to what you had.
+To change a colour, edit `gnome/theme/` (icons, cursors and sounds are in `theme/`) and run it again. `gnome/theme.sh --uninstall` removes only the theme and goes back to what you had.
 
 ## What to expect
 
 | | |
 |---|---|
 | Tried, in the container | one and two monitors, 150% scale, overview, right-click menu of the desktop, `dessert show`, rest under a maximised window, saving on battery, restart after a crash, disabling, uninstalling |
-| Tried, on a virtual screen | the theme: a libadwaita window, the colours and transparency of Ptyxis, going back |
+| Tried, on a virtual screen | the theme: a libadwaita window, the colours and transparency of Ptyxis, going back. Icons, cursors and sounds only as settings |
 | Never tried | a real session (the theme neither), suspend and resume, plugging and unplugging monitors, NVIDIA and AMD cards, finding the position by WiFi, extensions that put icons on the desktop (the desert may cover them) |
 | Missing | the lock screen keeps the normal GNOME wallpaper |
 

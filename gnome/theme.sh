@@ -1,7 +1,7 @@
 #!/bin/sh
 # The optional theme that goes with Dessert, for GNOME. gnome/theme.sh   gnome/theme.sh --uninstall
 set -eu
-cd "$(dirname "$0")/theme"
+cd "$(dirname "$0")/../theme"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}"
 BEFORE="$CONF/dessert/theme-before-gnome"      # what was in use, to go back to it
@@ -9,6 +9,8 @@ GTK="$CONF/gtk-4.0"
 PALETTES="$DATA/org.gnome.Ptyxis/palettes"
 IMPORT='@import url("meatloaf.css");'
 UI=org.gnome.desktop.interface
+SOUND=org.gnome.desktop.sound
+. ./shared.sh
 
 # Ptyxis keeps its colours in the profile; no profile until it has been opened once
 PROFILE=
@@ -37,6 +39,9 @@ if [ "${1:-}" = --uninstall ]; then
     [ -e "$BEFORE" ] || { echo "The theme was not installed from here." >&2; exit 1; }
     back $UI color-scheme "'prefer-dark'" scheme
     back $UI accent-color "'orange'" accent
+    back $UI icon-theme "'Meatloaf'" icons
+    back $UI cursor-theme "'$CURSORS'" cursors
+    back $SOUND theme-name "'deserto'" sounds
     if [ "$PROFILE" ]; then
         back "$PROFILE" palette "'meatloaf'" palette
         back "$PROFILE" opacity 0.25 opacity
@@ -44,18 +49,25 @@ if [ "${1:-}" = --uninstall ]; then
     without
     [ -s "$GTK/gtk.css" ] || rm -f "$GTK/gtk.css"
     rm -f "$GTK/meatloaf.css" "$PALETTES/meatloaf.palette" "$BEFORE"
+    drop_shared
     echo "Theme removed."
     exit 0
 fi
 
 mkdir -p "$CONF/dessert" "$GTK" "$PALETTES"
-[ -e "$BEFORE" ] || printf 'scheme=%s\naccent=%s\n' "$(gsettings get $UI color-scheme)" "$(gsettings get $UI accent-color)" > "$BEFORE"
-if [ "$PROFILE" ] && ! grep -q '^palette=' "$BEFORE"; then
-    printf 'palette=%s\nopacity=%s\n' "$(gsettings get "$PROFILE" palette)" "$(gsettings get "$PROFILE" opacity)" >> "$BEFORE"
-fi
+touch "$BEFORE"
+# name schema key: noted once, an update must not forget it
+note() { grep -q "^$1=" "$BEFORE" || echo "$1=$(gsettings get "$2" "$3")" >> "$BEFORE"; }
+note scheme $UI color-scheme
+note accent $UI accent-color
+note icons $UI icon-theme
+note cursors $UI cursor-theme
+note sounds $SOUND theme-name
+if [ "$PROFILE" ]; then note palette "$PROFILE" palette; note opacity "$PROFILE" opacity; fi
 
-cp meatloaf.css "$GTK/"
-cp meatloaf.palette "$PALETTES/"
+put_shared
+cp ../gnome/theme/meatloaf.css "$GTK/"
+cp ../gnome/theme/meatloaf.palette "$PALETTES/"
 # an @import counts only at the top of the file
 without
 rest=$(cat "$GTK/gtk.css" 2>/dev/null || true)
@@ -63,6 +75,9 @@ printf '%s\n' "$IMPORT" ${rest:+"$rest"} > "$GTK/gtk.css"
 
 gsettings set $UI color-scheme prefer-dark
 gsettings set $UI accent-color orange
+gsettings set $UI icon-theme Meatloaf
+gsettings set $UI cursor-theme $CURSORS
+gsettings set $SOUND theme-name deserto
 if [ "$PROFILE" ]; then
     gsettings set "$PROFILE" palette meatloaf
     gsettings set "$PROFILE" opacity 0.25
