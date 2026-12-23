@@ -179,7 +179,7 @@ CPU time of `plasmashell` (panels and widgets included), as a share of **one cor
 
 What the compositor and the graphics chip spend is not in the table. To use less:
 
-- `rest: when_covered` is on: under a maximised or full screen window everything rests. Only the caravan goes on, one step a second and with its legs still, so that it is where it should be when you uncover it.
+- `rest: when_covered` is on: under a maximised or full screen window everything rests. Only who is on the way goes on, one step a second and with their legs still, so that they are where they should be when you uncover the desktop. If you can see the desert through that window (a translucent terminal), name the app in `see_through`, or they will seem to move in jerks. What you ask for with `dessert show` is always played.
 - Every caravan is painted once, in all its poses, and then moved by the graphics chip: a rich one costs as much as a plain one. Encounters work the same way; whoever stops or makes a gesture is painted again on a small canvas, only when the pose changes.
 
 ### On battery

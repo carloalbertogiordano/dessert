@@ -26,6 +26,8 @@ Item {
     property real storm: 0
     property var cast: []                          // the actors that are not props
     property rect board: Qt.rect(0, 0, 0, 0)       // the part of the screen the props need, beat by beat
+    // the scripts are written at a true pace: played a little faster, to go with the caravans. The halt has its haste already
+    readonly property real tempo: !ev || ev.id === "halt" || ev.id === "flying_carpet" ? 1 : plane === 2 ? 1.2 : 1.4
     property bool soft: false                      // there is no lake here: one rises for the scene, and dries up after it
     property var seen: { try { return JSON.parse(root.wall.configuration.Seen || "{}") } catch (e) { return {} } }
     opacity: 0
@@ -91,7 +93,7 @@ Item {
         board = Qt.rect(0, y0, 0, tall)
         const s = Object.assign({}, seen), now = Date.now(); if (rare.includes(id)) s[id] = s.last = now; else if (id !== "halt") s.common = id
         seen = s; root.keep("Seen", JSON.stringify(s))
-        t = A.from; storm = 0; acts = A; ev = e; cast = A.filter(a => !a.prop); opacity = 1; frame(); console.warn("dessert: scene", id); return true
+        t = A.from; storm = 0; acts = A; ev = e; cast = A.filter(a => !a.prop); opacity = 1; frame(); console.warn("dessert: scene", id, Dunes.planes()[plane].name); return true
     }
     // the props' canvases go where the props are
     function frame() {
@@ -127,15 +129,15 @@ Item {
             const [a, b, c] = show.ask.split(":"); root.keep("ShowEvent", "-" + Date.now())      // always a new value: one equal to what was loaded is not written, and the scene would play again at the next login
             if (a === "oasis") { root.oasisTry = b === undefined || b === "" ? -1 : Number(b); return }
             if (a === "magi") { root.magiTry = b === undefined || b === "" ? -1 : Number(b); return }
-            if (a === "caravan") { if (!show.on) { const g = Tales.groups().concat(Tales.feast("birthday")).find(g => g.id === b); if (g) caravan.depart(b === "merchants" ? null : g, Math.max(0, c === undefined ? 1 : Dunes.planeNamed(c))) } return }
-            if (show.on) show.finish()
+            root.asked = true; if (show.on) show.finish()      // what was asked for takes the place of what is there
+            if (a === "caravan") { const g = Tales.groups().concat(Tales.feast("birthday")).find(g => g.id === b); if (g) caravan.depart(b === "merchants" ? null : g, Math.max(0, c === undefined ? 1 : Dunes.planeNamed(c))); return }
             show.play(a, b === undefined ? 1 : Dunes.planeNamed(b))
         }
     }
     Connections {
         target: root; enabled: show.on
         function onBeat(dt) {
-            if (!show.advance(dt)) return
+            dt *= show.tempo; if (!show.advance(dt)) return
             const A = show.acts
             const c = show.cave; if (c) { show.rise = c.rise; show.open = c.open; show.glow = c.glow * (0.86 + 0.14 * Math.sin(root.clock * 5) * Math.sin(root.clock * 3.1)); show.pour = c.pour }
             show.storm = A.storm || 0

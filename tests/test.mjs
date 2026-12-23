@@ -78,5 +78,6 @@ for (const g of T.groups().concat(T.feast("birthday"))) for (const q of [0.4, 0.
     assert(q < 1 ? c.units.length <= g.units.length : c.units.length >= g.units.length); if (q === 1) assert.deepEqual(c.units, g.units); assert(T.cast(c, 27).sheets.length <= T.cast(g, 27).sheets.length)
     c.units.forEach((u, i) => { if (u.t === "cart") assert.equal(c.units[i - 1].kind === "horse" || c.units[i - 1].kind === "grey", true) }) }
 assert(T.sized(T.groups().find(g => g.id === "army"), 1.4).units.length > T.sized(T.groups().find(g => g.id === "army"), 0.6).units.length + 4)
+assert.equal(C.parse("rest:\n  see_through: \"konsole, kitty\"\n").cfg.rest.see_through, "konsole, kitty")
 assert.equal(C.crowd(C.defaults(), "full"), 1); assert(C.crowd(C.defaults(), "saver") < 0.7); assert(C.crowd(C.parse("caravan_size: large\n").cfg, "full") > 1.3); assert.equal(C.parse("caravan_size: huge\n").cfg.caravan_size, "normal")
 console.log("ok")

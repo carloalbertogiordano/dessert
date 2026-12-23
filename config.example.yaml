@@ -8,6 +8,7 @@ caravan_size: normal    # small, normal, large: how many travel together, give o
 
 rest:
   when_covered: true    # under a maximised window only the caravan goes on, one step a second
+  see_through: ""       # translucent apps that do not count as a cover, e.g. "konsole, kitty" (Plasma only)
   on_battery: saver     # what to do without the charger:
                         #   full   nothing changes
                         #   slow   everything, at half the frames
