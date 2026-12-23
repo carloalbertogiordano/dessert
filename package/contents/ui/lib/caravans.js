@@ -519,7 +519,7 @@ function paintBare(ctx, x, o, u, seed) {
 // ---- sheets: every pose of a member painted once, for the graphics chip to move ----
 // size of a cell and where the feet stand in it, length of a stride (all in units), half the distance between the feet if the body leans with the ground
 function unitSpec(u, run) {
-    const z = u.t === "beast" ? BEASTS[u.kind].s : (u.t === "camel" ? u.size : u.e.size) || 1, big = { w: 232 * z, h: 228 * z, fx: 118 * z, fy: 212 * z, lean: 28 * z }
+    const z = u.t === "beast" ? BEASTS[u.kind].s : (u.t === "camel" ? u.size : u.e.size) || 1, big = { w: 232 * z, h: 228 * z, fx: 118 * z, fy: 212 * z, lean: Math.max(28 * z, 21) }      // the small ones feel the ground a little further away: else every bump makes them rear
     if (u.e && u.e.box) return Object.assign({ lean: 0 }, u.e.box)
     if (u.t === "person") return { w: 128 * z, h: 168 * z, fx: 62 * z, fy: 156 * z, lean: 0, len: 46 * z }
     if (u.t === "camel") return Object.assign(big, { len: STRIDE * z })
