@@ -1,7 +1,7 @@
 .pragma library
 // The boy with the sign: whether there is a newer version, and what he does to be noticed (parts/Herald.qml, painted by paintHerald in caravans.js)
 
-const VERSION = "1.3"                                             // the same as in metadata.json (tests/test.mjs)
+const VERSION = "1.4"                                             // the same as in metadata.json (tests/test.mjs)
 const BRANCH = "main"                                             // where this copy comes from
 const PUBLISHED = "https://raw.githubusercontent.com/carloalbertogiordano/dessert/" + BRANCH + "/package/metadata.json"
 const version = s => typeof s === "string" && /^\d{1,4}(\.\d{1,4}){0,3}$/.test(s) ? s : ""
