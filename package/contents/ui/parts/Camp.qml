@@ -8,8 +8,8 @@ Item {
     property real spot: 0                 // chosen once a night: the dunes move, the camp does not hop
     readonly property bool ready: visible && root.field.layers.length > 0
     function pick() { if (ready) spot = Life.campSpot(x => root.skyline(x), root.width * 0.12, root.width * 0.85, k) }
-    onReadyChanged: pick()
-    onKChanged: pick()
+    onReadyChanged: Qt.callLater(pick)      // not while what depends on the spot is being worked out
+    onKChanged: Qt.callLater(pick)
     width: 920 * k; height: 700 * k
     x: Math.round(spot - width / 2); y: Math.round(root.skyline(spot) - height / 2)
     opacity: root.cfg.animations.night_camp && root.magiAt === null ? root.clamp((-root.elev - 3) / 4, 0, 1) : 0

@@ -31,7 +31,7 @@ Item {
                 id: canvas
                 width: baked.width; height: baked.height; visible: baked.through == ""
                 property bool drawn: false
-                onPaint: { if (!baked.paint) return; const ctx = getContext("2d"); ctx.reset(); baked.paint(ctx); drawn = true }
+                onPaint: { if (!baked.on || !baked.paint) return; const ctx = getContext("2d"); ctx.reset(); baked.paint(ctx); drawn = true }
                 onPainted: if (drawn) { tex.scheduleUpdate(); baked.ready = true }
             }
         }

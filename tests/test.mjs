@@ -151,4 +151,13 @@ for (const [W, H] of [[2560, 1440], [1366, 768]]) for (let m = -9; m < 30; m += 
         const K = A.cast(c, 1); c.units.forEach((u, i) => { bad = ""; halos = []; const s = K.sheets[K.units[i].sheet]; assert.deepEqual(s.u.light, u.light); A.paintUnit(ctx, 0, o, u, 0); assert.equal(bad, "", `${g.id}: the light of member ${i} is at no place`)
             for (const yaw of [-0.5, 0.1, 0.4]) { A.paintPose(ctx, Object.assign({}, o, { sun: 1, dir: yaw < 0 ? -1 : 1, yaw }), { walked: 200, go: 1 }, u, 0, 0, 0); assert.equal(bad, "", `${g.id}: member ${i} turns round and is at no place`) }
             A.paintUnit(ctx, 0, o, u, (halos = [], 0)); if (u.light) for (const [x, y, w, h] of halos) assert(x >= -s.fx * o.k && x + w <= (s.w - s.fx) * o.k && y >= -s.fy * o.k && y + h <= (s.h - s.fy) * o.k, `${g.id}: the halo of member ${i} is cut by the edge of its sheet`) }) } }
+// the command finds the position only when the settings name no place: an empty "place:" is not the line below it
+{ const { execFileSync } = await import("child_process"), py = `import importlib.machinery as m, importlib.util as u, sys, json
+sys.dont_write_bytecode = True
+l = m.SourceFileLoader("d", sys.argv[1]); d = u.module_from_spec(u.spec_from_loader("d", l)); l.exec_module(d); print(json.dumps([d.chosen(x) for x in json.loads(sys.argv[2])]))`
+    const texts = ["place:\ncaravan_size: normal\n", "place: auto   # found\n", 'place: "auto"\n', "", "place: # none\n", 'place: "Lucca"  # home\n', "x: 1\nplace: 43.84, 10.50\n"]
+    assert.deepEqual(JSON.parse(execFileSync("python3", ["-c", py, new URL("../bin/dessert", import.meta.url).pathname, JSON.stringify(texts)])), ["", "", "", "", "", "Lucca", "43.84, 10.50"]) }
+// outside Plasma host.py keeps what Plasma keeps: a setting it does not know is forgotten at every login
+{ const host = new URL("../gnome/host.py", import.meta.url), keys = [...fs.readFileSync(new URL("../config/main.xml", ui), "utf8").matchAll(/entry name="(\w+)"/g)].map(m => m[1])
+    if (fs.existsSync(host)) for (const k of keys) assert(fs.readFileSync(host, "utf8").includes(`"${k}":`), `gnome/host.py forgets ${k}`) }
 console.log("ok")
