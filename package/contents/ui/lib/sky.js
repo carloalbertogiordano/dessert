@@ -17,8 +17,17 @@ function sun(date, lat, lon) {
     const phi = lat * RAD;
     const elev = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
     const az = Math.atan2(-Math.sin(H), Math.tan(dec) * Math.cos(phi) - Math.sin(phi) * Math.cos(H));
-    return { elevation: elev / RAD, azimuth: ((az / RAD) % 360 + 360) % 360 };
+    return { elevation: elev / RAD, azimuth: ((az / RAD) % 360 + 360) % 360, declination: dec / RAD };
 }
+
+// Which way the scene looks, in degrees from north: to where the sun is highest that day. South in Europe, north in Australia;
+// between the tropics it changes twice a year, at midnight.
+function facing(date, lat, lon) {
+    const noon = Math.round((date.getTime() - J2000) / 86400000 + lon / 360) - lon / 360;
+    return sun(new Date(J2000 + noon * 86400000), lat, lon).declination > lat ? 0 : 180;
+}
+// degrees to the right (or left, below 0) of the middle of the view
+function bearing(az, facing) { return ((az - facing + 180) % 360 + 360) % 360 - 180; }
 
 // age in days since new moon (0..29.53), illuminated fraction 0..1, waxing true/false
 function moon(date) {

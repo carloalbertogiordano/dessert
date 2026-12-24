@@ -85,10 +85,9 @@ Item {
     property real wind: 0         // km/h
     property real windFrom: 270   // degrees
     property bool rain: false
-    // screen drift of the wind: the view faces south, so east is on the left
+    // screen drift of the wind: looking south east is on the left, looking north on the right
     readonly property real windVx: {
-        const t = (windFrom + 180) * Math.PI / 180
-        const h = -Math.sin(t)
+        const h = Math.sin(Sky.bearing(windFrom + 180, facing) * Math.PI / 180)
         return (h < 0 ? -1 : 1) * Math.max(Math.abs(h), 0.35) * wind
     }
     function applyWeather(c, w, d, r) { cloud = clamp(c / 100, 0, 1); wind = w; windFrom = d; rain = r }
@@ -162,6 +161,7 @@ Item {
 
     property date now: new Date()
     readonly property var sunPos: Sky.sun(root.when(), lat, lon)
+    readonly property int facing: Sky.facing(root.when(), lat, lon)      // 180 south, 0 north
     readonly property var moonInfo: Sky.moon(root.when())
     readonly property real elev: sunPos.elevation
 
@@ -234,7 +234,7 @@ Item {
 
     // Maps a horizontal position (azimuth) and altitude to screen coordinates
     readonly property real horizonY: height * 0.6
-    function skyX(az) { return width * (0.5 + (az - 180) / 220) }
+    function skyX(az) { return width * (0.5 + Sky.bearing(az, facing) / 220) }
     function skyY(alt) { return horizonY - clamp(alt, -6, 70) / 70 * (horizonY - height * 0.12) }
 
     Sun { id: sunItem }

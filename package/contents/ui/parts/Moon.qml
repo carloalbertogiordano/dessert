@@ -7,6 +7,7 @@ Item {
     readonly property real r: root.height * 46 / 1080
     readonly property real illum: root.moonInfo.illumination
     readonly property bool waxing: root.moonInfo.waxing
+    readonly property int turn: root.facing === 0 ? -1 : 1      // looking north the whole disc is upside down
     width: 6 * r; height: 6 * r
     x: root.clamp(root.skyX((root.sunPos.azimuth + 180) % 360), root.width * 0.3, root.width * 0.85) - width / 2
     y: root.skyY(Math.min(55, -root.elev * 0.8)) - height / 2
@@ -26,7 +27,7 @@ Item {
     Canvas {
         id: face
         anchors.fill: parent; opacity: moonItem.shine
-        readonly property var deps: [moonItem.illum, moonItem.waxing]
+        readonly property var deps: [moonItem.illum, moonItem.waxing, moonItem.turn]
         onDepsChanged: requestPaint()
         onPaint: {
             const ctx = getContext("2d")
@@ -40,7 +41,7 @@ Item {
             ctx.fillStyle = g
             ctx.fillRect(0, 0, width, height)
             // lit part: outer half circle on the lit side + terminator half-ellipse
-            const side = moonItem.waxing ? 1 : -1
+            const side = (moonItem.waxing ? 1 : -1) * moonItem.turn
             const k = 1 - 2 * moonItem.illum   // 1 = new, 0 = half, -1 = full
             ctx.fillStyle = "#E8D5B7"
             ctx.beginPath()
@@ -64,7 +65,7 @@ Item {
             onPaint: {
                 const ctx = getContext("2d"), c = width / 2, r = moonItem.r; ctx.reset(); if (!e) return
                 ctx.beginPath(); ctx.arc(c, c, r + 0.5, 0, 6.2832); ctx.clip()
-                const x = c - e.x * r, y = c + e.y * r, u = e.umbra * r, g = ctx.createRadialGradient(x, y, 0, x, y, u * 1.12)      // looking south, east is on the left
+                const x = c - e.x * r * moonItem.turn, y = c + e.y * r * moonItem.turn, u = e.umbra * r, g = ctx.createRadialGradient(x, y, 0, x, y, u * 1.12)      // looking south, east is on the left
                 g.addColorStop(0, "rgba(58,16,10,.94)"); g.addColorStop(0.6, "rgba(104,34,18,.9)"); g.addColorStop(0.87, "rgba(120,58,34,.88)"); g.addColorStop(0.93, "rgba(40,24,22,.7)"); g.addColorStop(1, "rgba(20,12,14,0)")
                 ctx.fillStyle = g; ctx.fillRect(0, 0, width, height)
             }
