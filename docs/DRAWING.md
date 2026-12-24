@@ -53,9 +53,9 @@ An oasis lies on one of the first three, a different one each time (`poolPlane`)
 - One light, the same for all: `lit` paints the whole figure in the colour of the sun and then again a hair away from it. Do not draw highlights by hand.
 - Shade inside a figure is one darker tone (`lifeMix(…, o.dark, 0.3 to 0.5)`), on the side of the tail. No gradients.
 - At night the same figures are nearly black, and only lamps and fires have colour.
-- **Every group has its own light by night** (`NIGHT` in `lib/caravans.js`), and no two should be mistaken for each other from afar: a kind (`lantern torch candle paper glow globe string beam blink wild`), a colour, and where it hangs. `hook` knows where on a staff, a lance, a saddle or a pack.
+- **Every group has its own light by night** (`NIGHT` in `lib/caravans.js`), and no two should be mistaken for each other from afar: a kind (`lantern torch candle paper glow globe string beam blink spirit wild`), a colour, and where it hangs. `hook` knows where on a staff, a lance, a saddle or a pack.
 - Wild animals carry no lamps: `wild` makes their eyes shine and sends a few fireflies along.
-- A light hangs from something: never one in mid-air, but the globes of the deep desert. Seen from the front (`paintAhead`) whoever holds it needs the pole too.
+- A light hangs from something: never one in mid-air, but the globes of the deep desert and the spirits of the crusaders. Seen from the front (`paintAhead`) whoever holds it needs the pole too.
 - It is painted on the sheets, so its halo must fit in the cell (`unitSpec`); the tests check that it is not cut.
 
 ## Composition
@@ -79,3 +79,4 @@ An oasis lies on one of the first three, a different one each time (`poolPlane`)
 3. Give it a light in `NIGHT`: without one the tests fail.
 4. Look at it at noon, at sunset and at night, walking, turning round (`paintAhead` has the front view) and with its neck down if it drinks.
 5. `node tests/test.mjs` checks the accents, the distances and the lights, `python3 tests/render.py` that everything still plays.
+6. Add it to `tools/films.json`, film it with `python3 tools/film.py NAME` and put it in `docs/gallery/caravans.md`.
