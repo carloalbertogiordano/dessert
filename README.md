@@ -10,89 +10,40 @@ A living desert for KDE Plasma 6. The sun, the moon and the stars are where they
 
 ## Caravans
 
-One crosses the desert every five to twelve minutes, on foot, without hurry: far away in the haze, along the middle dunes, nearer, or, now and then, right over the great dune in front. There are 27 kinds, some much rarer than others. How many travel together changes every time: `caravan_size` sets the measure, and on battery they are fewer.
+One crosses the desert every five to twelve minutes, on foot, without hurry: far away in the haze, along the middle dunes, nearer, or, now and then, right over the great dune in front. There are 28 kinds, some much rarer than others. How many travel together changes every time: `caravan_size` sets the measure, and on battery they are fewer.
 
 ![A wedding on the great dune](docs/front.jpg)
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="docs/gallery/merchants.jpg" alt="Merchants"><br><b>Merchants</b><br>Cloth and spices, the owner in the saddle and the guide in front.</td>
-<td width="33%" valign="top"><img src="docs/gallery/salt.jpg" alt="Salt caravan"><br><b>Salt caravan</b><br>The azalai: a long line carrying slabs of rock salt.</td>
-<td width="33%" valign="top"><img src="docs/gallery/nomads.jpg" alt="Nomad family"><br><b>Nomad family</b><br>The whole house on the move: palanquin, tent, children, goats and the dog.</td>
+<td width="33%" valign="top"><img src="docs/gallery/stardust_crusaders.webp" alt="Stardust crusaders"><br><b>Stardust crusaders</b><br>Five friends and a bad-tempered little dog, on foot to Cairo. When they stop, they strike a pose.</td>
+<td width="33%" valign="top"><img src="docs/gallery/nomads.webp" alt="Nomad family"><br><b>Nomad family</b><br>The whole house on the move: palanquin, tent, children, goats and the dog.</td>
+<td width="33%" valign="top"><img src="docs/gallery/gods.webp" alt="Procession of the gods"><br><b>Procession of the gods</b><br>Anubis, Thoth, Ra, Sobek and Bastet, taller than anyone, at sunset.</td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="docs/gallery/camel_riders.jpg" alt="Camel riders"><br><b>Camel riders</b><br>The patrol on fast camels, with lances and pennants.</td>
-<td width="33%" valign="top"><img src="docs/gallery/horsemen.jpg" alt="Berber horsemen"><br><b>Berber horsemen</b><br>Five horses and a banner, passing in a hurry.</td>
-<td width="33%" valign="top"><img src="docs/gallery/pilgrims.jpg" alt="Pilgrims"><br><b>Pilgrims</b><br>Many on foot, with a staff and few belongings, and a donkey for the weariest.</td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/gallery/shepherd.jpg" alt="Shepherd and flock"><br><b>Shepherd and flock</b><br>A flute, goats all over the place and the dog bringing up the rear.</td>
-<td width="33%" valign="top"><img src="docs/gallery/wayfarer.jpg" alt="The wayfarer"><br><b>The wayfarer</b><br>A man and his camel. Nothing else.</td>
-<td width="33%" valign="top"><img src="docs/gallery/royal_procession.jpg" alt="Royal procession"><br><b>Royal procession</b><br>Banners, drums, the sovereign under the parasol. The rarest.</td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/gallery/water_carriers.jpg" alt="Water carriers"><br><b>Water carriers</b><br>From the well to the village, jars on the donkeys.</td>
-<td width="33%" valign="top"><img src="docs/gallery/manuscripts.jpg" alt="Books of Timbuktu"><br><b>Books of Timbuktu</b><br>Scholars carrying chests of manuscripts to safety.</td>
-<td width="33%" valign="top"><img src="docs/gallery/lanterns.jpg" alt="Evening travellers"><br><b>Evening travellers</b><br>They leave at dusk to avoid the heat, lanterns lit.</td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/gallery/oryx.jpg" alt="Oryx herd"><br><b>Oryx herd</b><br>No people: long-horned antelopes, with a calf.</td>
-<td width="33%" valign="top"><img src="docs/gallery/wedding.jpg" alt="Wedding procession"><br><b>Wedding procession</b><br>The bride in the palanquin, tambourines, and dancing along the way.</td>
-<td width="33%" valign="top"><img src="docs/gallery/army.jpg" alt="Army on the march"><br><b>Army on the march</b><br>The commander on horseback, the banner and the infantry in step.</td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/gallery/falconer.jpg" alt="The falconer"><br><b>The falconer</b><br>Falcon on the fist, two salukis ahead.</td>
-<td width="33%" valign="top"><img src="docs/gallery/camel_herd.jpg" alt="Camel herd"><br><b>Camel herd</b><br>No loads and no ropes, the calves beside their mothers.</td>
-<td width="33%" valign="top"><img src="docs/gallery/elephants.jpg" alt="The king's elephants"><br><b>The king's elephants</b><br>Those of ancient North Africa, with a calf behind. Very rare.</td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/gallery/chariots.jpg" alt="Garamantian chariots"><br><b>Garamantian chariots</b><br>As in the rock paintings of the Sahara: one horse, two wheels, at full speed.</td>
-<td width="33%" valign="top"><img src="docs/gallery/ostriches.jpg" alt="Ostriches"><br><b>Ostriches</b><br>A long stride and a neck that looks everywhere.</td>
-<td width="33%" valign="top"><img src="docs/gallery/gazelles.jpg" alt="Gazelles"><br><b>Gazelles</b><br>At a gallop, all together, and gone in a moment.</td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/gallery/fennecs.jpg" alt="Fennecs"><br><b>Fennecs</b><br>A vixen and two cubs, only in the evening.</td>
-<td width="33%" valign="top"><img src="docs/gallery/archaeologist.jpg" alt="The archaeologist"><br><b>The archaeologist</b><br>He took something that was not his. The boulder is right behind him.</td>
-<td width="33%" valign="top"><img src="docs/gallery/gods.jpg" alt="Procession of the gods"><br><b>Procession of the gods</b><br>Anubis, Thoth, Ra, Sobek and Bastet, taller than anyone, at sunset.</td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/gallery/medjay.jpg" alt="The medjay"><br><b>The medjay</b><br>A white hood, a bow, a camel, and an eagle circling high above him.</td>
-<td width="33%" valign="top"><img src="docs/gallery/deep_desert.jpg" alt="People of the deep desert"><br><b>People of the deep desert</b><br>Blue eyes, hooks on their backs, and an uneven step: something far away is listening.</td>
-<td width="33%" valign="top"><img src="docs/gallery/medjay_shield.jpg" alt="The medjay, without the hood"><br><b>The medjay, without the hood</b><br>The same man on another day: leather, a round shield, the curved sword.</td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/gallery/pilot.jpg" alt="The pilot and his prisoner"><br><b>The pilot and his prisoner</b><br>It fell out of the sky and he is dragging it home. Every now and then he goes back to tell it what he thinks.</td>
+<td width="33%" valign="top"><img src="docs/gallery/archaeologist.webp" alt="The archaeologist"><br><b>The archaeologist</b><br>He took something that was not his. The boulder is right behind him.</td>
+<td width="33%" valign="top"><img src="docs/gallery/pilot.webp" alt="The pilot and his prisoner"><br><b>The pilot and his prisoner</b><br>It fell out of the sky and he is dragging it home. Every now and then he goes back to tell it what he thinks.</td>
+<td width="33%" valign="top"><img src="docs/gallery/elephants.webp" alt="The king's elephants"><br><b>The king's elephants</b><br>Those of ancient North Africa, with a calf behind. Very rare.</td>
 </tr>
 </table>
+
+**[All 28 caravans, moving](docs/gallery/caravans.md)**
 
 ### By night
 
 ![The royal procession by night](docs/night.jpg)
 
-By night they rest around the fire. With `caravans_at_night: true` in the [settings](#settings) all 27 travel by night too, half as often as by day, each with lights of its own.
+By night they rest around the fire. With `caravans_at_night: true` in the [settings](#settings) all 28 travel by night too, half as often as by day, each with lights of its own.
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="docs/gallery/wedding_night.jpg" alt="Wedding, by night"><br><b>Wedding</b><br>Coloured paper lanterns, and the palanquin lit from within.</td>
-<td width="33%" valign="top"><img src="docs/gallery/army_night.jpg" alt="Army, by night"><br><b>Army</b><br>A torch every third spear.</td>
-<td width="33%" valign="top"><img src="docs/gallery/horsemen_night.jpg" alt="Horsemen, by night"><br><b>Horsemen</b><br>Torches on the lances.</td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/gallery/elephants_night.jpg" alt="The king's elephants, by night"><br><b>The king's elephants</b><br>Strings of little lamps.</td>
-<td width="33%" valign="top"><img src="docs/gallery/salt_night.jpg" alt="Salt caravan, by night"><br><b>Salt caravan</b><br>The slabs glow like lamps of salt.</td>
-<td width="33%" valign="top"><img src="docs/gallery/pilgrims_night.jpg" alt="Pilgrims, by night"><br><b>Pilgrims</b><br>A candle each.</td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/gallery/gods_night.jpg" alt="The gods, by night"><br><b>The gods</b><br>A halo each, of their own colour.</td>
-<td width="33%" valign="top"><img src="docs/gallery/deep_desert_night.jpg" alt="People of the deep desert, by night"><br><b>People of the deep desert</b><br>Blue lights that float behind them.</td>
-<td width="33%" valign="top"><img src="docs/gallery/medjay_night.jpg" alt="The medjay, by night"><br><b>The medjay</b><br>Blue lanterns.</td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/gallery/oryx_night.jpg" alt="Oryx, by night"><br><b>Oryx</b><br>No lamps: eyes that shine, and fireflies.</td>
-<td width="33%" valign="top"><img src="docs/gallery/shepherd_night.jpg" alt="Shepherd and flock, by night"><br><b>Shepherd and flock</b><br>A lantern in front, one behind, fireflies over the goats.</td>
-<td width="33%" valign="top"><img src="docs/gallery/water_carriers_night.jpg" alt="Water carriers, by night"><br><b>Water carriers</b><br>Lanterns of green glass.</td>
+<td width="33%" valign="top"><img src="docs/gallery/stardust_crusaders_night.webp" alt="Stardust crusaders, by night"><br><b>Stardust crusaders</b><br>Now you can see who walks behind them.</td>
+<td width="33%" valign="top"><img src="docs/gallery/gods_night.webp" alt="The gods, by night"><br><b>The gods</b><br>A halo each, of their own colour.</td>
+<td width="33%" valign="top"><img src="docs/gallery/wedding_night.webp" alt="Wedding, by night"><br><b>Wedding</b><br>Coloured paper lanterns, and the palanquin lit from within.</td>
 </tr>
 </table>
+
+**[More of them by night](docs/gallery/night.md)**
 
 After dark they keep off the middle dunes, where the camp and the three kings are.
 
@@ -102,26 +53,13 @@ About one passage in seven, somebody meets somebody else.
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="docs/gallery/greeting.jpg" alt="Two caravans meet"><br><b>Two caravans meet</b><br>They stop, the guides greet each other, then each goes its own way.</td>
-<td width="33%" valign="top"><img src="docs/gallery/overtaking.jpg" alt="The horsemen overtake"><br><b>The horsemen overtake</b><br>The pilgrims step aside and wave as the cavalry goes by.</td>
-<td width="33%" valign="top"><img src="docs/gallery/hunt.jpg" alt="The hunt"><br><b>The hunt</b><br>Salukis let loose after the gazelles. The gazelles usually win.</td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/gallery/curious_fennec.jpg" alt="The curious fennec"><br><b>The curious fennec</b><br>It runs, stops to look, runs again.</td>
-<td width="33%" valign="top"><img src="docs/gallery/lost_goat.jpg" alt="The goat left behind"><br><b>The goat left behind</b><br>The dog goes back for it and brings it to the flock.</td>
-<td width="33%" valign="top"><img src="docs/gallery/rescue.jpg" alt="The rescue"><br><b>The rescue</b><br>A man collapses, exhausted. The water carriers see him in time.</td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/gallery/birth.jpg" alt="Born on the way"><br><b>Born on the way</b><br>The herd waits. Then there are four more legs, still unsteady.</td>
-<td width="33%" valign="top"><img src="docs/gallery/raiders.jpg" alt="The raiders think again"><br><b>The raiders think again</b><br>Three riders cut across the merchants' path, then see the escort coming.</td>
-<td width="33%" valign="top"><img src="docs/gallery/sandstorm.jpg" alt="The sandstorm"><br><b>The sandstorm</b><br>They kneel against the wind and wait for it to pass.</td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/gallery/watering.jpg" alt="The caravan finds water"><br><b>The caravan finds water</b><br>The oryx move off, the camels lower their necks all together.</td>
-<td width="33%" valign="top"><img src="docs/gallery/mirage.jpg" alt="The mirage"><br><b>The mirage</b><br>The little girl runs towards the water. The water moves away, then it is gone.</td>
-<td width="33%" valign="top"><img src="docs/gallery/camel_knows.jpg" alt="The camel knows"><br><b>The camel knows</b><br>The man chases the mirage. The animal smells real water and turns back.</td>
+<td width="33%" valign="top"><img src="docs/gallery/watering.webp" alt="The caravan finds water"><br><b>The caravan finds water</b><br>The oryx move off, the camels lower their necks all together.</td>
+<td width="33%" valign="top"><img src="docs/gallery/sandstorm.webp" alt="The sandstorm"><br><b>The sandstorm</b><br>They kneel against the wind and wait for it to pass.</td>
+<td width="33%" valign="top"><img src="docs/gallery/birth.webp" alt="Born on the way"><br><b>Born on the way</b><br>The herd waits. Then there are four more legs, still unsteady.</td>
 </tr>
 </table>
+
+**[All 12 encounters](docs/gallery/scenes.md)**
 
 ## Rare scenes
 
@@ -129,25 +67,13 @@ At least three hours apart, and each one stays away for three days after you see
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="docs/gallery/successful_hunt.jpg" alt="The hunt succeeds"><br><b>The hunt succeeds</b><br>The last of the line is too slow. The dogs take it, the falconer lifts it onto the saddle.</td>
-<td width="33%" valign="top"><img src="docs/gallery/ambush.jpg" alt="The ambush"><br><b>The ambush</b><br>This time the raiders do not think again. A guard falls, then one of them.</td>
-<td width="33%" valign="top"><img src="docs/gallery/duel.jpg" alt="The duel"><br><b>The duel</b><br>Two riders, a single pass. The horse comes back to look for its rider.</td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/gallery/too_late.jpg" alt="Nobody came in time"><br><b>Nobody came in time</b><br>It happens rarely. Those who arrive later cover him with stones, one by one.</td>
-<td width="33%" valign="top"><img src="docs/gallery/fallen_camel.jpg" alt="The one that does not get up"><br><b>The one that does not get up</b><br>The camel sinks to the ground. Its owner stays as long as possible, then the sand comes.</td>
-<td width="33%" valign="top"><img src="docs/gallery/sunbather.jpg" alt="The sunbather"><br><b>The sunbather</b><br>By day only. Nobody knows where he comes from, or where he expects to find the sea.</td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/gallery/flying_carpet.jpg" alt="The flying carpet"><br><b>The flying carpet</b><br>On nights when the moon is up. Aladdin, the princess and a wide turn around the moon.</td>
-<td width="33%" valign="top"><img src="docs/gallery/forty_thieves.jpg" alt="The forty thieves"><br><b>The forty thieves</b><br>There really are forty: you can count them. By day or by night.</td>
-<td width="33%" valign="top"><img src="docs/gallery/cave_of_wonders.jpg" alt="Aladdin and the cave"><br><b>Aladdin and the cave</b><br>He walks in and flies out. With the lamp, and just in time.</td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/gallery/visitors.jpg" alt="The visitors"><br><b>The visitors</b><br>By night. They borrow a goat, and its shepherd does not take it well. Then they put it back.</td>
-<td width="33%" valign="top"><img src="docs/gallery/impostor.jpg" alt="The impostor"><br><b>The impostor</b><br>By night. What they put back is not quite a goat.</td>
+<td width="33%" valign="top"><img src="docs/gallery/cave_of_wonders.webp" alt="Aladdin and the cave"><br><b>Aladdin and the cave</b><br>He walks in and flies out. With the lamp, and just in time.</td>
+<td width="33%" valign="top"><img src="docs/gallery/visitors.webp" alt="The visitors"><br><b>The visitors</b><br>By night. They borrow a goat, and its shepherd does not take it well. Then they put it back.</td>
+<td width="33%" valign="top"><img src="docs/gallery/forty_thieves.webp" alt="The forty thieves"><br><b>The forty thieves</b><br>There really are forty: you can count them. By day or by night.</td>
 </tr>
 </table>
+
+**[All 11 rare scenes](docs/gallery/scenes.md#rare-scenes)**
 
 ## Calendar
 
@@ -157,15 +83,25 @@ From 24 December to 6 January the three kings cross the desert by night, a littl
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="docs/gallery/arrival.jpg" alt="6 January"><br><b>6 January</b><br>They kneel in front of the hut.</td>
-<td width="33%" valign="top"><img src="docs/gallery/birthday.jpg" alt="Your birthday"><br><b>Your birthday</b><br>A party with music, dancing and a three-tier cake, candles lit. Every other passage, all day.</td>
-<td width="33%" valign="top"><img src="docs/gallery/eclipse.jpg" alt="Eclipse of the Moon"><br><b>Eclipse of the Moon</b><br>The shadow of the Earth, on the real date and at the real time.</td>
+<td width="33%" valign="top"><img src="docs/gallery/arrival.webp" alt="6 January"><br><b>6 January</b><br>They kneel in front of the hut.</td>
+<td width="33%" valign="top"><img src="docs/gallery/birthday.webp" alt="Your birthday"><br><b>Your birthday</b><br>A party with music, dancing and a three-tier cake, candles lit. Every other passage, all day.</td>
+<td width="33%" valign="top"><img src="docs/gallery/eclipse.webp" alt="Eclipse of the Moon"><br><b>Eclipse of the Moon</b><br>The shadow of the Earth, on the real date and at the real time.</td>
 </tr>
 </table>
 
 ## Sky and sand
 
 ![An oasis](docs/oasis.jpg)
+
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/day.webp" alt="One day"><br><b>One day</b><br>Twenty-four hours in twelve seconds: the real sun, the real moon and the light they throw on the dunes.</td>
+<td width="33%" valign="top"><img src="docs/gallery/worm.webp" alt="The great worm"><br><b>The great worm</b><br>Rare, and always beyond the farthest dunes.</td>
+<td width="33%" valign="top"><img src="docs/gallery/storks.webp" alt="Storks at the oasis"><br><b>Storks at the oasis</b><br>They come down to drink, and leave when somebody gets there.</td>
+</tr>
+</table>
+
+**[The rest of the sky and the sand](docs/gallery/scenes.md#sky-and-sand)**
 
 - **Sun, Moon and stars** are where they are in your sky, with the Moon's real phase. The view looks to where the sun is highest: south in Europe, north in Australia, where the Moon is upside down too. Shooting stars multiply on the nights of the real meteor showers. Every month or two a comet stays for eight nights, its tail always away from the sun.
 - **Clouds, wind and rain** follow the weather at your place, in its own time zone.
@@ -305,6 +241,8 @@ The three kings and your birthday are kept in `slow` and `saver`.
 ## Development
 
 `tests/theme.sh` and `tests/theme-gnome.sh` install and remove the themes in an empty home. `tests/gnome.sh 45` tries the GNOME version in containers with the GNOME of that Fedora (43, 44, 45, rawhide), whole and with pieces of the shell missing: run it on every new GNOME. `tests/plasma.sh 45` tries Dessert in containers with the Plasma of that Fedora (43, 44, 45, rawhide), whole and with modules of KDE missing: run it on every new Plasma. `node tests/test.mjs` checks the settings, the calendar, the eclipses, that every animal exists, that no actor ever jumps and a few rules of the drawing. `python3 tests/render.py` (needs PySide6) plays every scene and every caravan off screen, by day and by night, and fails at the first QML warning. `Scene.qml` holds the settings, the weather and the clock, `parts/` what is seen, `lib/` how it is painted. After changing a shader: `qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o X.frag.qsb X.frag`. The cave is sculpted in `tools/cave` (PyTorch) and drawn from `images/cave.png`.
+
+The moving pictures are filmed from the wallpaper itself: `python3 tools/film.py wedding` (needs PySide6 and Pillow) makes `docs/gallery/wedding.webp` again, and what each film shows is in `tools/films.json`.
 
 How the figures are drawn, and the rules for adding one: [docs/DRAWING.md](docs/DRAWING.md).
 

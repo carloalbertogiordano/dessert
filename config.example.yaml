@@ -74,6 +74,7 @@ caravans:
   medjay: true             # The medjay
   deep_desert: true        # People of the deep desert
   pilot: true              # The pilot and his prisoner
+  stardust_crusaders: true # Stardust crusaders
 
 encounters:
   greeting: true           # Two caravans meet

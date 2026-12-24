@@ -499,7 +499,9 @@ const CARAVANS = [
       other: { id: "medjay_shield", units: [person(0, { paint: paintWarden, size: 1.05, sash: HOT }), camel(104, LOADS.bales)] } },
     { id: "deep_desert", name: "People of the deep desert", text: "Blue eyes, hooks on their backs, and an uneven step: something far away is listening.", often: 0.8, speed: 1.1, dry: true, whole: true, worm: true, units: [person(0, { paint: paintDeepFolk, hooks: true, blue: true }), person(54, { paint: paintDeepFolk, thumper: true, blue: true, cloak: [150, 112, 80], size: 0.96 }), person(74, { paint: paintDeepFolk, blue: true, cloak: [196, 164, 124], size: 1.03 }), person(38, { paint: paintDeepFolk, hooks: true, blue: true, cloak: [140, 104, 78], size: 0.94 })] },
     { id: "pilot", name: "The pilot and his prisoner", text: "It fell out of the sky and he is dragging it home. Every now and then he goes back to tell it what he thinks.", often: 0.8, speed: 1.3, dry: true, whole: true, scene: haul,
-      units: [person(0, { paint: paintPilot, front: pilotAhead, box: { w: 150, h: 130, fx: 75, fy: 112, len: 46 } }), Object.assign(other(CORD, { paint: paintCaptive, stripe: HOT, box: { w: 270, h: 100, fx: 180, fy: 76, len: 46, lean: 34 } }), { rope: true })] }
+      units: [person(0, { paint: paintPilot, front: pilotAhead, box: { w: 150, h: 130, fx: 75, fy: 112, len: 46 } }), Object.assign(other(CORD, { paint: paintCaptive, stripe: HOT, box: { w: 270, h: 100, fx: 180, fy: 76, len: 46, lean: 34 } }), { rope: true })] },
+    { id: "stardust_crusaders", name: "Stardust crusaders", text: "Five friends and a bad-tempered little dog, on foot to Cairo. By night you can see who walks behind them.", often: 0.8, speed: 1.15, whole: true,
+      units: [person(0, { paint: paintCrusader, who: "cap", size: 1.12 }), person(76, { paint: paintCrusader, who: "hat", size: 1.07 }), person(98, { paint: paintCrusader, who: "robe", sash: HOT, size: 1.05 }), person(72, { paint: paintCrusader, who: "green", size: 1.02 }), person(92, { paint: paintCrusader, who: "silver", size: 1.04 }), other(62, { paint: paintTerrier, box: { w: 124, h: 122, fx: 62, fy: 86, len: 26 } })] }
 ]
 // a group by its name, or by the name of its other look
 function called(id) { const L = CARAVANS.concat(feast("birthday")), g = L.find(g => g.id === id || g.other && g.other.id === id); return g && g.id !== id ? Object.assign({}, g, g.other) : g }
@@ -758,6 +760,57 @@ function paintDeepFolk(ctx, x, o, walked, e, seed) {
     g.line([[8, 74], [9, 69], [5, 62]], 2, s2); g.dot(6.4, 77.6, 1.7, o.dim > 0.6 ? lifeMix([70, 150, 220], o.dark, 0.3) : [70, 150, 220]); g.arm(12, 48, 5, S, 1)
     if (e.thumper) { g.line([[13, 30], [13, 74]], 4.4, tint(o, [120, 100, 84])); g.line([[13, 66], [13, 76]], 7.5, s2); g.line([[13, 30], [13, 22]], 2.2, o.dark) }
 }
+// five who cross the desert to settle an old score: each known by coat and hair alone. Standing still they strike a pose (still: 0-1)
+function paintCrusader(ctx, x, o, walked, e, seed) {
+    const g = guest(ctx, x, o, walked, e, seed), { P, k, fill, sw, blow, line, dot, arm } = g, still = Math.max(0, 1 - g.go) * (1 - (o.kneel || 0)), gold = tint(o, [226, 172, 78]), skin = tint(o, [150, 96, 68]), shade = c => lifeMix(c, o.dark, 0.38), to = (a, b) => a + (b - a) * still
+    const head = () => { fill(skin, [[-3, 65], [-3.5, 72, -5, 76, -4, 82], [0, 86, 6, 86, 8, 81], [9, 77, 8.5, 73, 6.5, 71], [4, 70, 3.5, 68, 3.5, 65]]) }
+    const legs = (c, foot, w0, w1) => { if ((o.kneel || 0) < 0.5) return g.legs(c, foot, w0, w1); for (const u of [3, 0]) { limb(ctx, P, [[0, 43], [10 + u, 40], [9 + u, 29.5], [-12 + u, 28.5]], w0 * 1.1, w1, k, u ? shade(c) : c); line([[-12 + u, 28], [-16 + u, 28]], 4, foot) } }      // on their knees: no robe hides it
+    if (e.who === "cap") {        // a long dark coat blown open, a chain on the collar, and a cap that has become one with the hair
+        const C = tint(o, [58, 66, 124]), c2 = shade(C)
+        legs(c2, o.dark, 9, 6.5)
+        fill(c2, [[-4, 67], [-12, 54, -17 + blow, 38, -21 + 2 * blow, 14], [-13 + blow, 17, -7, 13, -2 + sw, 17], [2, 36, 3, 54, 3, 67]])
+        fill(C, [[-7, 68], [-10, 56, -9, 44, -13 + 0.6 * blow, 16], [-8, 13, -3, 14, 0.5, 16], [1, 34, 3, 46, 4, 52], [5, 56, 6, 60, 6, 68], [3, 71, -3, 71, -7, 68]]); fill(tint(o, OLIVE), [[1, 66], [2, 56, 2, 48, 1.5, 42], [6.5, 42], [7.5, 50, 9, 58, 6.5, 66]])
+        head(); fill(C, [[-6.5, 64], [-7, 76], [-2, 73, 3, 69, 6, 66]]); line([[-5, 71], [0, 64], [6, 63]], 2.6, gold)
+        fill(o.dark, [[-3, 74], [-8, 73], [-6.5, 77], [-11, 78], [-7.5, 81], [-10, 85], [-5, 86], [2, 85], [0, 79]]); fill(c2, [[-6, 81], [-7, 88, -3, 91.5, 2, 91], [8, 91, 10, 87, 9, 82], [4, 81, -1, 81, -6, 81]]); line([[6, 82.4], [15, 80]], 3, c2); dot(7, 86.5, 2, gold)
+        arm(to(3, 13), to(43, 80), 6.4, c2, to(-6, 9))                                                     // hands in the pockets, or one at the peak of the cap
+    } else if (e.who === "hat") { // the eldest: a brown hat, a white beard, sleeves rolled up and a bag
+        const S = tint(o, [206, 172, 112]), T = tint(o, [116, 86, 60]), H = tint(o, [112, 70, 44])
+        arm(-10 - 5 * sw, 41, 5.6, shade(skin), -3); legs(T, o.dark, 9.6, 6.8)
+        fill(S, [[-8, 66], [-10, 56, -8, 47, -7.5, 40], [7.5, 40], [8, 48, 11, 57, 8, 66], [3, 71, -3, 71, -8, 66]]); line([[-7.6, 42], [7.6, 42]], 3.4, o.dark); line([[6, 67], [-9, 46]], 2.6, H)
+        fill(H, [[-17, 48], [-18, 34], [-7, 33], [-6, 47]]); head(); fill(tint(o, SALT), [[-3.5, 80], [-4, 74, -1, 68, 4, 67], [9, 67, 10, 71, 9, 75], [5, 75, 2, 76, 0, 80]])
+        fill(H, [[-5, 82], [-5, 90, -2, 93, 1, 90.5], [4, 93, 8.5, 91, 8.5, 82]]); line([[-12, 82.6], [-2, 81.4], [15, 81]], 3, shade(H)); line([[-5, 84], [8.4, 84]], 2.2, o.dark)
+        arm(to(12 + 5 * sw, 9), to(43, 44), 5.8, skin, to(1, 9))
+    } else if (e.who === "robe") { // the fortune-teller: a long red robe, heavy gold at the neck, hair tied in knots
+        const R = tint(o, [150, 58, 44]), r2 = shade(R)
+        legs(r2, o.dark, 7, 5.5); arm(-10 - 4 * sw, 42, 6.6, r2, -3)
+        fill(r2, [[-5, 66], [-12, 48, -14 + blow, 28, -17 + 1.6 * blow, 8], [-8, 6, -2, 8, 2, 9], [4, 30, 4, 50, 3, 66]]); fill(R, [[-7.5, 67], [-9, 54, -9, 36, -11 + 0.5 * blow, 8], [-4, 5, 5, 5, 10 + sw, 8], [10, 30, 9.5, 52, 7.5, 67], [3, 71, -3, 71, -7.5, 67]])
+        fill(tint(o, e.sash), [[2, 62], [7.6, 62], [10 + sw, 8], [4 + sw, 7]]); line([[-8.6, 45], [9, 45]], 3.6, tint(o, CREAM)); line([[-6, 66], [1, 61.5], [7.4, 65]], 4, gold)
+        head(); fill(o.dark, [[-4, 74], [-6, 80, -5, 86, 1, 87], [6, 87.5, 9, 85, 8.6, 81], [3, 81, 0, 79, -1, 74]]); for (const [u, v] of [[-5.4, 84], [-2, 89], [3, 90.6], [7.4, 88]]) dot(u, v, 3.5, o.dark); line([[-4.6, 81.5], [8.6, 82]], 2, tint(o, CREAM))
+        arm(to(12 + 4 * sw, 8), to(43, 57), 7, R, to(1, 11)); if (still > 0.5) arm(9, 53, 6, r2, 10)       // arms folded
+    } else if (e.who === "green") { // a green uniform buttoned to the chin, and one long red lock
+        const G = tint(o, [92, 158, 104]), g2 = shade(G), H = tint(o, [206, 92, 84])
+        arm(-9 - 5 * sw, 41, 5, g2, -3); legs(g2, o.dark, 8, 5.6)
+        fill(g2, [[-4, 60], [-10, 46, -12 + blow, 34, -14 + 1.3 * blow, 22], [-7, 20, -2, 22, 2, 24], [3, 60]]); fill(G, [[-6, 67], [-7.5, 56, -7, 46, -10 + 0.4 * blow, 22], [-4, 20, 4, 20, 8 + sw, 23], [8, 36, 8.5, 54, 6, 67], [3, 71, -3, 71, -6, 67]]); line([[4.4, 65], [5, 30]], 1.8, gold)
+        head(); fill(G, [[-5, 64], [-5.5, 71], [5.5, 70], [6, 64]])
+        fill(H, [[-3, 70], [-8, 74, -8, 83, -4, 87], [1, 91, 8, 89, 9.5, 83], [6, 82, 3, 81, 1, 77], [0, 74, -1, 71, -3, 70]]); const n = blow * 0.8 + sw; ctx.strokeStyle = lifeRgb(H); ctx.lineWidth = 3 * k; ctx.lineCap = "round"; ctx.beginPath(); soft(ctx, P, [[7, 86], [13, 84], [12.5 + n * 0.4, 76], [10 + n, 69]], true); ctx.stroke()
+        arm(to(11 + 5 * sw, 14), to(41, 72), 5, G, to(1, 8))                                               // two fingers at the lock
+    } else {                       // bare shoulders, a black top, pale trousers and silver hair straight up
+        const T = tint(o, [206, 178, 130]), K = lifeMix(o.dark, [70, 60, 78], 0.35), H = tint(o, SALT)
+        arm(-10 - 6 * sw, 42, 6, shade(skin), -3); legs(T, o.dark, 9.6, 7.4)
+        fill(skin, [[-8.5, 66], [-9, 60], [8.5, 60], [8.5, 66], [3, 70, -3, 70, -8.5, 66]]); fill(K, [[-5, 68], [-9, 58, -7, 48, -7, 41], [7, 41], [7.4, 48, 10, 58, 4, 68]]); line([[-7, 42.4], [7, 42.4]], 3.2, tint(o, OCHRE))
+        head(); fill(H, [[-4.5, 76], [-5.5, 84, -7, 92, -6.6, 99], [-3, 102, 6, 102.5, 9.6, 100], [9.6, 94, 8.8, 88, 8.4, 83], [4, 82, 0, 80, -4.5, 76]]); line([[-1.6, 74], [-1.6, 70.5]], 2, H)
+        arm(to(12 + 6 * sw, 21), to(42, 82), 6, skin, to(1, 3))                                            // one arm at the sky
+    }
+}
+// the little dog that comes last, and only because it wants to
+function paintTerrier(ctx, x, o, walked, e, seed) {
+    const k = o.k, y = o.ground(x), go = o.go === undefined ? 1 : o.go, a = 2 * Math.PI * (walked / (e.box.len * k) + (seed || 0)), hop = 1.2 * Math.abs(Math.sin(a)) * go, P = (u, v) => [x + o.dir * u * k, y - (v + hop) * k], F = (u, v) => [x + o.dir * u * k, y - v * k], fill = (c, p) => { ctx.fillStyle = lifeRgb(c); lifePath(ctx, P, p) }
+    const B = lifeMix(o.dark, [70, 56, 52], 0.4), W = tint(o, SALT), leg = (u, q, c) => limb(ctx, F, [[u, 17], [u + 5 * Math.sin(a + q) * go, 1.8 + 4 * Math.max(0, Math.cos(a + q)) * go]], 6, 4, k, c)
+    leg(-10, 3.4, lifeMix(B, o.dark, 0.5)); leg(11, 0.3, lifeMix(W, o.dark, 0.5))
+    fill(B, [[-15, 17], [-17, 24, -12, 28, -5, 27], [2, 26, 8, 28, 13, 31], [19, 29, 18, 18, 14, 13], [6, 10, -10, 12, -15, 17]]); stroke(ctx, P, [[-15, 25], [-19, 28 + Math.sin(turn(o, 9))]], 3 * k, B); fill(W, [[10, 30], [18, 30, 19, 20, 14, 13], [9, 14, 9, 22, 10, 30]])
+    leg(-12, 0, B); leg(13, 3.7, W)
+    fill(B, [[9, 32], [8, 41, 13, 46, 19, 45], [26, 44, 27, 38, 26, 34], [22, 29, 13, 27, 9, 32]]); fill(B, [[10, 41], [8, 51], [15, 45]]); fill(B, [[18, 45], [22, 52], [24, 43]]); fill(W, [[20, 45], [21, 40, 21, 38, 19, 35], [21, 31, 27, 31, 28.5, 34], [28, 38, 24, 39, 23.4, 44]]); disc(ctx, P, 27.6, 36.6, 1.7 * k, o.dark)
+}
 // the merchants have as many camels as the screen has room for
 function merchants(n) { const m = CARAVANS[0].units; return Object.assign({}, CARAVANS[0], { units: m.slice(0, 5).concat(n > 3 ? m[5] : [], Array.from({ length: Math.max(0, n - 4) }, (_, i) => camel(i % 2 ? 164 : 140, i % 2 ? LOADS.bales : LOADS.jars, true, i % 2 ? 1 : 0.96)), m[6]) }) }
 // ---- how many travel together: q = 1 as written above, less or more by the settings, the battery and chance ----
@@ -967,7 +1020,7 @@ function halt(c, haste) {
         step: (A, t, dt) => { const [w, m] = A, R = w.r * Math.sqrt(w.life.water) * 0.96, n = Math.ceil(len / (1.8 * R)) || 1, j = A.turn || 0
             if (A.met === undefined && j < n && m.x > w.x + (j + 0.5) * len / n - pace / m.quick) A.met = t; const s = A.met === undefined ? -1 : t - A.met; if (s > 15) { A.met = undefined; A.turn = j + 1 }
             actor(m, s >= 0 && s < 15 ? 0 : pace, dt); m.run = m.v > pace * 0.6 ? c.run || 0 : 0
-            m.pose = s < 0 ? undefined : (i, u) => { if (Math.abs(m.x - at[i] - w.x) > R) return {}; const l = ((i * 0.37) % 1) * 1.3, q = lifeStep(s, 1.4 + l, 3.2 + l) * (1 - lifeStep(s, 11 + l, 12.6 + l)); return u.t === "person" ? { kneel: q, reach: q > 0.8 } : u.t === "cart" ? {} : { neck: q * (0.92 + 0.05 * Math.sin(t * 3 + i)) } } } }
+            m.pose = s < 0 ? undefined : (i, u) => { if (Math.abs(m.x - at[i] - w.x) > R) return {}; const l = ((i * 0.37) % 1) * 1.3, q = lifeStep(s, 1.4 + l, 3.2 + l) * (1 - lifeStep(s, 11 + l, 12.6 + l)); return u.t === "person" ? { kneel: q, reach: q > 0.8 } : u.t === "cart" || u.t === "other" ? {} : { neck: q * (0.92 + 0.05 * Math.sin(t * 3 + i)) } } } }
 }
 // head down at the water, now and then up to look around
 function sip(s, i) { const q = Math.sin(s * 0.55 + i * 2.1); return lifeStep(s, i * 0.35, 1.6 + i * 0.35) * (0.04 + 0.92 * lifeStep(q, -0.95, -0.55)) + 0.02 * Math.sin(s * 4 + i) * (s > 2 ? 1 : 0) }
@@ -1661,7 +1714,8 @@ const NIGHT = {
     gods: (u, i) => ["glow", [VIOLET, TEALS, GOLD, GREEN, ROSE][i % 5], [[4, 82]]],
     medjay: hung(BLUE), medjay_shield: (u, i) => people(u) ? ["glow", BLUE, [[8, 48]]] : hung(BLUE)(u, i),
     deep_desert: (u, i) => ["globe", BLUE, [[-15, 92]]],                                                                 // they float behind the shoulder
-    pilot: (u, i) => i ? ["blink", RED, [[-20, 34]]] : ["beam", PALE, [[14, 44]]]
+    pilot: (u, i) => i ? ["blink", RED, [[-20, 34]]] : ["beam", PALE, [[14, 44]]],
+    stardust_crusaders: (u, i) => u.t === "other" ? ["glow", AMBER, [[-10, 12]]] : ["spirit", [VIOLET, GOLD, FIRE, GREEN, PALE][i % 5], [[-23, 106]]]      // whoever stands behind them
 }
 // the same group, each with a light
 function lamps(c) { const f = NIGHT[c.id]; return f ? Object.assign({}, c, { units: c.units.map((u, i) => { const l = f(u, i); return l ? Object.assign({}, u, { light: l }) : u }) }) : c }
@@ -1684,6 +1738,14 @@ function paintLight(ctx, x, o, u) {
         }
         if (kind === "blink") { const on = Math.sin(turn(o, 4)) > 0 ? 1 : 0.2; halo(q, 24, 0.7 * on); return disc(ctx, P, q[0], q[1], 2.4 * k, lifeMix(o.dark, core, on)) }
         if (kind === "string") { halo(q, 18, 0.6 * f); return disc(ctx, P, q[0], q[1], 2.2 * k, core) }
+        if (kind === "spirit") {      // a pale giant of light, from the waist up, that fades where it should have legs
+            const S = (a, b) => P(q[0] + a, q[1] + b + 1.5 * Math.sin(turn(o, 2))), a = S(0, 14), b = S(0, -58), n = ctx.createLinearGradient(0, a[1], 0, b[1]); halo(q, 46, 0.42 * f); halo([q[0] + 4, q[1] - 26], 44, 0.3 * f); sand(-4, 54, 0.3 * f)
+            n.addColorStop(0, "rgba(" + hue + "," + 0.7 * f + ")"); n.addColorStop(0.45, "rgba(" + hue + "," + 0.42 * f + ")"); n.addColorStop(1, "rgba(" + hue + ",0)"); ctx.fillStyle = n
+            lifePath(ctx, S, [[-3, -6], [-4, -2, -5, 2, -5, 6], [-9, 9, -13, 9, -16, 7], [-13, 13, -7, 16, -1, 14], [5, 15, 8, 10, 7, 4], [7, -1, 5, -4, 3, -6], [10, -8, 16, -10, 18, -15], [19, -20, 16, -24, 14, -27], [10, -34, 9, -46, 6, -56], [2, -58, -4, -58, -8, -56], [-10, -46, -11, -38, -14, -30], [-20, -24, -23, -18, -20, -12], [-16, -8, -9, -8, -3, -6]])
+            lifePath(ctx, S, [[-19, -14], [-26, -18, -30, -26, -29, -34], [-26, -40, -19, -42, -14, -40], [-15, -36, -21, -34, -22, -31], [-21, -26, -17, -22, -13, -20]])      // an arm, bent at the elbow
+            const c = core.map(Math.round).join(); ctx.fillStyle = "rgba(" + c + ",0.9)"; for (const u of [1.6, 5.2]) { const p = S(u, 4); ctx.beginPath(); ctx.arc(p[0], p[1], 1.3 * k, 0, 6.3); ctx.fill() }
+            return
+        }
         const big = kind === "torch" ? 48 : kind === "candle" ? 26 : kind === "glow" ? 44 : 42
         sand(q[0] * 0.3, 54, (kind === "candle" ? 0.16 : 0.34) * f); halo(q, big, 0.62 * f)
         if (kind === "lantern") { stroke(ctx, P, [[p[0], p[1] + 11], [q[0], q[1] + 4]], 1.1 * k, o.dark); ctx.fillStyle = lifeRgb(core); lifePath(ctx, P, [[q[0] - 2.5, q[1] - 4], [q[0] - 2.5, q[1] + 4], [q[0] + 2.5, q[1] + 4], [q[0] + 2.5, q[1] - 4]]); for (const v of [-4.4, 4.4]) stroke(ctx, P, [[q[0] - 2.8, q[1] + v], [q[0] + 2.8, q[1] + v]], 1.4 * k, o.dark) }

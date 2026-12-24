@@ -166,4 +166,8 @@ l = m.SourceFileLoader("d", sys.argv[1]); d = u.module_from_spec(u.spec_from_loa
 // outside Plasma host.py keeps what Plasma keeps: a setting it does not know is forgotten at every login
 { const host = new URL("../gnome/host.py", import.meta.url), keys = [...fs.readFileSync(new URL("../config/main.xml", ui), "utf8").matchAll(/entry name="(\w+)"/g)].map(m => m[1])
     if (fs.existsSync(host)) for (const k of keys) assert(fs.readFileSync(host, "utf8").includes(`"${k}":`), `gnome/host.py forgets ${k}`) }
+// every caravan and scene has its film, and every film is shown
+{ const at = p => new URL("../" + p, import.meta.url), films = Object.keys(JSON.parse(fs.readFileSync(at("tools/films.json"), "utf8"))), pages = ["caravans", "night", "scenes"].map(p => fs.readFileSync(at(`docs/gallery/${p}.md`), "utf8")).join()
+    for (const id of [...C.CARAVANS, ...C.ENCOUNTERS, ...C.RARE]) assert(films.includes(id), id + " has no film")
+    for (const f of films) assert(fs.existsSync(at(`docs/gallery/${f}.webp`)) && pages.includes(`src="${f}.webp"`), `the film of ${f} is missing, or on no page`) }
 console.log("ok")
