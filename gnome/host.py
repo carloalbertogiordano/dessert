@@ -13,7 +13,7 @@ CONFIG = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~
 CACHE = os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache")
 STATE = os.path.join(CONFIG, "state.json")
 DEFAULTS = {"Latitude": 41.9, "Longitude": 12.5, "SimulatedHour": -1.0, "SandMoved": 0.0, "SandAge": 0.0, "SandTime": 0.0,      # as in config/main.xml
-            "OasisStart": 0.0, "Seen": "", "Relic": "", "ShowEvent": "", "WeatherOverride": ""}
+            "OasisStart": 0.0, "Seen": "", "Relic": "", "Update": "", "ShowEvent": "", "WeatherOverride": ""}
 
 
 def read(path):
