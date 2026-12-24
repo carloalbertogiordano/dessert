@@ -167,7 +167,7 @@ From 24 December to 6 January the three kings cross the desert by night, a littl
 
 ![An oasis](docs/oasis.jpg)
 
-- **Sun, Moon and stars** are where they are in your sky, with the Moon's real phase. Shooting stars multiply on the nights of the real meteor showers. Every month or two a comet stays for eight nights, its tail always away from the sun.
+- **Sun, Moon and stars** are where they are in your sky, with the Moon's real phase. The view looks to where the sun is highest: south in Europe, north in Australia, where the Moon is upside down too. Shooting stars multiply on the nights of the real meteor showers. Every month or two a comet stays for eight nights, its tail always away from the sun.
 - **Clouds, wind and rain** follow the weather at your place, in its own time zone.
 - **The dunes** move with the real wind, day after day. Strong wind lifts the sand.
 - **An oasis** is born after a day of real heavy rain, and dries up in about 40 days. It may lie far away, along the middle dunes or nearer. While there is water, more caravans come that way, and whoever passes beside it stops to drink.

@@ -4,7 +4,7 @@ const ui = new URL("../package/contents/ui/", import.meta.url)
 const read = f => fs.readFileSync(new URL("lib/" + f, ui), "utf8").replace(".pragma library", "")
 const names = s => [...s.matchAll(/^(?:function|const) (\w+)/gm)].map(m => m[1]).concat([...s.matchAll(/, ([A-Z]+) = /g)].map(m => m[1]))
 const lib = (f, want) => new Function(read(f).replace(/^\.import "(.*)" as (\w+)$/gm, (_, g, as) => `const ${as} = (() => { ${read(g)}; return { ${names(read(g))} } })()`) + `;return {${want}}`)()
-const C = lib("config.js", "defaults,crowd,parse,dayMonth,coords,wants,CARAVANS,ENCOUNTERS,RARE"), T = lib("caravans.js", "groups,scenes,oasisStart,magiNight,feast,BEASTS,cast,sheetFrame,merchants,poseOf,begin,run,gone,bounds,swing,LOADS,accents,sized,halt,close,called"), S = lib("sky.js", "eclipse"), D = lib("dunes.js", "makeDunes,findBasin,poolPlane,planes,planeNamed,pickPlane,strips")
+const C = lib("config.js", "defaults,crowd,parse,dayMonth,coords,wants,CARAVANS,ENCOUNTERS,RARE"), T = lib("caravans.js", "groups,scenes,oasisStart,magiNight,feast,BEASTS,cast,sheetFrame,merchants,poseOf,begin,run,gone,bounds,swing,LOADS,accents,sized,halt,close,called"), S = lib("sky.js", "eclipse,sun,facing,bearing"), D = lib("dunes.js", "makeDunes,findBasin,poolPlane,planes,planeNamed,pickPlane,strips")
 const example = C.parse(fs.readFileSync(new URL("../config.example.yaml", import.meta.url), "utf8"))
 assert.deepEqual(example.notes, []); assert.deepEqual(example.cfg, C.defaults(), "the example file shows the defaults")
 const r = C.parse('birthday: 1990-05-14   # me\nplace: "Lucca"\nrare:\n  duel: no\nfrequency:\n  encounter_every: 0\n  rare_every_hours: 1.5\nnonsense: 3\nrest:\n  on_battery: fast\nbroken line\n')
@@ -64,6 +64,12 @@ for (const [when, mag] of [["2025-03-14T06:59", 1.18], ["2025-09-07T18:12", 1.36
     assert(Math.abs(at) < 12 && Math.abs(best - mag) < 0.06, `eclipse ${when}: ${at} min off, magnitude ${best.toFixed(2)}`)
 }
 assert.equal(S.eclipse(new Date("2026-12-24T01:28Z")), null)      // a full moon without an eclipse
+// wherever you live the scene looks towards the sun: on screen (110 degrees to each side) for most of every day, and it turns only at midnight
+for (const [lat, lon, way] of [[41.9, 12.5, 180], [59.9, 10.7, 180], [-33.9, 151.2, 0], [-34.6, -58.4, 0], [-54.8, -68.3, 0], [1.35, 103.8], [-12, -77], [19, 72.8]])
+    for (let d = 0; d < 365; d += 5) { const noon = Date.UTC(2026, 0, 1 + d, 12) - lon * 240000, f = S.facing(new Date(noon), lat, lon); let up = 0, seen = 0; if (way !== undefined) assert.equal(f, way)
+        for (let h = -11.9; h < 12; h += 0.2) { const t = new Date(noon + h * 36e5), s = S.sun(t, lat, lon); assert.equal(S.facing(t, lat, lon), f, "the view turns by day"); if (s.elevation > 0) { up++; if (Math.abs(S.bearing(s.azimuth, f)) < 110) seen++ } }
+        assert(seen >= up * 0.7, `the sun is out of sight at ${lat}, ${lon}, day ${d}`) }
+assert.equal(S.bearing(270, 180), 90); assert.equal(S.bearing(270, 0), -90); assert.equal(S.bearing(0, 0), 0); assert.equal(S.bearing(450, 180), -90)      // west is on the right looking south, on the left looking north
 // docs/DRAWING.md: whoever travels has one accent (two at most, a feast may have more), and nobody walks at even distances
 for (const c of T.groups()) {
     const n = c.units.reduce((a, u) => a + T.accents(u), 0), people = c.units.some(u => ["person", "cart"].includes(u.t) || u.load && u.load.who || u.top && u.top.who), light = c.units.some(u => u.load === T.LOADS.salt || u.e && (u.e.lamp || u.e.idol || u.e.blue))
