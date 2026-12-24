@@ -25,7 +25,7 @@ def shell(script):
             continue
         if r.returncode:
             sys.exit("plasmashell: " + (r.stderr or r.stdout).strip())
-        return
+        return r.stdout
     sys.exit("qdbus not found (package qt6-tools, qt6-qttools or qdbus-qt6)")
 
 
@@ -73,17 +73,24 @@ def show(what=None):
 
 def reload():
     # two separate calls: within one script Plasma sees no change and keeps the old scene
-    shell(f"desktops().forEach(d => {{ if (d.wallpaperPlugin == '{ID}') d.wallpaperPlugin = 'org.kde.color' }})")
+    ours = re.findall(r"\d+", shell(f"desktops().forEach(d => {{ if (d.wallpaperPlugin == '{ID}') {{ d.wallpaperPlugin = 'org.kde.color'; print(d.id + ' ') }} }})"))
     time.sleep(2)
-    shell(f"desktops().forEach(d => {{ if (d.wallpaperPlugin == 'org.kde.color') d.wallpaperPlugin = '{ID}' }})")
+    shell(f"[{','.join(ours)}].forEach(i => desktopById(i).wallpaperPlugin = '{ID}')")      # not whoever has a plain colour by choice
 
 
 def lockscreen():
     subprocess.run(["kwriteconfig6", "--file", "kscreenlockerrc", "--group", "Greeter", "--key", "WallpaperPlugin", ID], check=True)
 
 
+def chosen(config):
+    """The place written in the settings, or "" if it is to be found."""
+    m = re.search(r"^place:[ \t]*(.*?)[ \t]*(#.*)?$", config, re.M)
+    place = m.group(1).strip("\"'") if m else ""
+    return "" if place in ("auto", "~", "null") else place
+
+
 def locate(timeout=40):
-    if (m := re.search(r"^place:\s*(.*?)\s*(#.*)?$", open(CONFIG).read() if os.path.exists(CONFIG) else "", re.M)) and m.group(1).strip("\"'") not in ("", "auto"):
+    if chosen(open(CONFIG).read() if os.path.exists(CONFIG) else ""):
         print("place is set in the settings, nothing to find")
         return
     from gi.repository import Gio, GLib

@@ -14,7 +14,7 @@ Item {
     id: root
     Component.onCompleted: console.warn("dessert: scene loaded, life", root.lifeK, "caravan", caravan.n, "sand", root.sandM.toFixed(2))
     property var wall
-    readonly property bool motion: (motionWatch.item?.wanted ?? true) && !asleep && !frozen
+    readonly property bool motion: (motionWatch.item?.wanted ?? true) && !asleep && (!frozen || asked)
     // ---- rest: still while a maximised window covers this screen, half the frames on battery ----
     property bool resting: false
     property bool asked: false                     // "dessert show": it is played even under a window, to its end
@@ -55,18 +55,21 @@ Item {
     // ---- the place: written in the settings, found by "dessert locate", or a town looked up by name ----
     property var found: null
     property var town: null
+    property bool lost: false                      // the town has been asked for, and nobody has answered yet
+    onLostChanged: if (!lost) move.restart()
     readonly property string place: cfg.place
     readonly property var spotOnEarth: Conf.coords(place) || (place !== "auto" && town) || found || [wall.configuration.Latitude ?? 41.9, wall.configuration.Longitude ?? 12.5]
     readonly property real lat: spotOnEarth[0]
     readonly property real lon: spotOnEarth[1]
-    onPlaceChanged: findTown()
+    onPlaceChanged: { town = null; findTown() }
     function findTown() {
-        town = null; if (place === "auto" || place === "" || Conf.coords(place)) return
+        lost = place !== "auto" && place !== "" && !Conf.coords(place); if (!lost) return
         const xhr = new XMLHttpRequest(), name = place
         xhr.onreadystatechange = function () {
-            if (xhr.readyState !== XMLHttpRequest.DONE || name !== root.place) return
+            if (xhr.readyState !== XMLHttpRequest.DONE || name !== root.place || xhr.status !== 200) return
             try { const r = JSON.parse(xhr.responseText).results[0]; root.town = [r.latitude, r.longitude]; console.warn("dessert: place", r.name, r.country, r.timezone) }
-            catch (e) { console.warn("dessert: no such place, or offline:", name) }
+            catch (e) { console.warn("dessert: no such place:", name) }
+            root.lost = false
         }
         xhr.open("GET", "https://geocoding-api.open-meteo.com/v1/search?count=1&name=" + encodeURIComponent(name)); xhr.send()
     }
@@ -92,12 +95,13 @@ Item {
     function fetchWeather() {
         if (weatherOverride !== "") {
             const v = weatherOverride.split(",").map(Number)
-            applyWeather(v[0] || 0, v[1] || 0, v[2] || 270, v[3] > 0)
+            applyWeather(v[0] || 0, v[1] || 0, isNaN(v[2]) ? 270 : v[2], v[3] > 0)
             return
         }
+        if (lost && !town) return      // not the weather of somewhere else
         const xhr = new XMLHttpRequest(), here = spotOnEarth
         xhr.onreadystatechange = function () {
-            if (xhr.readyState !== XMLHttpRequest.DONE || xhr.status !== 200 || here !== spotOnEarth && String(here) !== String(spotOnEarth)) return      // moved in the meantime
+            if (xhr.readyState !== XMLHttpRequest.DONE || xhr.status !== 200 || lost && !town || here !== spotOnEarth && String(here) !== String(spotOnEarth)) return      // moved in the meantime
             try {
                 const all = JSON.parse(xhr.responseText), c = all.current
                 const code = c.weather_code
@@ -153,6 +157,8 @@ Item {
         interval: 30 * 60000; running: true; repeat: true; triggeredOnStart: true
         onTriggered: root.fetchWeather()
     }
+    // no network yet, as right after the login: try again soon
+    Timer { interval: 60000; running: root.lost || !root.weatherKnown && root.weatherOverride === ""; repeat: true; onTriggered: if (root.lost) root.findTown(); else root.fetchWeather() }
 
     property date now: new Date()
     readonly property var sunPos: Sky.sun(root.when(), lat, lon)

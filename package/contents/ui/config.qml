@@ -12,13 +12,13 @@ Kirigami.FormLayout {
     QQC2.TextField {
         Kirigami.FormData.label: "Latitude:"
         text: page.cfg_Latitude.toString()
-        validator: DoubleValidator { bottom: -90; top: 90 }
+        validator: DoubleValidator { locale: "C"; bottom: -90; top: 90 }
         onEditingFinished: page.cfg_Latitude = parseFloat(text)
     }
     QQC2.TextField {
         Kirigami.FormData.label: "Longitude:"
         text: page.cfg_Longitude.toString()
-        validator: DoubleValidator { bottom: -180; top: 180 }
+        validator: DoubleValidator { locale: "C"; bottom: -180; top: 180 }
         onEditingFinished: page.cfg_Longitude = parseFloat(text)
     }
     RowLayout {
