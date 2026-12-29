@@ -2,7 +2,7 @@ import QtQuick
 
 ShaderEffect {
     id: saltation
-    anchors.fill: frontDune
+    y: frontDune.y; width: frontDune.width; height: frontDune.height
     visible: root.windy && power > 0.01
     property var src: frontDune
     property real t: root.clock

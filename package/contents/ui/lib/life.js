@@ -19,9 +19,11 @@ function paintTracks(ctx, o) {
 }
 
 // flattest place for the camp between x0 and x1
-function campSpot(ground, x0, x1, k) {
+// wet: where the water is, or null; off: how far from it at least
+function campSpot(ground, x0, x1, k, wet, off) {
     let best = x0, cost = 1e9
     for (let x = x0; x <= x1; x += 8) {
+        if (wet !== null && Math.abs(x - wet) < off) continue
         let lo = 1e9, hi = -1e9
         for (let u = -250; u <= 310; u += 40) { const y = ground(x + u * k); lo = Math.min(lo, y); hi = Math.max(hi, y) }
         if (hi - lo < cost) { cost = hi - lo; best = x }

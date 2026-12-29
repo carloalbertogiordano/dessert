@@ -62,6 +62,40 @@
 <tr>
 <td width="50%" valign="top"><img src="stardust_crusaders.webp" alt="Stardust crusaders"><br><b>Stardust crusaders</b><br>Five friends and a bad-tempered little dog, on foot to Cairo. When they stop, they strike a pose.</td>
 </tr>
+<tr>
+<td width="50%" valign="top"><img src="coconut_knights.webp" alt="Knights without horses"><br><b>Knights without horses</b><br>The page makes the hooves with two halves of a coconut. Do not mind the rabbit.</td>
+<td width="50%" valign="top"><img src="road_warriors.webp" alt="Road warriors"><br><b>Road warriors</b><br>Late for the end of the world. Somebody brought a guitar.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="tourists.webp" alt="The guided tour"><br><b>The guided tour</b><br>Follow the umbrella. Ten minutes for the desert, then the shops.</td>
+<td width="50%" valign="top"><img src="tortoises.webp" alt="Tortoises"><br><b>Tortoises</b><br>They set out before all the others. They are still early.</td>
+</tr>
+</table>
+
+## Each in its own landscape
+
+These pass only where they belong: see [Landscapes](scenes.md#landscapes).
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="block_haulers.webp" alt="The last stone"><br><b>The last stone</b><br>Six men, a sledge and a block, four and a half thousand years late.</td>
+<td width="50%" valign="top"><img src="crocodile_keeper.webp" alt="The crocodile's walk"><br><b>The crocodile's walk</b><br>It is sacred, it has a golden collar, and it wants its fish. The boy keeps his distance.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="last_journey.webp" alt="The last journey"><br><b>The last journey</b><br>Jackal in front, tears for hire behind.</td>
+<td width="50%" valign="top"><img src="sacred_barque.webp" alt="The sacred barque"><br><b>The sacred barque</b><br>The god goes out for some air, on the shoulders of his priests.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="gate_team.webp" alt="Four from very far"><br><b>Four from very far</b><br>With a machine that goes first. One of them reads the walls, one of them does not smile.</td>
+<td width="50%" valign="top"><img src="treasure_hunters.webp" alt="They should not have read it"><br><b>They should not have read it</b><br>A book, two pistols, a brother in a linen suit. Somebody would like the book back.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="grail_riders.webp" alt="The last ride"><br><b>The last ride</b><br>Out of the canyon at a gallop, four of them and a hat, into the sunset.</td>
+<td width="50%" valign="top"><img src="scrap_traders.webp" alt="Scrap traders"><br><b>Scrap traders</b><br>Small, hooded, and everything is for sale: above all what was yours this morning.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="pirates.webp" alt="Pirates without a sea"><br><b>Pirates without a sea</b><br>The captain says the water is just beyond that dune.</td>
+</tr>
 </table>
 
 Filmed from the wallpaper itself with [`tools/film.py`](../../tools/film.py). [Back to Dessert](../../README.md)

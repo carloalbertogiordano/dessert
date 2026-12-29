@@ -5,7 +5,7 @@
 //
 // makeDunes(W, H)                            -> field (deterministic for a given size)
 // paintDunes(ctx, W, H, field, o, from, to)  paints layers [from, to)
-//   o = {elev, sunX, moonX, moonK 0..1, horizon [r,g,b]}, or {map: true} for the flat codes read by living.frag
+//   o = {elev, sunX, moonX, moonK 0..1, horizon [r,g,b], bloom 0..1}, or {map: true} for the flat codes read by living.frag
 
 // sun elevation -> sand in light, sand in shade (sky-coloured), rim light
 const DUNE_KEYS = [
@@ -62,10 +62,10 @@ function duneProfile(d, v) {
 // A chain of dunes for one depth layer. Each dune keeps a slot of its own, so it always has room for a whole
 // outline: the chain advances, dunes grow and shrink inside their slots, slot borders wander a little.
 // m = sand moved so far (signed, 1 = a day of 20 km/h wind), age = the same without sign
-function chainLayer(W, H, i, m, age) {
+function chainLayer(W, H, i, m, age, river) {
     let seed = 211 + i * 977
     const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
-    const base = H * [0.6, 0.618, 0.648, 0.70][i], Hmax = H * [0.05, 0.07, 0.09, 0.12][i], travel = m * Hmax * 0.36
+    const base = H * ([0.6, 0.618, 0.648, 0.70][i] + (river ? [0, 0, 0.058, 0.055][i] : 0)), Hmax = H * [0.05, 0.07, 0.09, 0.12][i] * (river ? [1, 0.8, 0.3, 0.5][i] : 1), travel = m * Hmax * 0.36
     // the ground between the dunes swells gently and travels with them
     const floor = xx => base + Hmax * (0.05 - 0.2 * (1 + duneNoise((xx - travel) / (W * 0.13) + i * 9.3, i)) * 0.9 - 0.05 * duneNoise((xx - travel) / (W * 0.045), i + 20))
     const all = []
@@ -101,14 +101,13 @@ function chainLayer(W, H, i, m, age) {
     for (const d of dunes) {
         // the part of the outline no other dune hides; a buried brink is not drawn
         const own = xx => duneProfile(d, xx - d.left) >= top(Math.max(0, Math.min(W, xx))) - 1.5
-        const b = Math.max(0, Math.min(W, d.brinkX))
         if (d.brinkX > 0 && d.brinkX < W && !own(d.brinkX)) continue
         d.x0 = d.brinkX; d.x1 = d.brinkX
         while (d.x0 > d.left && (d.x0 > W || d.x0 < 0 || own(d.x0))) d.x0 -= 3
         while (d.x1 < d.left + d.len && (d.x1 < 0 || d.x1 > W || own(d.x1))) d.x1 += 3
         seen.push(d)
     }
-    return { i: i, t: SCALE[i], base: base, dunes: seen, ys: ys, step: step, crestAt: crest }
+    return { i: i, t: SCALE[i], base: base, dunes: seen, ys: ys, step: step, crestAt: crest, travel: travel }
 }
 
 // The dominant foreground dune: summit on a third, sinuous knife-edge ridge running down towards the viewer
@@ -141,13 +140,61 @@ function frontLayer(W, H, age) {
 }
 
 // m, age: sand moved by the wind so far (see chainLayer); 0, 0 is the original field
-function makeDunes(W, H, m, age) {
+// river: the nearer chains low and further down, with room for the water behind them (lib/lands.js)
+function makeDunes(W, H, m, age, river) {
     m = m || 0; age = age || 0
     // not laid out yet: nothing to draw (and no endless loop on a zero width)
     if (!(W > 1 && H > 1)) return { layers: [], far: { crestAt: () => H } }
-    const layers = [0, 1, 2, 3].map(i => chainLayer(W, H, i, m, age))
+    const layers = [0, 1, 2, 3].map(i => chainLayer(W, H, i, m, age, river))
     layers.push(frontLayer(W, H, age))
     return { layers: layers, far: layers[0] }
+}
+
+// ---- the desert in flower ----
+// how much of it, 0-1, so many days after the rain: buds after five, a week in full bloom, over in three
+function bloomLife(day) { const s = (a, b) => { const x = Math.max(0, Math.min(1, (day - a) / (b - a))); return x * x * (3 - 2 * x) }; return s(4.5, 9) * (1 - s(15, 21)) }
+const PETALS = [[206, 74, 132], [238, 196, 84], [246, 234, 218], [150, 96, 178]], LEAF = [112, 118, 66]
+// flowers on layer L: low tufts in drifts, each mostly of one colour, with bare sand between; far away only a breath of colour. None on the slip faces, where the sand never rests. They travel with the dunes
+function paintBloom(ctx, W, H, L, o, st, litC, shadeC) {
+    const t = L.t, front = !!L.front, s = H / 1080 * (0.35 + 0.95 * t), m = L.travel || 0, haze = AERIAL[L.i], h = (n, k) => { const x = Math.sin(n * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x) }
+    const slips = front ? [] : L.dunes.map(d => { const P = slipOutline(L, d), X = P.map(q => q[0]); P.lo = Math.min(...X); P.hi = Math.max(...X); return P }), rx = front ? L.ridge : null
+    const bare = (x, y) => slips.some(P => x > P.lo && x < P.hi && within(P, x, y))
+    const drift = (x, r) => duneNoise((x - m) / (H * 0.2 * (0.4 + t)), L.i * 7 + 200) + 0.4 * duneNoise((x - m) / (H * 0.06 * (0.4 + t)) + r * 0.23, L.i * 7 + 201) - 0.16
+    const hueAt = x => Math.floor(2 + 1.99 * duneNoise((x - m) / (H * 0.4), L.i + 210)) % 4, sun = Math.max(0, Math.min(1, (st.byDay ? (o.elev + 5) / 14 : 0) + 0.12))
+    const tone = (c, dark) => duneMix(duneMix(duneMix(litC, shadeC, dark), c, (0.8 - 0.45 * dark) * (0.25 + 0.75 * sun)), o.horizon, haze * 0.8)
+    const rows = front ? 9 : 5, depth = v => (front ? 0.02 + 0.33 * Math.pow(v, 1.4) : (0.01 + 0.07 * v) * (0.4 + t)) * H
+    const each = (gap0, salt, draw) => {
+        for (let r = 0; r < rows; r++) {
+            const grow = 1 + (front ? 1.2 : 0.4) * r / rows, gap = gap0 * s * grow
+            for (let n = Math.floor((-m - gap) / gap), e = Math.ceil((W - m + gap) / gap); n <= e; n++) {
+                const id = n + r * 5003 + L.i * 70001 + salt, x = (n + h(id, 1)) * gap + m, y = L.crestAt(Math.max(0, Math.min(W, x))) + depth((r + h(id, 3)) / rows), k = drift(x, r) * o.bloom
+                if (k > 0 && y < H + 20 * s) draw(id, x, y, k, s * grow)
+            }
+        }
+    }
+    // the breath of colour: flat veils, that melt into the sand
+    ctx.save(); ctx.beginPath(); ctx.moveTo(0, H); tracePolyDir(ctx, L, 0, W); ctx.lineTo(W, H); ctx.closePath(); ctx.clip()
+    each(30, 0, (id, x, y, k, z) => {
+        const a = (26 + 26 * h(id, 5)) * z, b = a * 0.17; if (bare(x, y) || bare(x + a, y) || bare(x - a, y)) return
+        const c = tone(duneMix(LEAF, PETALS[hueAt(x)], front ? 0.3 : 0.55), 0.15), g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, duneRgba(c, Math.min(0.34, k * 0.8))); g.addColorStop(1, duneRgba(c, 0))
+        ctx.save(); ctx.translate(x, y); ctx.scale(a, b); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 6.2832); ctx.fill(); ctx.restore()
+    })
+    ctx.restore()
+    if (L.i < 2) return
+    // the tufts: a few blades, and small heads on some of them
+    const blades = {}, heads = {}, into = (box, c, what) => { const k = duneRgba(c); (box[k] = box[k] || []).push(what) }
+    each(front ? 30 : 17, 900001, (id, x, y, k, z) => {
+        if (h(id, 2) > k * 2.2 || bare(x, y)) return
+        let dark = 0.12; if (rx) { let j = 0; while (j < rx.length - 1 && rx[j][1] < y) j++; const right = x > rx[j][0]; dark = right === (st.lightX < L.summit[0]) ? 0.62 : 0.1; if (x > L.horn.x0) dark = 0.35 }
+        const u = z * (front ? 1.5 : 1.25) * (0.7 + 0.6 * h(id, 6)), n = 3 + Math.floor(3 * h(id, 7)), hue = PETALS[h(id, 4) < 0.9 ? hueAt(x) : Math.floor(h(id, 5) * 4)]
+        for (let i = 0; i < n; i++) {
+            const lean = (i - (n - 1) / 2) / n * 9 + 3 * (h(id, 10 + i) - 0.5), up = 3.5 + 4 * h(id, 20 + i), X = x + lean * u, Y = y - up * u
+            into(blades, tone(LEAF, dark), [x + lean * 0.25 * u, y, X, Y, u]); if (h(id, 30 + i) < 0.7) into(heads, tone(hue, dark), [X, Y, u * (0.85 + 0.45 * h(id, 40 + i)) * (0.4 + 0.6 * o.bloom)])
+        }
+    })
+    ctx.lineCap = "round"; ctx.lineWidth = Math.max(0.8, s * (front ? 1.3 : 0.9))
+    for (const k in blades) { ctx.strokeStyle = k; ctx.beginPath(); for (const [a, b, c, d] of blades[k]) { ctx.moveTo(a, b); ctx.quadraticCurveTo(a + (c - a) * 0.2, (b + d) / 2, c, d) } ctx.stroke() }
+    for (const k in heads) { ctx.fillStyle = k; ctx.beginPath(); for (const [x, y, r] of heads[k]) { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 6.2832) } ctx.fill() }
 }
 
 function lightState(o) {
@@ -186,7 +233,8 @@ function poolPlane(since) { const q = Math.sin(Math.floor(since / 1000) * 12.989
 function pickPlane(r, odds) { let x = r * odds.reduce((a, b) => a + b, 0); for (let i = 0; i < odds.length; i++) if ((x -= odds[i]) < 0) return i; return 1 }
 // the sand where they walk, lit and in the shade
 function crestSand(o, layer) { const haze = AERIAL[layer]; const st = lightState(o), lit = duneMix(st.lit, o.horizon, haze), shade = duneMix(duneMix(st.lit, st.shade, st.k * (1 - 0.6 * haze)), o.horizon, haze); return [duneMix(lit, shade, 0.22), duneMix(lit, shade, 0.62)] }
-function paintDunes(ctx, W, H, field, o, from, to) {
+// after(i): what stands beyond the next chain (lib/lands.js)
+function paintDunes(ctx, W, H, field, o, from, to, after) {
     const st = o.map ? { lightX: -1e6, rimK: 0, k: 1, map: true } : lightState(o), s = H / 1080
     for (let li = from; li < to && li < field.layers.length; li++) {
         const L = field.layers[li]
@@ -199,7 +247,7 @@ function paintDunes(ctx, W, H, field, o, from, to) {
         g.addColorStop(0, duneRgba(litC)); g.addColorStop(1, duneRgba(o.map ? litC : duneMix(litC, shadeC, 0.35)))
         ctx.fillStyle = g
         ctx.beginPath(); ctx.moveTo(0, H); tracePolyDir(ctx, L, 0, W); ctx.lineTo(W, H); ctx.closePath(); ctx.fill()
-        if (L.front) { paintFront(ctx, W, H, L, st, litC, shadeC, s, o); continue }
+        if (L.front) { paintFront(ctx, W, H, L, st, litC, shadeC, s, o); if (o.bloom > 0 && !o.map) paintBloom(ctx, W, H, L, o, st, litC, shadeC); continue }
         // where the sun stands beyond the crests the long backs lie in soft shade; it fades in around the sun, no edge
         if (!o.map) {
             const sg = ctx.createLinearGradient(st.lightX - W * 0.12, 0, st.lightX + W * 0.12, 0), back = duneMix(litC, shadeC, 0.6)
@@ -208,6 +256,8 @@ function paintDunes(ctx, W, H, field, o, from, to) {
             ctx.beginPath(); ctx.moveTo(0, H); tracePolyDir(ctx, L, 0, W); ctx.lineTo(W, H); ctx.closePath(); ctx.fill()
         }
         for (const d of L.dunes) paintSlip(ctx, W, H, L, d, st, litC, shadeC, s)
+        if (o.bloom > 0 && !o.map) paintBloom(ctx, W, H, L, o, st, litC, shadeC)
+        if (after) after(li)
     }
 }
 
@@ -226,6 +276,8 @@ function slipOutline(L, d) {
 function within(P, x, y) { let odd = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i][1] > y !== P[j][1] > y && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) odd = !odd; return odd }
 // Where can water lie? On one face of one dune, with sand behind it all the way: never across an edge or against the sky.
 // plane = whose crest it lies under (planes()); the front dune has no hollow. k = px per unit there; near = where it was before (it stays there while the dunes let it), or null. Returns {x, y of the far shore, r in units}
+// what is built keeps off the water: at, or the nearest place toward the middle of the screen at least r away from the pool. pool: where it is, or null
+function dryPlace(at, pool, r, W) { return pool === null || Math.abs(at - pool) >= r ? at : pool > W / 2 ? pool - r : pool + r }
 function findBasin(W, field, k, near, plane) {
     const own = plane === undefined || plane === 1 ? -1 : PLANES[plane].layer; if (own > 3) return null
     const slips = field.layers.slice(0, 4).map(L => L.dunes.map(d => { const P = slipOutline(L, d), X = P.map(q => q[0]); P.lo = Math.min(...X); P.hi = Math.max(...X); return P }))
@@ -313,7 +365,7 @@ function frontFace(ctx, W, H, L, shadedSide) {
 function paintFront(ctx, W, H, L, st, litC, shadeC, s, o) {
     const [sx, sy] = L.summit
     const leftLit = st.lightX < sx
-    const darkSide = leftLit ? "right" : "left", litSide = leftLit ? "left" : "right"
+    const darkSide = leftLit ? "right" : "left"
     ctx.fillStyle = duneRgba(shadeC); frontFace(ctx, W, H, L, darkSide); ctx.fill()
     if (st.map) { paintDune(ctx, W, H, L, L.horn, st, litC, shadeC, s); return }
     // bounce light: the shaded face lightens a little towards its foot

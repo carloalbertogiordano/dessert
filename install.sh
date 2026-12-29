@@ -7,7 +7,7 @@ DATA="${XDG_DATA_HOME:-$HOME/.local/share}/plasma/wallpapers"
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}"
 UNITS="$CONF/systemd/user"
 
-WALLPAPER=1 THEME= UNINSTALL=
+WALLPAPER=1 THEME="" UNINSTALL=""
 for a; do case "$a" in
     --no-wallpaper) WALLPAPER= ;;
     --theme) THEME=1 ;;
@@ -29,7 +29,7 @@ command -v plasmashell >/dev/null && command -v kwriteconfig6 >/dev/null || { ec
 
 # a new copy next to the old one, then swap: a failed copy never leaves half a wallpaper
 mkdir -p "$DATA" "$HOME/.local/bin" "$UNITS" "$CONF/dessert"
-rm -rf "$DATA/.$ID.new"; cp -r package "$DATA/.$ID.new"
+rm -rf "$DATA/.$ID.new"; cp -R package "$DATA/.$ID.new"
 # Plasma keeps scripts and shaders it has already read: folders named after this version make it read the new ones
 V=$(find package/contents/ui -type f -exec cksum {} + | sort | cksum | cut -d' ' -f1)
 U="$DATA/.$ID.new/contents/ui"
@@ -43,6 +43,7 @@ install -m 644 systemd/dessert-locate.service systemd/dessert-locate.timer "$UNI
 [ -e "$CONF/dessert/config.yaml" ] || cp config.example.yaml "$CONF/dessert/config.yaml"
 systemctl --user daemon-reload && systemctl --user enable --now dessert-locate.timer || echo "No systemd: run 'dessert locate' yourself, or set 'place' in the settings."
 
-if [ "$WALLPAPER" ]; then "$HOME/.local/bin/dessert" set-wallpaper; "$HOME/.local/bin/dessert" reload; fi
+forget() { dbus-send --session --dest=org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript string:dessert 2>/dev/null || true; }      # KWin keeps the script of the version before
+if [ "$WALLPAPER" ]; then "$HOME/.local/bin/dessert" set-wallpaper; forget; "$HOME/.local/bin/dessert" reload; fi
 if [ "$THEME" ]; then theme/install.sh; fi
 echo "Dessert is ready. Settings: $CONF/dessert/config.yaml"

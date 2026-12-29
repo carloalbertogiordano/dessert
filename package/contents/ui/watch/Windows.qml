@@ -10,12 +10,19 @@ Item {
     property int n: 0
     property string through: ""                    // apps one can see through: "konsole, kitty"
     readonly property var clear: through.toLowerCase().split(/[\s,]+/).filter(s => s !== "")
-    TaskManager.VirtualDesktopInfo { id: desks }
+    // since Plasma 6.7 or so each screen may be on a desktop of its own
+    property var here: desks.currentDesktop
+    readonly property int desktop: Math.max(0, desks.desktopIds.findIndex(d => String(d) === String(here)))      // from 0
+    readonly property int count: desks.numberOfDesktops
+    function look() { here = (desks.currentDesktopByScreenName ? desks.currentDesktopByScreenName(root.Screen.name) : undefined) || desks.currentDesktop }
+    TaskManager.VirtualDesktopInfo { id: desks; onCurrentDesktopChanged: root.look() }
+    Connections { target: desks; ignoreUnknownSignals: true; function onCurrentDesktopForScreenChanged() { root.look() } }
+    Component.onCompleted: look()
     TaskManager.ActivityInfo { id: acts }
     TaskManager.TasksModel {
         id: tasks
         groupMode: TaskManager.TasksModel.GroupDisabled
-        filterByVirtualDesktop: true; virtualDesktop: desks.currentDesktop
+        filterByVirtualDesktop: true; virtualDesktop: root.here
         filterByActivity: true; activity: acts.currentActivity
         filterByScreen: true; screenGeometry: Qt.rect(root.Screen.virtualX, root.Screen.virtualY, root.Screen.width, root.Screen.height)
         filterMinimized: true

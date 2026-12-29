@@ -53,7 +53,7 @@ An oasis lies on one of the first three, a different one each time (`poolPlane`)
 - One light, the same for all: `lit` paints the whole figure in the colour of the sun and then again a hair away from it. Do not draw highlights by hand.
 - Shade inside a figure is one darker tone (`lifeMix(…, o.dark, 0.3 to 0.5)`), on the side of the tail. No gradients.
 - At night the same figures are nearly black, and only lamps and fires have colour.
-- **Every group has its own light by night** (`NIGHT` in `lib/caravans.js`), and no two should be mistaken for each other from afar: a kind (`lantern torch candle paper glow globe string beam blink spirit wild`), a colour, and where it hangs. `hook` knows where on a staff, a lance, a saddle or a pack.
+- **Every group has its own light by night** (`NIGHT` in `lib/caravans.js`), and no two should be mistaken for each other from afar: a kind (`lantern torch candle paper glow globe string beam blink spirit wild jack`), a colour, and where it hangs. `hook` knows where on a staff, a lance, a saddle or a pack.
 - Wild animals carry no lamps: `wild` makes their eyes shine and sends a few fireflies along.
 - A light hangs from something: never one in mid-air, but the globes of the deep desert and the spirits of the crusaders. Seen from the front (`paintAhead`) whoever holds it needs the pole too.
 - It is painted on the sheets, so its halo must fit in the cell (`unitSpec`); the tests check that it is not cut.
@@ -80,3 +80,12 @@ An oasis lies on one of the first three, a different one each time (`poolPlane`)
 4. Look at it at noon, at sunset and at night, walking, turning round (`paintAhead` has the front view) and with its neck down if it drinks.
 5. `node tests/test.mjs` checks the accents, the distances and the lights, `python3 tests/render.py` that everything still plays.
 6. Add it to `tools/films.json`, film it with `python3 tools/film.py NAME` and put it in `docs/gallery/caravans.md`.
+
+## A landscape
+
+`lib/lands.js` paints it behind the middle dunes: far things after chain 0, the main one after chain 1, what stands near after chain 3. `SPOTS` says where the main one stands, and what happens there (`lib/doings.js`) goes by the same numbers. A new one wants: its name in `LANDS`, `SCENERY` (`lib/config.js`), `config.example.yaml` and `bin/dessert`; one caravan with `land:`; one thing that happens; a film of each. `node tests/test.mjs` says what is missing.
+
+- Of pale stone, hazier the further away: the caravans in front stay the darkest thing on the screen.
+- By night it has one or two warm lights, not a hundred.
+- What happens has a mood in `HAPPENS` (`lib/notice.js`): awe, joy, fear or calm say what everybody does. In `DOINGS`, `mate` is the caravan it belongs with, `hail` makes it the answer to a caravan that passes that near, `shy` sends it away when one comes that near (`FLEE`: from when, and to what moment).
+- What happens lasts under a minute, or crosses the whole screen; it is painted in a box as small as possible, at every beat.

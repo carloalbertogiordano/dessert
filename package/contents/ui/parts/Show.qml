@@ -2,6 +2,7 @@ import QtQuick
 import "../lib/dunes.js" as Dunes
 import "../lib/caravans.js" as Tales
 import "../lib/config.js" as Conf
+import "../lib/lands.js" as Lands
 
 Item {
     id: show
@@ -53,7 +54,7 @@ Item {
             let lo = 1e9, hi = 0, c = 0
             for (let i = -10; i <= 10; i++) { const X = x + i * 48 * k, y = root.skyline(X, p); lo = Math.min(lo, y); hi = Math.max(hi, y)
                 for (let j = over; j < L.length; j++) { const e = L[j].crestAt(Math.round(X / 2) * 2); if (e < y - 2) c += 40 + (y - e) / k; else if (e > y + 2) c += 3 * Math.max(0, y + 90 * k - e) } }
-            c += (hi - lo) * 6; if (camp.visible) c += Math.max(0, 900 * k - Math.abs(x - camp.spot)); if (oasis.there && chance > 0) c += Math.max(0, 800 * k - Math.abs(x - oasis.spot))
+            c += (hi - lo) * 6; if (camp.visible) c += Math.max(0, 900 * k - Math.abs(x - camp.spot)); if (oasis.there && chance > 0) c += Math.max(0, 800 * k - Math.abs(x - oasis.spot)); if (ruin.visible && ruin.plane === p) c += Math.max(0, 600 * k - Math.abs(x - ruin.spot))
             c *= 1 + chance * Math.random(); if (c < cost) { cost = c; best = x }
         }
         return best
@@ -62,10 +63,10 @@ Item {
     readonly property var rare: Conf.rare()
     function fits(id) {
         if (!Conf.wants(root.cfg, id)) return false
-        const day = root.elev > 4, pool = oasis.there && oasis.life.water > 0.3
+        const day = root.sunHigh > 4 && !(root.sunBite && root.sunBite.cover > 0.5), pool = oasis.there && oasis.life.water > 0.3 && root.land === "desert"
         if (id === "flying_carpet") return root.nightness > 0.6 && moonItem.visible && root.cloud < 0.7
-        if (id === "forty_thieves" || id === "cave_of_wonders") return day || root.elev < -8
-        if (id === "visitors" || id === "impostor") return root.elev < -10 && root.cloud < 0.85
+        if (id === "forty_thieves" || id === "cave_of_wonders") return day || root.sunHigh < -8
+        if (id === "visitors" || id === "impostor") return root.sunHigh < -10 && root.cloud < 0.85
         if (id === "sunbather") return root.elev > 10 && root.cloud < 0.6 && !root.rain
         if (id === "sandstorm") return day && root.wind > 22
         if (id === "mirage" || id === "camel_knows") return shimmer.heat > 0 && root.cloud < 0.25 && (id === "mirage" || pool)
@@ -121,33 +122,43 @@ Item {
     }
     function finish() {
         const c = acts.find(a => (a.prop === "cairn" || a.prop === "bones") && !a.hide)
-        if (c && (c.k === undefined || c.k > 0.5)) root.keep("Relic", [c.prop, ((at + c.x * k) / root.width).toFixed(4), Date.now(), plane].join("|"))
+        if (c && (c.k === undefined || c.k > 0.5)) root.keep("Relic", [c.prop, ((at + c.x * k) / root.width).toFixed(4), Date.now(), plane, root.land].join("|"))
         ev = null; acts = null; cast = []; storm = 0; basin = soft = false; pond = null; opacity = 0
         if (caravan.walking) return      // the scene was asked for while they were crossing: they are still on their way
         caravan.trod = false; caravan.who = null; caravan.wait = 150 + Math.random() * 300; caravan.walked = root.width + caravan.len + 1
     }
     // at night there are no caravans to count: now and then a tale, when one is due
-    Timer { running: root.motion && !root.calm && root.elev < -8; repeat: true; interval: 30000; onTriggered: if (!root.taken && Math.random() < 0.03) { const id = show.choose(); if (show.rare.includes(id)) show.play(id) } }
+    Timer { running: root.motion && !root.calm && root.sunHigh < -8; repeat: true; interval: 30000; onTriggered: if (!root.taken && Math.random() < 0.03) { const id = show.choose(); if (show.rare.includes(id)) show.play(id) } }
     // "forty_thieves", "ambush:near", "caravan:elephants:front" or "oasis:12": seen at once (dessert show)
     readonly property string ask: root.wall.configuration.ShowEvent ?? ""
     onAskChanged: later.restart()
     Timer {
         id: later; interval: 1500; running: true
         onTriggered: {
-            if (show.ask === "" || show.ask[0] === "-") return
+            if (root.twin || show.ask === "" || show.ask[0] === "-") return
             const [a, b, c] = show.ask.split(":"); root.keep("ShowEvent", "-" + Date.now())      // always a new value: one equal to what was loaded is not written, and the scene would play again at the next login
+            if ((a === "oasis" || a === "magi") && b && b !== "off" && root.land !== "desert") root.landTry = "desert"      // nowhere else
             if (a === "oasis") { root.oasisTry = b === undefined || b === "" ? -1 : Number(b); root.oasisPlane = root.oasisTry < 0 ? Dunes.poolPlane(root.oasisSince) : c === undefined ? Math.floor(Math.random() * 3) : Math.max(0, Dunes.planeNamed(c)); return }
             if (a === "magi") { root.magiTry = b === undefined || b === "" ? -1 : Number(b); return }
             if (a === "storks") { if (!storks.flying) storks.start(true); return }
             if (a === "meteor") { meteor.launch(); return }
             if (a === "comet") { comet.asked = b !== "off"; return }
             if (a === "worm") { worm.start(); return }
+            if (a === "eclipse") { if (root.sunHigh < 12) root.pretend(12.5, 52); root.eclipseTry = 0; return }
+            if (a === "storm") { lightning.asked = true; lightning.strike(); return }
+            if (a === "rainbow") { if (root.sunHigh < 4) root.pretend(16.5, 58); rainbow.asked = true; return }
+            if (a === "fireworks") { if (root.nightness < 1) root.pretend(0, 70); fireworks.start(60); return }
+            if (a === "flowers") { root.bloomTry = b === "off" ? -1 : 1; return }
+            if (doings.start(a)) return
+            if (a === "scenery") { root.landTry = Lands.lands().includes(b) ? b : ""; return }
+            if (a === "ruins") { root.ruinTry = b === "off" ? -1 : b === undefined ? (root.ruinTry + 1) % Tales.ruins().length : Math.max(0, Tales.ruins().indexOf(b)); return }
             if (a === "update") { root.asked = true; herald.start(); return }
             if (a === "ship") { ships.start(b); return }
             if (a === "insects") { bugs.start(); bugs.start(); return }
             if (a === "fennec") { fennec.start(b === undefined ? undefined : Math.min(2, Math.max(0, Dunes.planeNamed(b)))); return }
             root.asked = true; if (show.on) show.finish()      // what was asked for takes the place of what is there
-            if (a === "caravan") { const g = Tales.called(b); if (g) caravan.depart(b === "merchants" ? null : g, Math.max(0, c === undefined ? (caravan.wet ? oasis.plane : 1) : Dunes.planeNamed(c))); return }
+            if (a === "caravan") { const g = Tales.called(b); if (b === "halloween" && root.sunHigh > -8) root.pretend(23, 200); if (g?.land && !root.landTry && root.land !== g.land) { root.landTry = g.land; caravan.guest = true }      // where they belong
+                if (g) caravan.depart(b === "merchants" ? null : g, Math.max(0, c === undefined ? (caravan.wet ? oasis.plane : 1) : Dunes.planeNamed(c))); return }
             show.play(a, b === undefined ? 1 : Dunes.planeNamed(b))
         }
     }

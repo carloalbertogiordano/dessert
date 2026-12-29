@@ -25,6 +25,7 @@ Canvas {
             ctx.fillStyle = g; ctx.fillRect(xx - w, yy - w, 2 * w, 2 * w)
         }
     }
+    function leave() { devilRun.stop(); opacity = 0 }
     ParallelAnimation {
         id: devilRun
         NumberAnimation { target: devil; property: "x"; from: devil.x0; to: devil.x0 + devil.drift; duration: devil.life * 1000 }

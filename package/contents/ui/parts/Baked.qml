@@ -12,15 +12,19 @@ Item {
     property real y0: 0
     property real span: 1
     property vector3d crest: Qt.vector3d(1, 1, 1)
+    property bool view: false                      // to be shown, now or later: what is never drawn is never taken
     property alias mipmap: tex.mipmap
     property bool ready: false
     readonly property alias texture: tex
+    property bool shown: false                     // seen as it is, not only by a shader
+    property bool fresh: true                      // the last picture is in the texture
     onKeyChanged: turn.restart()
     onOnChanged: turn.restart()
     onKeepChanged: if (!keep) turn.restart()
     onWidthChanged: turn.restart()
     onHeightChanged: turn.restart()
-    Timer { id: turn; interval: baked.delay; running: true; onTriggered: { if (!baked.on || !baked.paint || baked.width < 2 || baked.height < 2) return; if (easel.item) easel.item.requestPaint(); else easel.active = true } }
+    Timer { id: turn; interval: baked.delay; running: true; onTriggered: { if (root.held) { turn.restart(); return }      // not while the desktops slide
+        if (!baked.on || !baked.paint || baked.width < 2 || baked.height < 2) return; if (easel.item) easel.item.requestPaint(); else easel.active = true; baked.fresh = false } }
     Item {
         id: box
         anchors.fill: parent
@@ -29,7 +33,7 @@ Item {
             active: false
             sourceComponent: Canvas {
                 id: canvas
-                width: baked.width; height: baked.height; visible: baked.through == ""
+                width: baked.width; height: baked.height; visible: baked.through.toString() === ""
                 property bool drawn: false
                 onPaint: { if (!baked.on || !baked.paint) return; const ctx = getContext("2d"); ctx.reset(); baked.paint(ctx); drawn = true }
                 onPainted: if (drawn) { tex.scheduleUpdate(); baked.ready = true }
@@ -50,8 +54,8 @@ Item {
     }
     ShaderEffectSource {
         id: tex
-        sourceItem: box; hideSource: true; visible: false; live: false; smooth: true
+        sourceItem: box; hideSource: true; visible: baked.shown || baked.view && !baked.fresh; opacity: baked.shown ? 1 : 0.01; live: false; smooth: true
         width: baked.width; height: baked.height; textureSize: Qt.size(Math.ceil(baked.width), Math.ceil(baked.height))
-        onScheduledUpdateCompleted: if (baked.ready && !turn.running && !baked.keep) Qt.callLater(() => { easel.active = false })
+        onScheduledUpdateCompleted: { baked.fresh = baked.ready; if (baked.ready && !turn.running && !baked.keep) Qt.callLater(() => { easel.active = false }) }
     }
 }
