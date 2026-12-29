@@ -7,7 +7,7 @@ import "../lib/herald.js" as News
 Item {
     id: herald
     anchors.fill: parent
-    readonly property bool wanted: root.cfg.check_updates
+    readonly property bool wanted: root.cfg.check_updates && !root.twin
     // what this screen remembers: when the server last answered, the version it named, when he last came
     readonly property var memo: { const m = (root.wall.configuration.Update ?? "").split("|"); return { asked: Number(m[0]) || 0, version: m[1] || "", came: Number(m[2]) || 0 } }
     function note(m) { m = Object.assign({}, memo, m); root.keep("Update", [m.asked, m.version, m.came].join("|")) }

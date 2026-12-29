@@ -1,6 +1,6 @@
 .pragma library
 // Bright stars (J2000 right ascension in hours, declination in degrees, visual magnitude)
-// and meteor showers, for the real night sky over the configured location.
+// planets and meteor showers, for the real night sky over the configured location.
 
 const RAD = Math.PI / 180;
 const J2000 = Date.UTC(2000, 0, 1, 12);
@@ -73,6 +73,32 @@ function catalogue() {
     return field;
 }
 
+// ---- planets: mean elements and their change in a century (E. M. Standish, JPL; good for 1800-2050) ----
+// a in AU, e, inclination, mean longitude, longitude of the perihelion, of the node; brightness at 1 AU from Sun and Earth, and how it falls with the phase
+const EARTH = [[1.00000261, 0.01671123, -0.00001531, 100.46457166, 102.93768193, 0], [0.00000562, -0.00004392, -0.01294668, 35999.37244981, 0.32327364, 0]];
+const PLANETS = [
+    ["mercury", "#E8DCC8", [0.38709927, 0.20563593, 7.00497902, 252.2503235, 77.45779628, 48.33076593], [0.00000037, 0.00001906, -0.00594749, 149472.67411175, 0.16047689, -0.12534081], [-0.42, 0.038, -0.000273, 0.000002]],
+    ["venus", "#FFF8E6", [0.72333566, 0.00677672, 3.39467605, 181.9790995, 131.60246718, 76.67984255], [0.0000039, -0.00004107, -0.0007889, 58517.81538729, 0.00268329, -0.27769418], [-4.4, 0.0009, 0.000239, -0.00000065]],
+    ["mars", "#F2A070", [1.52371034, 0.0933941, 1.84969142, -4.55343205, -23.94362959, 49.55953891], [0.00001847, 0.00007882, -0.00813131, 19140.30268499, 0.44441088, -0.29257343], [-1.52, 0.016, 0, 0]],
+    ["jupiter", "#F8E8C8", [5.202887, 0.04838624, 1.30439695, 34.39644051, 14.72847983, 100.47390909], [-0.00011607, -0.00013253, -0.00183714, 3034.74612775, 0.21252668, 0.20469106], [-9.4, 0.005, 0, 0]],
+    ["saturn", "#EED9A4", [9.53667594, 0.05386179, 2.48599187, 49.95424423, 92.59887831, 113.66242448], [-0.0012506, -0.00050991, 0.00193609, 1222.49362201, -0.41897216, -0.28867794], [-9.3, 0.044, 0, 0]]
+];
+function around(el, rate, T) {      // place round the Sun, on the ecliptic of 2000
+    const [a, e, i, L, w, n] = el.map((v, k) => v + rate[k] * T), M = ((L - w) % 360) * RAD; let E = M;
+    for (let k = 0; k < 8; k++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+    const x = a * (Math.cos(E) - e), y = a * Math.sqrt(1 - e * e) * Math.sin(E), p = (w - n) * RAD, N = n * RAD, I = i * RAD, u = x * Math.cos(p) - y * Math.sin(p), v = x * Math.sin(p) + y * Math.cos(p);
+    return [u * Math.cos(N) - v * Math.cos(I) * Math.sin(N), u * Math.sin(N) + v * Math.cos(I) * Math.cos(N), v * Math.sin(I)];
+}
+// [{ name, colour, ra hours, dec degrees, mag }], as the stars above
+function planets(date) {
+    const T = (date.getTime() - J2000) / 86400000 / 36525, H = around(EARTH[0], EARTH[1], T), len = v => Math.hypot(v[0], v[1], v[2]), e = 23.43928 * RAD;
+    return PLANETS.map(([name, colour, el, rate, m]) => {
+        const p = around(el, rate, T), g = p.map((v, i) => v - H[i]), r = len(p), d = len(g), R = len(H), i = Math.acos(Math.max(-1, Math.min(1, (r * r + d * d - R * R) / (2 * r * d)))) / RAD;
+        const y = g[1] * Math.cos(e) - g[2] * Math.sin(e), z = g[1] * Math.sin(e) + g[2] * Math.cos(e);
+        return { name: name, colour: colour, ra: ((Math.atan2(y, g[0]) / RAD / 15) + 24) % 24, dec: Math.asin(z / d) / RAD, mag: 5 * Math.log10(r * d) + m[0] + i * (m[1] + i * (m[2] + i * m[3])) };
+    });
+}
+
 // active shower near its peak: {name, rate 0..1, ra, dec} or null
 function shower(date) {
     let best = null;
@@ -99,4 +125,10 @@ function tail(alt, az, sunAlt, sunAz) {
     const v = (h, a) => [Math.cos(h * RAD) * Math.sin(a * RAD), Math.cos(h * RAD) * Math.cos(a * RAD), Math.sin(h * RAD)], s = v(sunAlt, sunAz), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     const side = [Math.cos(az * RAD), -Math.sin(az * RAD), 0], up = [-Math.sin(alt * RAD) * Math.sin(az * RAD), -Math.sin(alt * RAD) * Math.cos(az * RAD), Math.cos(alt * RAD)];
     return Math.atan2(dot(s, up), -dot(s, side));
+}
+// the same tail for whoever watches it cross the sky: after midnight the sun is ahead of the comet and the true tail would run before it, which looks like flying backwards.
+// Then it is turned over, so that it always streams behind (vx, vy: which way the comet goes on the screen, y down)
+function trail(angle, vx, vy) {
+    const n = Math.hypot(vx, vy); if (!(n > 0)) return angle;
+    const x = Math.cos(angle), y = Math.sin(angle), d = (x * vx + y * vy) / n; return d <= 0 ? angle : Math.atan2(y - 2 * d * vy / n, x - 2 * d * vx / n);
 }

@@ -32,13 +32,16 @@ def shell(script):
 
 
 def names():
-    js = open(SCENE + "/lib/config.js").read()
+    with open(SCENE + "/lib/config.js") as f:
+        js = f.read()
     known = {kind.lower(): re.findall(r'"(\w+)"', re.search(r"const " + kind + r" = \[(.*?)\]", js).group(1)) for kind in ("CARAVANS", "ENCOUNTERS", "RARE")}
     known["caravans"].append("medjay_shield")      # the other look of the medjay
     return known
 
 
 PLANES = ("far", "middle", "near", "front")
+LANDS = ("desert", "pyramids", "nile", "west_bank", "temples", "star_gate", "lost_city", "rose_city", "two_suns", "ship_graveyard")
+DOINGS = ("golden_ship", "gate_shadow", "steamer", "hippos", "restless_tomb", "ring_opens", "sand_face", "scarabs", "knight", "two_machines", "crawler", "crab_ship", "meerkats", "jerboas", "flamingos", "baboons", "bats", "little_prince", "monolith", "blue_box", "sand_lizard", "sphinx_riddle", "river_children", "singing_colossi", "temple_cat", "wrong_number", "jackal_looks", "ibexes", "farm_boy", "ship_horn")      # each in its landscape
 
 
 def show(what=None):
@@ -46,24 +49,29 @@ def show(what=None):
     if not what:
         for kind, table in known.items():
             print(f"{kind}:\n  " + " ".join(table))
-        print("calendar:\n  magi magi:NIGHT (0-13) birthday\nother:\n  oasis:DAY (1-40) oasis:DAY:near storks insects fennec worm update ship ship:KIND (carrier, scout, thopter) meteor comet comet:off\n\nHow far away: dessert show nomads:front (far, middle, near, front; without it, the middle,\nor where the water is. Only caravans come to the front; scenes with water, cave or carpet keep their place)\nmagi and oasis stay until: dessert show magi:off, dessert show oasis:off")
+        print("calendar:\n  magi magi:NIGHT (0-13) birthday fireworks halloween\nlandscapes:\n  " + " ".join("scenery:" + x for x in LANDS) + "\nonly in one landscape:\n  " + " ".join(DOINGS) + "\nother:\n  oasis:DAY (1-40) oasis:DAY:near storks insects fennec worm update ship ship:KIND (carrier, scout, thopter) meteor comet comet:off\n  eclipse storm rainbow flowers ruins ruins:KIND (colossus, temple, arch)\n\nHow far away: dessert show nomads:front (far, middle, near, front; without it, the middle,\nor where the water is. Only caravans come to the front; scenes with water, cave or carpet keep their place)\nmagi and oasis stay until: dessert show magi:off, dessert show oasis:off; the same for flowers, ruins and scenery")
         return
     name, _, n = what.partition(":")
-    if n in PLANES and name in known["caravans"] + ["birthday"] + known["encounters"] + known["rare"]:
-        event = ("caravan:" if name in known["caravans"] + ["birthday"] else "") + what
-    elif n and name not in ("magi", "oasis", "ship") and what != "comet:off" and not (name == "fennec" and n in PLANES[:3]):
-        sys.exit(f"{name}: takes nothing after it" if name in ("storks", "insects", "worm", "meteor", "update") else f"{name}: wants one of " + " ".join(PLANES[:3] if name == "fennec" else PLANES))
+    after = {"scenery": (*LANDS, "off"), "ruins": ("", "colossus", "temple", "arch", "off"), "flowers": ("", "off"), "comet": ("", "off")}      # what may follow these
+    if n in PLANES and name in known["caravans"] + ["birthday", "halloween"] + known["encounters"] + known["rare"]:
+        event = ("caravan:" if name in known["caravans"] + ["birthday", "halloween"] else "") + what
+    elif name in after:
+        if n not in after[name]:
+            sys.exit(f"{name}: wants one of " + " ".join(x for x in after[name] if x))
+        event = what
+    elif n and name not in ("magi", "oasis", "ship") and not (name == "fennec" and n in PLANES[:3]):
+        sys.exit(f"{name}: takes nothing after it" if name in ("storks", "insects", "worm", "meteor", "update", "eclipse", "storm", "rainbow", "fireworks", *DOINGS) else f"{name}: wants one of " + " ".join(PLANES[:3] if name == "fennec" else PLANES))
     elif name in ("magi", "oasis"):
         day, _, plane = n.partition(":")
         if n not in ("", "off") and not (day.isdigit() and (not plane or name == "oasis" and plane in PLANES[:3])):
             sys.exit(name + ": wants a number, or off" + ("; then, if you like, far, middle or near" if name == "oasis" else ""))
         event = name + ("" if n == "off" else ":" + (n or {"magi": "6", "oasis": "12"}[name]))
-    elif name in ("storks", "insects", "fennec", "worm", "ship", "meteor", "comet", "update"):
+    elif name in ("storks", "insects", "fennec", "worm", "ship", "meteor", "update", "eclipse", "storm", "rainbow", "fireworks", *DOINGS):
         if name == "ship" and n not in ("", "carrier", "scout", "thopter"):
             sys.exit("ship: wants carrier, scout or thopter")
         event = what
-    elif name == "birthday":
-        event = "caravan:birthday"
+    elif name in ("birthday", "halloween"):
+        event = "caravan:" + name
     elif name in known["caravans"]:
         event = "caravan:" + name
     elif name in known["encounters"] + known["rare"]:

@@ -72,12 +72,19 @@
 </tr>
 </table>
 
+<table>
+<tr>
+<td width="50%" valign="top"><img src="fireworks.webp" alt="New Year"><br><b>New Year</b><br>From midnight, for a quarter of an hour, fireworks beyond the dunes; the sand takes their colours.</td>
+<td width="50%" valign="top"><img src="halloween.webp" alt="Halloween"><br><b>Halloween</b><br>That night only: a caravan of bones, with pumpkins. One of them has its head under its arm.</td>
+</tr>
+</table>
+
 ## Sky and sand
 
 <table>
 <tr>
 <td width="50%" valign="top"><img src="day.webp" alt="One day"><br><b>One day</b><br>Twenty-four hours in twelve seconds: the real sun, the real moon and the light they throw on the dunes.</td>
-<td width="50%" valign="top"><img src="comet.webp" alt="A comet"><br><b>A comet</b><br>Eight nights every month or two, its tail always away from the sun.</td>
+<td width="50%" valign="top"><img src="comet.webp" alt="A comet"><br><b>A comet</b><br>Eight nights every month or two, its tail streaming behind it.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="worm.webp" alt="The great worm"><br><b>The great worm</b><br>Rare, and always beyond the farthest dunes.</td>
@@ -93,6 +100,111 @@
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="herald.webp" alt="The boy with the sign"><br><b>The boy with the sign</b><br>He runs in when a newer version is out.</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="sun_eclipse.webp" alt="Eclipse of the Sun"><br><b>Eclipse of the Sun</b><br>On the real date, as it is seen from your place. This is Luxor on 2 August 2027: people stop, the stars come out, and then the light is back.</td>
+<td width="50%" valign="top"><img src="planets.webp" alt="The planets"><br><b>The planets</b><br>Venus and Jupiter side by side before dawn, in November 2028.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="storm.webp" alt="A thunderstorm"><br><b>A thunderstorm</b><br>Beyond the farthest dunes, when there really is one.</td>
+<td width="50%" valign="top"><img src="rainbow.webp" alt="A rainbow"><br><b>A rainbow</b><br>After the rain, opposite the Sun.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="flowers.webp" alt="The desert in flower"><br><b>The desert in flower</b><br>Some days after a day of heavy rain, for two weeks.</td>
+<td width="50%" valign="top"><img src="ruins.webp" alt="A colossus"><br><b>A colossus</b><br>The wind uncovers it, and some weeks later covers it again.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="ruins_temple.webp" alt="A temple"><br><b>A temple</b><br>Or this, or an arch.</td>
+</tr>
+</table>
+
+## Landscapes
+
+One for each virtual desktop: `scenery` in the settings.
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="pyramids.webp" alt="Pyramids"><br><b>Pyramids</b><br>With the Sphinx looking the other way.</td>
+<td width="50%" valign="top"><img src="temples.webp" alt="Temples"><br><b>Temples</b><br>Obelisks, painted walls and braziers lit at night.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="nile.webp" alt="The Nile"><br><b>The Nile</b><br>Palms, reeds, feluccas and a village on the far shore.</td>
+<td width="50%" valign="top"><img src="nile_night.webp" alt="The Nile by night"><br><b>The Nile by night</b><br>Lamps on the boats and in the windows.</td>
+</tr>
+</table>
+
+### What happens there, now and then
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="golden_ship.webp" alt="The golden ship"><br><b>The golden ship</b><br>It comes down on the point of a pyramid, as if they were made for each other.</td>
+<td width="50%" valign="top"><img src="gate_shadow.webp" alt="Somebody is at home"><br><b>Somebody is at home</b><br>The door of the temple lights up, and a shadow with pointed ears walks along the wall.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="steamer.webp" alt="The steamer"><br><b>The steamer</b><br>First class on the upper deck, and one passenger fewer than yesterday.</td>
+<td width="50%" valign="top"><img src="hippos.webp" alt="Hippos"><br><b>Hippos</b><br>Two of them, and what a yawn it is.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="restless_tomb.webp" alt="The restless tomb"><br><b>The restless tomb</b><br>Out after three thousand years, and still too bright: back to bed.</td>
+<td width="50%" valign="top"><img src="ring_opens.webp" alt="The ring opens"><br><b>The ring opens</b><br>Seven lamps, a splash of light, and four people come out.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="sand_face.webp" alt="The face in the sand"><br><b>The face in the sand</b><br>He would like his book back.</td>
+<td width="50%" valign="top"><img src="scarabs.webp" alt="Scarabs"><br><b>Scarabs</b><br>Thousands, all after the same brother in a linen suit.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="knight.webp" alt="The last knight"><br><b>The last knight</b><br>He has been guarding it for seven hundred years, and could do with a chat.</td>
+<td width="50%" valign="top"><img src="two_machines.webp" alt="Two machines"><br><b>Two machines</b><br>The tall one is sure the way is the other.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="crawler.webp" alt="The crawler"><br><b>The crawler</b><br>A shop, a workshop and a home, on tracks.</td>
+<td width="50%" valign="top"><img src="crab_ship.webp" alt="The ship of the crabs"><br><b>The ship of the crabs</b><br>Where there is no water one makes do.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="meerkats.webp" alt="Meerkats"><br><b>Meerkats</b><br>Somebody has to keep watch: all of them do.</td>
+<td width="50%" valign="top"><img src="jerboas.webp" alt="Jerboas"><br><b>Jerboas</b><br>By night, by leaps, with a stop to listen.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="flamingos.webp" alt="Flamingos"><br><b>Flamingos</b><br>They land in the shallows, eat upside down and go.</td>
+<td width="50%" valign="top"><img src="baboons.webp" alt="Baboons"><br><b>Baboons</b><br>They greet the sun, as every morning for five thousand years.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="bats.webp" alt="Bats"><br><b>Bats</b><br>Out of the tombs, all at once.</td>
+<td width="50%" valign="top"><img src="little_prince.webp" alt="The little prince"><br><b>The little prince</b><br>With a fox, a scarf and one star that laughs.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="monolith.webp" alt="The monolith"><br><b>The monolith</b><br>Something very old and perfectly straight. Then somebody throws a bone.</td>
+<td width="50%" valign="top"><img src="blue_box.webp" alt="The blue box"><br><b>The blue box</b><br>Wrong planet, wrong century, very long scarf.</td>
+</tr>
+</table>
+
+### When a caravan passes
+
+Every place has something to say to whoever walks by.
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="sand_lizard.webp" alt="The lizard"><br><b>The lizard</b><br>Hot sand: two feet up, two feet down, change.</td>
+<td width="50%" valign="top"><img src="sphinx_riddle.webp" alt="The riddle"><br><b>The riddle</b><br>She has been asking it for a very long time.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="river_children.webp" alt="Children of the river"><br><b>Children of the river</b><br>They run out to see who it is.</td>
+<td width="50%" valign="top"><img src="singing_colossi.webp" alt="The kings that sing"><br><b>The kings that sing</b><br>At dawn, the ancients said. These have lost track of time.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="temple_cat.webp" alt="The temple cat"><br><b>The temple cat</b><br>It was sacred once, and has not forgotten.</td>
+<td width="50%" valign="top"><img src="wrong_number.webp" alt="Wrong number"><br><b>Wrong number</b><br>Four lamps out of seven, and nobody there.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="jackal_looks.webp" alt="The jackal looks"><br><b>The jackal looks</b><br>It only looks.</td>
+<td width="50%" valign="top"><img src="ibexes.webp" alt="Ibexes"><br><b>Ibexes</b><br>They go where there is no path at all.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="farm_boy.webp" alt="The farm boy"><br><b>The farm boy</b><br>Nothing ever happens here.</td>
+<td width="50%" valign="top"><img src="ship_horn.webp" alt="The horn of the wreck"><br><b>The horn of the wreck</b><br>The gulls had got used to the quiet.</td>
 </tr>
 </table>
 

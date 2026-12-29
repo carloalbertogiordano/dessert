@@ -6,11 +6,11 @@ A living desert for KDE Plasma 6. The sun, the moon and the stars are where they
 
 ![Evening](docs/evening.jpg)
 
-**[Caravans](#caravans) · [Encounters](#encounters) · [Rare scenes](#rare-scenes) · [Calendar](#calendar) · [Sky and sand](#sky-and-sand) · [Install](#install) · [Settings](#settings) · [Resource use](#resource-use) · [Privacy](#privacy)**
+**[Caravans](#caravans) · [Encounters](#encounters) · [Rare scenes](#rare-scenes) · [Calendar](#calendar) · [Sky and sand](#sky-and-sand) · [Landscapes](#landscapes) · [Install](#install) · [Settings](#settings) · [Resource use](#resource-use) · [Privacy](#privacy)**
 
 ## Caravans
 
-One crosses the desert every five to twelve minutes, on foot, without hurry: far away in the haze, along the middle dunes, nearer, or, now and then, right over the great dune in front. There are 28 kinds, some much rarer than others. How many travel together changes every time: `caravan_size` sets the measure, and on battery they are fewer.
+One crosses the desert every five to twelve minutes, on foot, without hurry: far away in the haze, along the middle dunes, nearer, or, now and then, right over the great dune in front. There are 41 kinds, nine of them only in one landscape, some much rarer than others. How many travel together changes every time: `caravan_size` sets the measure, and on battery they are fewer.
 
 ![A wedding on the great dune](docs/front.jpg)
 
@@ -27,13 +27,13 @@ One crosses the desert every five to twelve minutes, on foot, without hurry: far
 </tr>
 </table>
 
-**[All 28 caravans, moving](docs/gallery/caravans.md)**
+**[All 41 caravans, moving](docs/gallery/caravans.md)**
 
 ### By night
 
 ![The royal procession by night](docs/night.jpg)
 
-By night they rest around the fire. With `caravans_at_night: true` in the [settings](#settings) all 28 travel by night too, half as often as by day, each with lights of its own.
+By night they rest around the fire. With `caravans_at_night: true` in the [settings](#settings) all 41 travel by night too, half as often as by day, each with lights of its own.
 
 <table>
 <tr>
@@ -79,13 +79,18 @@ At least three hours apart, and each one stays away for three days after you see
 
 ![The three kings](docs/magi.jpg)
 
-From 24 December to 6 January the three kings cross the desert by night, a little further every evening, towards the hut under the comet.
+From 24 December to 6 January the three kings cross the desert by night (or pass the pyramids, if no desktop has the plain desert), a little further every evening, towards the hut under the comet.
 
 <table>
 <tr>
 <td width="33%" valign="top"><img src="docs/gallery/arrival.webp" alt="6 January"><br><b>6 January</b><br>They kneel in front of the hut.</td>
 <td width="33%" valign="top"><img src="docs/gallery/birthday.webp" alt="Your birthday"><br><b>Your birthday</b><br>A party with music, dancing and a three-tier cake, candles lit. Every other passage, all day.</td>
 <td width="33%" valign="top"><img src="docs/gallery/eclipse.webp" alt="Eclipse of the Moon"><br><b>Eclipse of the Moon</b><br>The shadow of the Earth, on the real date and at the real time.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/fireworks.webp" alt="New Year"><br><b>New Year</b><br>From midnight, for a quarter of an hour, fireworks beyond the dunes; the sand takes their colours.</td>
+<td width="33%" valign="top"><img src="docs/gallery/halloween.webp" alt="Halloween"><br><b>Halloween</b><br>That night only: a caravan of bones, with pumpkins. One of them has its head under its arm.</td>
+<td width="33%" valign="top"><img src="docs/gallery/sun_eclipse.webp" alt="Eclipse of the Sun"><br><b>Eclipse of the Sun</b><br>On the real date, as it is seen from your place. This is Luxor on 2 August 2027: people stop, the stars come out, and then the light is back.</td>
 </tr>
 </table>
 
@@ -99,14 +104,21 @@ From 24 December to 6 January the three kings cross the desert by night, a littl
 <td width="33%" valign="top"><img src="docs/gallery/worm.webp" alt="The great worm"><br><b>The great worm</b><br>Rare, and always beyond the farthest dunes.</td>
 <td width="33%" valign="top"><img src="docs/gallery/storks.webp" alt="Storks at the oasis"><br><b>Storks at the oasis</b><br>They come down to drink, and leave when somebody gets there.</td>
 </tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/flowers.webp" alt="The desert in flower"><br><b>The desert in flower</b><br>Some days after a day of heavy rain, for two weeks.</td>
+<td width="33%" valign="top"><img src="docs/gallery/storm.webp" alt="A thunderstorm"><br><b>A thunderstorm</b><br>Beyond the farthest dunes, when there really is one.</td>
+<td width="33%" valign="top"><img src="docs/gallery/ruins.webp" alt="A colossus"><br><b>A colossus</b><br>The wind uncovers it, and some weeks later covers it again.</td>
+</tr>
 </table>
 
 **[The rest of the sky and the sand](docs/gallery/scenes.md#sky-and-sand)**
 
-- **Sun, Moon and stars** are where they are in your sky, with the Moon's real phase. The view looks to where the sun is highest: south in Europe, north in Australia, where the Moon is upside down too. Shooting stars multiply on the nights of the real meteor showers. Every month or two a comet stays for eight nights, its tail always away from the sun.
+- **Sun, Moon, planets and stars** are where they are in your sky, with the Moon's real phase. The view looks to where the sun is highest: south in Europe, north in Australia, where the Moon is upside down too. Shooting stars multiply on the nights of the real meteor showers. Every month or two a comet stays for eight nights, its tail streaming behind it.
 - **Clouds, wind and rain** follow the weather at your place, in its own time zone.
-- **The dunes** move with the real wind, day after day. Strong wind lifts the sand.
-- **An oasis** is born after a day of real heavy rain, and dries up in about 40 days. It may lie far away, along the middle dunes or nearer. While there is water, more caravans come that way, and whoever passes beside it stops to drink.
+- **The dunes** move with the real wind, day after day. Strong wind lifts the sand, and now and then uncovers something old: a stone head, a temple, an arch. Weeks later it is gone again.
+- **Thunderstorms** flash beyond the farthest dunes when there really is one where you are, and after the rain there may be a rainbow opposite the Sun. Some days after a day of heavy rain, the desert is in flower for two weeks.
+- **Eclipses of the Sun**, when they really happen at your place: the shadow comes, the caravans stop, and for a total one the stars come out.
+- **An oasis** is born in the plain desert after a day of real heavy rain, and dries up in about 40 days. It may lie far away, along the middle dunes or nearer. While there is water, more caravans come that way, and whoever passes beside it stops to drink.
 - **Storks, a vulture, dust devils, heat shimmer** and, at night, a camp around the fire.
 - **Small lives.** Beetles, ants, grasshoppers and scorpions on the sand in front, and a fennec by itself. Caravans, birds and small animals each keep their own time, and they notice each other: the fennec runs from people, storks come down to drink at the oasis and leave when a caravan gets there, the medjay's eagle dives on a fennec, grasshoppers jump away, and whoever walks on the great dune sends the sand sliding down.
 - **A great worm**, rare and always beyond the farthest dunes. It listens for the people of the deep desert, however uneven their step; when it comes out the storks leave, the fennec bolts and the sand slides.
@@ -121,6 +133,8 @@ Nobody here is alone. What happens is seen by whoever is near enough, each in th
 | What happens | What they do |
 |---|---|
 | The great worm comes out | People stop, turn, point or shade their eyes, camels toss their heads, elephants raise their trunks. Then everybody hurries away. The people of the deep desert crouch and keep still. |
+| The Sun goes dark | Everybody stops and looks up; the animals are restless until it is back |
+| Lightning, fireworks | They look that way without stopping; the children point |
 | A flyer comes over low | They stop and look up; the children point, the dog barks |
 | Other ships, a vulture | A hand over the eyes, without stopping; the children wave at the ships |
 | A shooting star | Whoever is on the way points at it, and so does somebody by the camp fire |
@@ -130,6 +144,52 @@ Nobody here is alone. What happens is seen by whoever is near enough, each in th
 | A gust of strong wind | People bend and hold their hoods, the animals lower their heads |
 | A dust devil | They stop until they are sure it is going the other way |
 | A scorpion in the way | The beetle drags its ball away backwards, the ants go round |
+| Something happens in a landscape | Each in their own way: a golden ship makes them stop and point, a face in the sand makes them hurry off, the old knight gets a wave. The tourists take a photograph, the tortoises shut the door |
+| A caravan comes too near | Meerkats, baboons and jerboas are gone, flamingos take off, and the mummy goes back to bed |
+| A caravan passes the landmark | The landmark answers: the Sphinx has a riddle, the stone kings sing, the wreck sounds its horn |
+| A caravan on the bank | The sailors wave |
+| A caravan that belongs there | What it came for happens: the ring opens for the four from very far, the crabs carry their ship past the pirates. And the other way round: first the golden ship, then those who drag the last stone |
+
+## Landscapes
+
+Each virtual desktop can have a landscape of its own. There are ten. The sky and the weather are the same everywhere. Each has travellers of its own, who wait for you while you are on another desktop, a caravan that passes nowhere else, and things that happen only there, one every couple of minutes, more or less.
+
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/nile.webp" alt="The Nile"><br><b>The Nile</b><br>Palms, reeds, feluccas and a village on the far shore.</td>
+<td width="33%" valign="top"><img src="docs/gallery/temples.webp" alt="Temples"><br><b>Temples</b><br>Obelisks, painted walls and braziers lit at night.</td>
+<td width="33%" valign="top"><img src="docs/gallery/knight.webp" alt="The last knight"><br><b>The last knight</b><br>He has been guarding it for seven hundred years, and could do with a chat.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/golden_ship.webp" alt="The golden ship"><br><b>The golden ship</b><br>It comes down on the point of a pyramid, as if they were made for each other.</td>
+<td width="33%" valign="top"><img src="docs/gallery/restless_tomb.webp" alt="The restless tomb"><br><b>The restless tomb</b><br>Out after three thousand years, and still too bright: back to bed.</td>
+<td width="33%" valign="top"><img src="docs/gallery/ring_opens.webp" alt="The ring opens"><br><b>The ring opens</b><br>Seven lamps, a splash of light, and four people come out.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/gallery/sand_face.webp" alt="The face in the sand"><br><b>The face in the sand</b><br>He would like his book back.</td>
+<td width="33%" valign="top"><img src="docs/gallery/two_machines.webp" alt="Two machines"><br><b>Two machines</b><br>The tall one is sure the way is the other.</td>
+<td width="33%" valign="top"><img src="docs/gallery/crab_ship.webp" alt="The ship of the crabs"><br><b>The ship of the crabs</b><br>Where there is no water one makes do.</td>
+</tr>
+</table>
+
+**[All of them, moving](docs/gallery/scenes.md#landscapes)**
+
+| | Name | What is there | Who passes only there | What happens |
+|---|---|---|---|---|
+| Desert | `desert` | The dunes, and nothing else |  | Meerkats, jerboas, the little prince, a monolith, a blue box, a lizard with hot feet |
+| Pyramids | `pyramids` | Three of them, with the Sphinx looking the other way | The last stone | A golden ship lands on the point; a monolith; the Sphinx asks |
+| The Nile | `nile` | Palms, reeds, feluccas, a village on the far shore | The crocodile's walk | A steamer, two hippos, flamingos, children on the bank |
+| The other shore | `west_bank` | The mountain of the dead: tombs, a terraced temple, two stone kings | The last journey | A tomb opens, and closes again; bats, flamingos, the steamer; the stone kings sing |
+| Temples | `temples` | Obelisks, painted walls, braziers lit at night | The sacred barque | A shadow with pointed ears, baboons that greet the sun, a black cat |
+| The ring | `star_gate` | Old stones around something older | Four from very far | The ring opens, or tries to; a blue box |
+| The lost city | `lost_city` | Ruined walls, and a jackal that keeps the door | They should not have read it | A face in the sand, scarabs, meerkats; the jackal looks |
+| The rose city | `rose_city` | A palace carved in the rock, candles on its steps | The last ride | An old knight at the door, bats, ibexes on the cliff |
+| Two suns | `two_suns` | White domes, towers that drink from the air, very large bones | Scrap traders | Two machines that argue, a workshop on tracks, jerboas, a farm boy who waves |
+| The ship graveyard | `ship_graveyard` | Where the sea was. The lighthouse is still on duty | Pirates without a sea | A ship carried by crabs; the horn of the wreck |
+
+`scenery` in the settings says which goes where, in order; the default is the order above. Name fewer and they start again, and the same name may be there more than once: `scenery: desert` keeps the plain desert everywhere. `curiosities: false` turns off what happens there.
+
+Plasma keeps one wallpaper for all the desktops of a screen. On Wayland Dessert puts a still picture of its own on each of the others, so that they slide in with their landscape, icons and widgets already there, and the overview shows them all. While the desktops slide Dessert draws nothing, so as not to make them jerk; the one you land on starts to move two or three seconds later, and widgets are up to date from then on. In KWin's grid (Meta+G) every desktop still shows the current background: KWin draws it that way. The pictures take memory, about 70 MB for each desktop on a 2560×1440 screen, most of it of the graphics chip; with the same landscape everywhere there are none. On X11 the landscape changes when you change desktop.
 
 ## Install
 
@@ -179,6 +239,7 @@ Tried on Plasma 6.6, 6.7 and 6.8, in containers. If an update takes away a modul
 
 ```yaml
 birthday: 14/05
+scenery: desert, nile, pyramids # one for each virtual desktop
 caravan_size: normal # small, normal, large
 caravans_at_night: true # off by default: all of them, half as often as by day
 place: auto          # or "Lucca", or "43.84, 10.50"
@@ -197,6 +258,9 @@ dessert show                 # the names
 dessert show forty_thieves
 dessert show nomads:front    # how far away: far, middle, near, front. After dark with their lights on, if caravans_at_night is
 dessert show ship:thopter     # or worm, storks, insects, fennec, update
+dessert show eclipse         # or storm, rainbow, flowers, ruins, fireworks, halloween
+dessert show ring_opens      # what happens in one landscape: it is shown, then goes
+dessert show scenery:nile    # scenery:off goes back to what the settings say
 dessert show magi:6          # the seventh night; magi:off goes back to the real date
 ```
 
@@ -240,7 +304,7 @@ The three kings and your birthday are kept in `slow` and `saver`.
 
 ## Development
 
-`tests/theme.sh` and `tests/theme-gnome.sh` install and remove the themes in an empty home. `tests/gnome.sh 45` tries the GNOME version in containers with the GNOME of that Fedora (43, 44, 45, rawhide), whole and with pieces of the shell missing: run it on every new GNOME. `tests/plasma.sh 45` tries Dessert in containers with the Plasma of that Fedora (43, 44, 45, rawhide), whole and with modules of KDE missing: run it on every new Plasma. `node tests/test.mjs` checks the settings, the calendar, the eclipses, that every animal exists, that no actor ever jumps and a few rules of the drawing. `python3 tests/render.py` (needs PySide6) plays every scene and every caravan off screen, by day and by night, and fails at the first QML warning. `Scene.qml` holds the settings, the weather and the clock, `parts/` what is seen, `lib/` how it is painted. After changing a shader: `qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o X.frag.qsb X.frag`. The cave is sculpted in `tools/cave` (PyTorch) and drawn from `images/cave.png`.
+`tests/theme.sh` and `tests/theme-gnome.sh` install and remove the themes in an empty home. `tests/gnome.sh 45` tries the GNOME version in containers with the GNOME of that Fedora (43, 44, 45, rawhide), whole and with pieces of the shell missing: run it on every new GNOME. `tests/plasma.sh 45` tries Dessert in containers with the Plasma of that Fedora (43, 44, 45, rawhide), whole and with modules of KDE missing: run it on every new Plasma. `python3 tests/jit.py` looks in the bytecode for a line that would make Qt itself crash. `node tests/test.mjs` checks the settings, the calendar, the eclipses, that every animal exists, that no actor ever jumps and a few rules of the drawing. `python3 tests/render.py` (needs PySide6) plays every scene and every caravan off screen, by day and by night, and fails at the first QML warning. `Scene.qml` holds the settings, the weather and the clock, `parts/` what is seen, `lib/` how it is painted. After changing a shader: `qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o X.frag.qsb X.frag`. The cave is sculpted in `tools/cave` (PyTorch) and drawn from `images/cave.png`.
 
 The moving pictures are filmed from the wallpaper itself: `python3 tools/film.py wedding` (needs PySide6 and Pillow) makes `docs/gallery/wedding.webp` again, and what each film shows is in `tools/films.json`.
 

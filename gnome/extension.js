@@ -43,6 +43,7 @@ export default class Dessert extends Extension {
         global.window_manager.connectObject('size-changed', () => this._tell(), 'minimize', () => this._tell(),
             'unminimize', () => this._tell(), 'destroy', () => this._tell(), 'switch-workspace', () => this._tell(), 'map', () => this._place(), this);
         Main.layoutManager.connectObject('monitors-changed', () => this._place(), this);
+        global.workspace_manager.connectObject('notify::n-workspaces', () => this._tell(), this);
         St.Settings.get().connectObject('notify::enable-animations', () => this._tell(), this);
         this._name = Gio.bus_watch_name(Gio.BusType.SESSION, BUS, 0, () => { this._told = null; this._tell(); }, null);
 
@@ -92,6 +93,7 @@ export default class Dessert extends Extension {
         global.display.disconnectObject(this);
         global.window_manager.disconnectObject(this);
         Main.layoutManager.disconnectObject(this);
+        global.workspace_manager.disconnectObject(this);
         St.Settings.get().disconnectObject(this);
         Gio.bus_unwatch_name(this._name);
         for (const id of ['_again', '_telling'])
@@ -182,7 +184,7 @@ export default class Dessert extends Extension {
         effect.queue_repaint();
     }
 
-    // which monitors are covered by a maximised window, and whether animations are wanted
+    // which monitors are covered by a maximised window, whether animations are wanted, and the workspace
     _tell() {
         this._telling ||= GLib.timeout_add(GLib.PRIORITY_LOW, 200, () => {
             this._telling = 0;
@@ -190,9 +192,9 @@ export default class Dessert extends Extension {
             for (const w of now.list_windows())
                 if (!w.minimized && !this._windows.has(w) && (w.is_maximized() || w.fullscreen)) full.add(w.get_monitor());
             const covered = Main.layoutManager.monitors.filter((_m, i) => full.has(i)).map(m => `${m.x},${m.y}`).join(' ');
-            const args = [covered, St.Settings.get().enable_animations];
+            const args = [covered, St.Settings.get().enable_animations, now.index(), global.workspace_manager.n_workspaces];
             if (`${args}` === this._told) return GLib.SOURCE_REMOVE;
-            Gio.DBus.session.call(BUS, '/', BUS, 'Desk', new GLib.Variant('(sb)', args), null, Gio.DBusCallFlags.NO_AUTO_START, -1, null,
+            Gio.DBus.session.call(BUS, '/', BUS, 'Desk', new GLib.Variant('(sbii)', args), null, Gio.DBusCallFlags.NO_AUTO_START, -1, null,
                 (bus, r) => { try { bus.call_finish(r); this._told = `${args}`; } catch { /* not up yet: told again when it appears */ } });
             return GLib.SOURCE_REMOVE;
         });

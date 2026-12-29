@@ -2,8 +2,9 @@
 import fs from "fs"; import assert from "assert"
 const ui = new URL("../package/contents/ui/", import.meta.url)
 const read = f => fs.readFileSync(new URL("lib/" + f, ui), "utf8").replace(".pragma library", "")
-const names = s => [...s.matchAll(/^(?:function|const) (\w+)/gm)].map(m => m[1]).concat([...s.matchAll(/, ([A-Z]+) = /g)].map(m => m[1]))
-const lib = (f, want) => new Function(read(f).replace(/^\.import "(.*)" as (\w+)$/gm, (_, g, as) => `const ${as} = (() => { ${read(g)}; return { ${names(read(g))} } })()`) + `;return {${want}}`)()
+const names = s => s.split("\n").filter(l => /^(function|const) /.test(l)).flatMap(l => [l.match(/^\w+ (\w+)/)[1], ...(l.startsWith("const") ? [...l.matchAll(/, ([A-Z]+) = /g)].map(m => m[1]) : [])])
+const whole = f => read(f).replace(/^\.import "(.*)" as (\w+)$/gm, (_, g, as) => `const ${as} = (() => { ${whole(g)}; return { ${names(read(g))} } })()`)
+const lib = (f, want) => new Function(whole(f) + `;return {${want}}`)()
 const C = lib("config.js", "defaults,crowd,parse,dayMonth,coords,wants,CARAVANS,ENCOUNTERS,RARE"), T = lib("caravans.js", "groups,scenes,oasisStart,magiNight,feast,BEASTS,cast,sheetFrame,merchants,poseOf,begin,run,gone,bounds,swing,LOADS,accents,sized,halt,close,called"), S = lib("sky.js", "eclipse,sun,facing,bearing"), D = lib("dunes.js", "makeDunes,findBasin,poolPlane,planes,planeNamed,pickPlane,strips")
 const example = C.parse(fs.readFileSync(new URL("../config.example.yaml", import.meta.url), "utf8"))
 assert.deepEqual(example.notes, []); assert.deepEqual(example.cfg, C.defaults(), "the example file shows the defaults")
@@ -20,7 +21,7 @@ assert.deepEqual([...C.ENCOUNTERS, ...C.RARE].sort(), T.scenes().map(e => e.id).
 const units = c => c && c.units ? c.units : []
 for (const u of [...T.groups(), T.feast("magi"), T.feast("birthday"), ...T.scenes().flatMap(e => e.start(1600).map(a => a.c))].flatMap(units)) if (u.t === "beast") assert(T.BEASTS[u.kind], "no such animal: " + u.kind)
 // sheets: every member has one, twins share it, a pose is always on the sheet, and no texture is too large for a small graphics chip
-for (const g of [...T.groups(), T.feast("birthday")]) { const c = T.cast(g, 27 * g.speed); assert.equal(c.units.length, g.units.length)
+for (const g of [...T.groups(), T.feast("birthday"), T.feast("halloween")]) { const c = T.cast(g, 27 * g.speed); assert.equal(c.units.length, g.units.length)
     for (const s of c.sheets) { assert(s.frames % s.cols === 0 && s.cols * s.w * 1.56 < 4096, g.id + ": sheet"); for (let x = 0; x < 4000; x += 7.3) { const f = T.sheetFrame(s, 0.4, x, 0.5); assert(f >= 0 && f < s.frames) } } }
 for (let n = 3; n < 7; n++) assert.equal(T.merchants(n).units.filter(u => u.t === "camel").length, n)
 // actors of a scene: few sheets, and gestures are noticed
@@ -93,6 +94,13 @@ assert.deepEqual([0, 0.3, 0.7, 0.95, 0.99999].map(r => D.pickPlane(r, [2.5, 4, 2
 // the oasis: a hollow on each of the three planes, always; the front dune has none; and the planes take turns
 for (const [W, H] of [[2560, 1440], [1920, 1080]]) for (let m = 0; m < 6; m += 1.7) { const f = D.makeDunes(W, H, m, m); for (const p of [0, 1, 2]) { const b = D.findBasin(W, f, H * 0.00036 * D.planes()[p].size, null, p); assert(b && b.r >= 150, "no water on plane " + p) } assert.equal(D.findBasin(W, f, H * 0.00083, null, 3), null) }
 { const n = [0, 0, 0]; for (let i = 0; i < 300; i++) n[D.poolPlane(1797764400000 + i * 55 * 86400000)]++; assert(Math.min(...n) > 60, "planes of the oasis: " + n) }
+// nothing that is built stands in the water: huts, ruins and the camp, wherever the pool may be
+{ const L = lib("life.js", "campSpot,lifeScale"), dry = lib("dunes.js", "dryPlace").dryPlace
+    for (const [W, H] of [[2560, 1440], [1920, 1080], [1366, 768], [3440, 1440]]) { const k = L.lifeScale(H), half = 370 * 1.6 * k * D.planes()[2].size, f = D.makeDunes(W, H, 0, 0), ground = x => Math.min(f.layers[2].crestAt(x), f.layers[3].crestAt(x))
+        for (let pool = W * 0.16; pool < W * 0.86; pool += W * 0.05) {
+            for (const at of [0.15, 0.3, 0.44, 0.58, 0.77, 0.8]) { const r = half + 500 * k, x = dry(W * at, pool, r, W); assert(Math.abs(x - pool) >= r - 1 && x > 0 && x < W, `in the water: ${at} ${pool} ${W}`) }
+            assert(Math.abs(L.campSpot(ground, W * 0.12, W * 0.85, k, pool, half + 340 * k) - pool) >= half + 340 * k, "the camp is in the water") } }
+    assert.equal(dry(100, null, 650, 1920), 100) }
 // more or fewer of them: always the leader and the accents, nobody on top of another, no new sheets
 for (const g of T.groups().concat(T.feast("birthday"))) for (const q of [0.4, 0.65, 1, 1.35, 1.6]) { const c = T.sized(g, q), n = u => u.reduce((a, u) => a + T.accents(u), 0)
     assert.equal(c.units[0], g.units[0]); assert.equal(n(c.units), n(g.units), g.id + " loses its accent"); assert(c.units.every(u => u.gap >= 0 && u.gap < 260)); assert(c.units.length <= 30)
@@ -151,7 +159,7 @@ for (const [W, H] of [[2560, 1440], [1366, 768]]) for (let m = -9; m < 30; m += 
     const ctx = new Proxy({}, { get: (t, m) => m in t ? t[m] : (...a) => { if (a.some(v => typeof v === "number" && isNaN(v))) bad = m; if (m === "save") deep++; if (m === "restore") deep--; if (m === "fillRect" && !deep) halos.push(a); return { addColorStop() {} } }, set: (t, m, v) => { t[m] = v; return true } })
     const o = { k: 0.5, wind: 11, t: 0, loop: 0.3, secs: 2, walked: 200, dir: 1, dark: [40, 22, 16], haze: [60, 48, 60], rim: [150, 140, 170], rimK: 0.3, lightX: 100, sand: [70, 54, 58], crest: [70, 54, 58], glow: 1, dim: 0.62, ground: () => 0 }
     assert.equal(C.defaults().caravans_at_night, false); assert.equal(C.parse("caravans_at_night: true\n").cfg.caravans_at_night, true)
-    for (const g of A.groups().concat(A.called("medjay_shield"), A.feast("birthday"))) for (const q of [0.5, 1, 1.6]) { const c = A.lamps(A.sized(g, q))
+    for (const g of A.groups().concat(A.called("medjay_shield"), A.feast("birthday"), A.feast("halloween"))) for (const q of [0.5, 1, 1.6]) { const c = A.lamps(A.sized(g, q))
         assert(c.units.some(u => u.light || u.e && u.e.lamp), g.id + " walks in the dark"); assert(!g.units.some(u => u.light), "the lamps stay on by day")
         assert.equal(A.cast(c, 1).units.length, c.units.length)
         const K = A.cast(c, 1); c.units.forEach((u, i) => { bad = ""; halos = []; const s = K.sheets[K.units[i].sheet]; assert.deepEqual(s.u.light, u.light); A.paintUnit(ctx, 0, o, u, 0); assert.equal(bad, "", `${g.id}: the light of member ${i} is at no place`)
@@ -168,6 +176,29 @@ l = m.SourceFileLoader("d", sys.argv[1]); d = u.module_from_spec(u.spec_from_loa
     if (fs.existsSync(host)) for (const k of keys) assert(fs.readFileSync(host, "utf8").includes(`"${k}":`), `gnome/host.py forgets ${k}`) }
 // every caravan and scene has its film, and every film is shown
 { const at = p => new URL("../" + p, import.meta.url), films = Object.keys(JSON.parse(fs.readFileSync(at("tools/films.json"), "utf8"))), pages = ["caravans", "night", "scenes"].map(p => fs.readFileSync(at(`docs/gallery/${p}.md`), "utf8")).join()
-    for (const id of [...C.CARAVANS, ...C.ENCOUNTERS, ...C.RARE]) assert(films.includes(id), id + " has no film")
+    for (const id of [...C.CARAVANS, ...C.ENCOUNTERS, ...C.RARE, ...lib("doings.js", "all").all().map(d => d.id)]) assert(films.includes(id), id + " has no film")
     for (const f of films) assert(fs.existsSync(at(`docs/gallery/${f}.webp`)) && pages.includes(`src="${f}.webp"`), `the film of ${f} is missing, or on no page`) }
+// the comet's tail never runs before it, whichever way it goes, and is left alone when it is behind already
+{ const { trail } = lib("stars.js", "trail"); for (let a = -3; a <= 3; a += 0.25) for (let b = 0; b < 6.3; b += 0.3) { const x = Math.cos(b), y = Math.sin(b), q = trail(a, x, y), d = r => Math.cos(r) * x + Math.sin(r) * y; assert(d(q) < 1e-9, "tail ahead"); if (d(a) <= 0) assert.equal(q, a) } }
+// eclipses of the Sun as they will be (checked against ephem), planets, and the days of the calendar
+{ const K = lib("sky.js", "sunEclipse"), N = lib("stars.js", "planets"), most = (day, la, lo) => { let m = 0; for (let i = 0; i < 1440; i += 2) { const e = K.sunEclipse(new Date(Date.parse(day) + i * 60000), la, lo); if (e) m = Math.max(m, e.cover) } return m }
+    assert(most("2027-08-02", 25.7, 32.64) >= 0.999, "Luxor 2027"); assert(most("2026-08-12", 43.36, -5.85) >= 0.999, "Oviedo 2026"); const rome = most("2027-08-02", 41.9, 12.5); assert(rome > 0.7 && rome < 0.8, "Rome 2027: " + rome); assert.equal(most("2027-08-03", 25.7, 32.64), 0)
+    const P = Object.fromEntries(N.planets(new Date("2028-11-20T04:00Z")).map(p => [p.name, p])); assert.equal(Object.keys(P).length, 5); assert(P.venus.mag < P.jupiter.mag && P.jupiter.mag < 0); assert(Math.hypot((P.venus.ra - P.jupiter.ra) * 15, P.venus.dec - P.jupiter.dec) < 12, "Venus and Jupiter are together that month")
+    const D = lib("caravans.js", "newYear,halloween,ruinAt,ruins"), at = s => new Date(s + "Z"); assert.equal(D.newYear(at("2027-01-01T00:00:10")), 10); assert.equal(D.newYear(at("2026-12-31T23:59:30")), -30); for (const s of ["2026-12-31T23:50", "2027-01-01T00:16", "2027-07-01T00:00"]) assert.equal(D.newYear(at(s)), null)
+    assert(D.halloween(at("2026-10-31T22:00")) && D.halloween(at("2026-11-01T04:00")) && !D.halloween(at("2026-10-31T04:00")) && !D.halloween(at("2026-11-01T22:00")))
+    let seen = new Set(), n = 0; for (let a = 0; a < 700; a += 0.5) { const q = D.ruinAt(a), r = D.ruinAt(a + 0.05); if (q) { n++; seen.add(q.kind); assert(q.out > 0 && q.out <= 1) } assert(Math.abs((q?.out ?? 0) - (r?.out ?? 0)) < 0.1, "a ruin jumps out of the sand") } assert.equal(seen.size, D.ruins().length); assert(n > 500 && n < 1200)
+    const B = lib("dunes.js", "bloomLife").bloomLife; assert.equal(B(2), 0); assert.equal(B(12), 1); assert.equal(B(25), 0) }
+// what happens and who passes know each other: a companion lives in the same landscape, every place answers, everybody has something to do about it
+{ const D = lib("doings.js", "all,named,stage").all(), N = lib("notice.js", "SIGHTS,DOES"), G = lib("caravans.js", "called"), lands = lib("lands.js", "lands").lands(), F = lib("dunes.js", "makeDunes").makeDunes(1920, 1080, 0, 0, false), S = lib("doings.js", "stage")
+    for (const d of D) { assert(N.SIGHTS[d.id] && N.DOES[d.id], d.id + ": nobody notices"); if (d.mate) assert(d.land.includes(G.called(d.mate).land), `${d.id} and ${d.mate} never meet`)
+        const s = S.stage(d.id, 1920, 1080, F, S.stage(d.id, 1920, 1080, F, 0, 1, d.land[0]).secs / 2, 1, d.land[0]); assert(Number.isFinite(s.at) && s.at > -400 && s.at < 2400, d.id + ": where is it?"); if (d.shy) assert(s.calm < s.flee && s.flee < s.secs, d.id + ": cannot run") }
+    for (const l of lands) assert.equal(D.filter(d => d.hail && d.land.includes(l)).length, 1, l + " does not answer") }
+// landscapes: one for each virtual desktop, and the settings know the same names
+{ const L = lib("lands.js", "landOf,lands,hasRiver"), P = s => C.parse(s); assert.deepEqual([...L.lands(), 0].map((_, n) => L.landOf(C.defaults().scenery, n)), [...L.lands(), "desert"]); assert.equal(L.landOf("Nile", 6), "nile"); assert.equal(L.landOf("", 2), "desert")
+    assert.equal(P("scenery: nile, desert").cfg.scenery, "nile, desert"); for (const s of ["moon", "nile, moon", ""]) assert.equal(P("scenery: " + s).notes.length, 1); for (const l of L.lands()) assert.equal(P("scenery: " + l).notes.length, 0)
+    // in each landscape something happens, and each but the desert has a caravan of its own; everything that happens stays in sight, ends, and is known to "dessert show"
+    const D = lib("doings.js", "all,stage"), U = lib("dunes.js", "makeDunes"), sh = fs.readFileSync(new URL("../bin/dessert", import.meta.url), "utf8"); for (const l of L.lands()) { assert.equal(T.groups().filter(g => g.land === l).length, l === "desert" ? 0 : 1, l); assert(D.all().some(d => d.land.includes(l)), l) } assert(sh.includes(`LANDS = (${L.lands().map(l => `"${l}"`).join(", ")})`) && sh.includes(`DOINGS = (${D.all().map(d => `"${d.id}"`).join(", ")})`))
+    for (const [W, H] of [[1920, 1080], [2560, 1440], [1080, 1920], [3440, 1440]]) for (const d of D.all()) { const f = U.makeDunes(W, H, 0, 0, L.hasRiver(d.land[0])), n = D.stage(d.id, W, H, f, 0, H / 1080, d.land[0]).secs; assert(n > 10 && n < 400, d.id + " lasts " + n); let seen = 0; for (let t = 0; t <= n; t += 0.5) { const b = D.stage(d.id, W, H, f, t, H / 1080, d.land[0]).box; assert(b.every(Number.isFinite), d.id); if (b[0] < W && b[0] + b[2] > 0) seen++ } assert(seen > n, `${d.id} is hardly seen at ${W}x${H}`) } }
+// KWin says nothing when it cannot read its script
+new Function(fs.readFileSync(new URL("watch/desks.js", ui), "utf8"))
 console.log("ok")

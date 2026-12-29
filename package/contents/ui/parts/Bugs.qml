@@ -11,6 +11,7 @@ Item {
     readonly property bool on: a.bug !== null || b.bug !== null
     property real next: 6
     readonly property var rows: ["scarab", "ants", "scorpion", "hopper", "ball"]
+    function leave() { a.bug = b.bug = null }
     function start(kind) {
         const free = !a.bug ? a : !b.bug ? b : null, day = root.elev > -2, F = root.field.layers[4]; if (!free || !F) return
         const L = day ? ["scarab", "ants", "ants", "hopper", "hopper"] : ["scorpion", "scorpion", "scarab"], path = Wild.bugPath(root.width, root.height, x => F.crestAt(Math.round(x / 2) * 2), Math.random); if (!path) return

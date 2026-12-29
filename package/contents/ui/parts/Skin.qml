@@ -3,10 +3,10 @@ import "../lib/dunes.js" as Dunes
 
 ShaderEffect {
     property DuneMap map
-    property var src: map.texture
+    property var src: map?.texture ?? null
     property var clouds: skin.clouds
-    property real y0: map.y0                   // from whole pixels, so that map and dunes coincide
-    property real span: map.span
+    property real y0: map?.y0 ?? 0                   // from whole pixels, so that map and dunes coincide
+    property real span: map?.span ?? 1
     property real front: 0
     readonly property var ls: Dunes.lightState(root.duneOpts())
     readonly property real day: root.clamp((root.elev + 1) / 6, 0, 1)
@@ -28,7 +28,7 @@ ShaderEffect {
     property vector4d av0: skin.av0
     property vector4d av1: skin.av1
     property vector4d av2: skin.av2
-    y: map.y; width: map.width; height: map.height
-    visible: map.ready && (shadow > 0.01 || front > 0.5)
+    y: map?.y ?? 0; width: map?.width ?? 0; height: map?.height ?? 0
+    visible: map !== null && map.ready && (shadow > 0.01 || front > 0.5)
     fragmentShader: Qt.resolvedUrl("../shaders/living.frag.qsb")
 }

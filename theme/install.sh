@@ -61,7 +61,7 @@ done
 
 for p in $PARTS; do
     mkdir -p "$(dirname "$DATA/$p")"
-    rm -rf "${DATA:?}/$p"; cp -r "$p" "$DATA/$p"
+    rm -rf "${DATA:?}/$p"; cp -R "$p" "$DATA/$p"
 done
 put_shared
 

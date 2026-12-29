@@ -11,13 +11,13 @@ Item {
     parent: root.standOn(plane); anchors.fill: parent
     property int plane: 1                          // how far away they pass, decided when they set out
     property bool trod: true                       // the footprints are theirs
-    visible: out || root.elev > -4 || nights
-    readonly property bool nights: root.cfg.caravans_at_night
-    readonly property bool dark: nights && root.elev < 2      // time to light the lamps
+    visible: out || root.sunHigh > -4 || nights || who?.id === "halloween"
+    readonly property bool nights: root.cfg.caravans_at_night || root.halloween
+    readonly property bool dark: nights && root.sunHigh < 2      // time to light the lamps
     property bool out: false                       // seen on their way: they finish it, even if night falls
     property var who: null                         // null: the merchants; else one of Tales.groups()
     readonly property var crew: who || equip(Tales.merchants(n))
-    function equip(c) { return dark ? Tales.lamps(c) : c }
+    function equip(c) { return dark || c.id === "halloween" ? Tales.lamps(c) : c }
     property int toEvent: 3                        // passages before the next encounter
     readonly property real k: root.lifeK * root.sizeOn(plane)
     property real size: 1                          // more or fewer of them, decided when they set out
@@ -38,12 +38,12 @@ Item {
     function advance(dt) {
         if (visible) out = true
         if (root.asleep) { if (troop.act) { hound = null; mind = Notice.mind(); gait = 1; troop.gesture(null) } }
-        else { Notice.notice(mind, who?.dry && !who.worm ? [] : root.sights(), walked, walked - len, root.lifeK, dt); gait += (Notice.pace(mind) - gait) * Math.min(1, dt * 2) }
+        else { Notice.notice(mind, Notice.rushed(who) ? [] : root.sights(), walked, walked - len, root.lifeK, dt); gait += (Notice.pace(mind) - gait) * Math.min(1, dt * 2) }
         walked += speed * gait * dt; if (root.asleep) return      // nothing new sets out unseen
         paces = walked; if (walking) react(dt)
-        if (over <= wait * (dark ? 2.3 : 1) || show.on || root.elev < -8 && !root.birthday && !nights) return
+        if (over <= wait * (dark && !root.halloween ? 2.3 : 1) || show.on || root.sunHigh < -8 && !root.birthday && !nights) return
         if (root.battery === "still") return
-        if (root.elev > 0 && !root.calm && --toEvent < 0) { toEvent = Math.round(root.cfg.frequency.encounter_every * (0.8 + 0.4 * Math.random())) - 1; if (show.play(show.choose())) return }
+        if (root.sunHigh > 0 && !root.calm && --toEvent < 0) { toEvent = Math.round(root.cfg.frequency.encounter_every * (0.8 + 0.4 * Math.random())) - 1; if (show.play(show.choose())) return }
         const g = pickGroup(); if (g !== undefined) depart(g, Dunes.pickPlane(Math.random(), g?.dry ? odds.map((o, i) => wet && i === oasis.plane ? 0 : o) : odds))
     }
     function react(dt) {
@@ -67,20 +67,27 @@ Item {
         plane = p; trod = true; size = q; who = g || nights ? c : null; walked = 0; mind = Notice.mind(); hound = null; gait = 1; troop.gesture(null); wait = 300 + Math.random() * 420
         console.warn("dessert: caravan", g ? g.id : "merchants", Dunes.planes()[p].name)
     }
+    // on another desktop: whoever noticed something forgets it; and one that has not been seen yet has somebody on the way soon
+    function calm() { mind = Notice.mind(); hound = null; gait = 1; guest = false; troop.gesture(null); paces = walked }
+    function newcomer() { who = null; trod = false; out = false; wait = 20 + 100 * Math.random(); walked = paces = root.width + len + 1 }
+    readonly property bool settled: troop.settled
+    property bool guest: false                     // asked for by "dessert show", in the landscape they belong to: it goes when they have gone
+    onWalkingChanged: if (!walking && guest) { guest = false; root.landTry = "" }
     property var recent: []                        // who passed lately: nobody comes twice in a row
     property bool party: false                     // on the birthday, every other passage is the feast
     // where on the screen those between x = a and b have their feet
     function under(a, b) { let x = walked; return crew.units.map((u, i) => (x -= u.gap * k) + (hound && i === dog ? hound.step * k : 0)).filter(x => x > a && x < b) }
     function pickGroup() {
         if (root.birthday && (party = !party)) return Tales.feast("birthday")
-        if (root.calm) return (root.elev > -1 || nights) && Conf.wants(root.cfg, "merchants") ? null : undefined
-        let L = Tales.groups().filter(g => Conf.wants(root.cfg, g.id)).filter(g => g.dusk ? root.elev < 5 : root.elev > -1 || nights), fresh = L.filter(g => !recent.includes(g.id)); if (fresh.length) L = fresh
+        if (root.halloween && (!root.cfg.caravans_at_night || (party = !party))) return Tales.feast("halloween")      // that night the others stay at home, or take turns with them
+        if (root.calm) return (root.sunHigh > -1 || nights) && Conf.wants(root.cfg, "merchants") ? null : undefined
+        let L = Tales.groups().filter(g => Conf.wants(root.cfg, g.id) && (!g.land || g.land === root.land)).filter(g => g.dusk ? root.sunHigh < 5 : root.sunHigh > -1 || nights), fresh = L.filter(g => !recent.includes(g.id)); if (fresh.length) L = fresh
         let x = Math.random() * L.reduce((a, g) => a + g.often, 0)
         for (const g of L) if ((x -= g.often) < 0) return g.id === "merchants" ? null : g
         return undefined
     }
     Connections { target: root; enabled: caravan.visible && caravan.walking; function onBeat(dt) { caravan.advance(dt) } }
-    Timer { running: root.motion && !show.on && !(caravan.visible && caravan.walking); repeat: true; interval: 2000; onTriggered: caravan.advance(2) }
+    Timer { running: root.motion && !root.held && !show.on && !(caravan.visible && caravan.walking); repeat: true; interval: 2000; onTriggered: caravan.advance(2) }
     function opts(dx, dy) {
         return Object.assign({ x: walked - dx, walked: walked + 1000, k: k, n: n, dir: 1, wind: root.wind, t: walked / speed,
                                ground: x => root.skyline(x + dx, plane) - dy }, root.lifeOn(plane), { lightX: root.lifeC.lightX - dx })
@@ -89,7 +96,7 @@ Item {
         id: tracks
         y: root.height * 0.45; width: root.width; height: root.height * (caravan.plane === 3 ? 0.5 : 0.3); visible: caravan.trod
         opacity: root.clamp(1 - caravan.over / caravan.wait, 0, 1)
-        Timer { running: root.motion && caravan.visible && tracks.opacity > 0; repeat: true; triggeredOnStart: true; interval: 4000; onTriggered: tracks.requestPaint() }
+        Timer { running: (root.motion || root.twin) && !root.held && caravan.visible && tracks.opacity > 0; repeat: true; triggeredOnStart: true; interval: 4000; onTriggered: tracks.requestPaint() }
         onWidthChanged: requestPaint()
         onPaint: { const ctx = getContext("2d"); ctx.reset(); Life.paintTracks(ctx, caravan.opts(0, y)) }
     }

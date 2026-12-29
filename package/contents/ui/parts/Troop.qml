@@ -25,6 +25,7 @@ Item {
     property int tick: 0
     property var pool: null                        // the water they stand beside (parts/Pool.qml)
     signal stir(real dt)
+    readonly property bool settled: { for (let i = 0; i < sheets.count; i++) { const s = sheets.itemAt(i); if (!s?.ready || !s.fresh) return false } return true }
     readonly property var layout: crew ? Tales.cast(crew, 1).units : []
     readonly property var cast: crew ? Tales.cast(crew, pace.v, pace.run) : { sheets: [], units: [] }
     readonly property var look: Object.assign(Tales.hourLight(root.elev), root.lifeOn(plane))
@@ -73,7 +74,7 @@ Item {
             readonly property var pose: { troop.tick; return troop.act ? Tales.poseOf(troop.act, index, u) : null }
             readonly property var paper: { sheets.count; const p = sheets.itemAt(page); return p && p.ready ? p.texture : null }      // count: look again once the sheets are there
             readonly property bool alive: troop.act !== null && (!troop.steady || pose !== null || paper === null || yaw !== side)
-            readonly property bool drawn: alive && hand.item !== null && hand.item.done      // until then the sheet stays: no blink
+            readonly property bool drawn: alive && byHand.item !== null && byHand.item.done      // until then the sheet stays: no blink
             // the ground under it: a beast leans with the slope, a person only when lying down
             readonly property real cx: troop.lead - troop.dir * (modelData.off - (pose?.hound?.step ?? 0)) * k + (pose?.dx ?? 0) * k      // dx: a few steps of their own
             readonly property real leaning: s.lean > 0 ? 1 : pose?.lie ?? 0
@@ -85,9 +86,9 @@ Item {
                 const l = leaning, a = troop.ground(l > 0 ? cx - half : cx), b = l > 0 ? troop.ground(cx + half) : a
                 return { y: (a + b) / 2 - (troop.lift + (u.up || 0)) * k, tilt: l > 0 ? Math.atan2(b - a, 2 * half) * l : 0 }
             }
-            readonly property alias sprite: sprite
-            readonly property var hand: hand.item
-            readonly property var ties: drawn ? hand.item.ties : Tales.sheetTies(s, sprite.frame)
+            readonly property alias sprite: sheet
+            readonly property var hand: byHand.item
+            readonly property var ties: drawn ? byHand.item.ties : Tales.sheetTies(s, sheet.frame)
             readonly property int side: pose?.dir ?? troop.dir
             property real yaw: side                // 1 = facing right, -1 = left; turning takes a moment
             readonly property int facing: yaw < 0 ? -1 : 1
@@ -100,7 +101,7 @@ Item {
             visible: near
             rotation: stand.tilt * 180 / Math.PI; transformOrigin: Item.TopLeft
             ShaderEffect {
-                id: sprite
+                id: sheet
                 readonly property var s: walker.s
                 readonly property int frame: { if (!walker.near) return 0; troop.tick; return Tales.sheetFrame(s, walker.modelData.seed, troop.act ? Tales.sheetWalk(troop.act, walker.u, troop.pace.run) * walker.k : troop.walked, walker.k) }
                 property var src: walker.paper ?? blank
@@ -111,7 +112,7 @@ Item {
                 fragmentShader: "../shaders/sprite.frag.qsb"
             }
             Loader {
-                id: hand
+                id: byHand
                 active: walker.alive && walker.visible && troop.visible
                 sourceComponent: Canvas {
                     id: still
@@ -127,7 +128,7 @@ Item {
                     scale: 1 / troop.fine; transformOrigin: Item.TopLeft
                     function stir(dt) {
                         const a = troop.act, now = [a.walked.toFixed(1), (a.gait || 0).toFixed(1), a.go.toFixed(2), (a.r || 0).toFixed(2), walker.yaw, JSON.stringify(walker.pose, (n, v) => typeof v === "number" ? Math.round(v * 200) : v)].join()
-                        age += dt; if (now === key ? age < 0.25 && !walker.pose?.wave : age < 0.09 && troop.layout.length > 12) return      // standing, only the cloth stirs; in a crowd every other beat is enough
+                        age += dt; if (now === key ? age < 0.25 && !walker.pose?.wave && !walker.pose?.hop : age < 0.09 && troop.layout.length > 12) return      // standing, only the cloth stirs; in a crowd every other beat is enough
                         key = now; age = 0; requestPaint()
                     }
                     Component.onCompleted: age = 0.25 * ((walker.index * 0.37) % 1)

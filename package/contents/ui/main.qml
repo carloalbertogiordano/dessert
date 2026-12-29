@@ -21,6 +21,7 @@ WallpaperItem {
     Loader {
         id: scene
         anchors.fill: parent
+        layer.enabled: true      // painted apart: a widget that moves on the desktop does not make the whole desert be painted again
         Component.onCompleted: setSource("Scene.qml?v=" + Date.now(), { wall: root })
     }
 }

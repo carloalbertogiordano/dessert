@@ -10,7 +10,7 @@ Item {
     readonly property int turn: root.facing === 0 ? -1 : 1      // looking north the whole disc is upside down
     width: 6 * r; height: 6 * r
     x: root.clamp(root.skyX((root.sunPos.azimuth + 180) % 360), root.width * 0.3, root.width * 0.85) - width / 2
-    y: root.skyY(Math.min(55, -root.elev * 0.8)) - height / 2
+    y: root.skyY(Math.min(55, -root.sunHigh * 0.8)) - height / 2
     readonly property real shine: root.nightness * (1 - 0.95 * root.cloud)
     visible: shine > 0.01 && illum > 0.02
     // the moon is not made of glass: its whole disc, the dark side too, hides what is farther away. The same sky as behind it (Scene.qml), so only the stars are gone

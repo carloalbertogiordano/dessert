@@ -1,7 +1,7 @@
 import QtQuick
 import "../lib/stars.js" as Stars
 
-// A comet, some nights: it rises, crosses and sets with the stars, its two tails away from the sun. Not while the kings follow theirs
+// A comet, some nights: it rises, crosses and sets with the stars, its two tails away from the sun and never ahead of it. Not while the kings follow theirs
 Canvas {
     id: comet
     property bool asked: false                     // by "dessert show"
@@ -10,7 +10,8 @@ Canvas {
     readonly property real s: root.height * 0.3 * (c ? c.big : 0)
     width: Math.ceil(2.2 * s); height: width; x: root.skyX(at[1]) - width / 2; y: root.starY(at[0]) - height / 2
     opacity: stars.opacity; visible: opacity > 0.01 && at[0] > -20
-    rotation: Stars.tail(at[0], at[1], root.sunPos.elevation, root.sunPos.azimuth) * 57.29578
+    readonly property var ahead: c ? Stars.altAz(c.ra, c.dec, Stars.lst(root.when(), root.lon) + 1, root.lat) : at      // four minutes later
+    rotation: Stars.trail(Stars.tail(at[0], at[1], root.sunPos.elevation, root.sunPos.azimuth), root.skyX(ahead[1]) - root.skyX(at[1]), root.starY(ahead[0]) - root.starY(at[0])) * 57.29578
     onSChanged: requestPaint()
     onVisibleChanged: if (visible) requestPaint()
     onPaint: {

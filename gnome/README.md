@@ -49,9 +49,10 @@ GNOME 52 and 53 are not out yet: Dessert will try to run there, with the same sa
 
 | | |
 |---|---|
-| Tried on 49, 50 and 51, in containers | one and two monitors, switching the second one off and on, 150% scale, overview, right-click menu of the desktop, `dessert show`, rest under a maximised window, saving on battery, restart after a crash, disabling, uninstalling, and the desktop going on when a piece of the shell is missing (`tests/gnome.sh`) |
+| Tried on 49, 50 and 51, in containers | one and two monitors, switching the second one off and on, 150% scale, overview, a landscape for each workspace, right-click menu of the desktop, `dessert show`, rest under a maximised window, saving on battery, restart after a crash, disabling, uninstalling, and the desktop going on when a piece of the shell is missing (`tests/gnome.sh`) |
 | Tried, on a virtual screen | the theme: a libadwaita window, the colours and transparency of Ptyxis, going back. Icons, cursors and sounds only as settings |
 | Never tried | a real session (the theme neither), suspend and resume, plugging and unplugging monitors, NVIDIA and AMD cards, finding the position by WiFi, extensions that put icons on the desktop (the desert may cover them) |
+| Different from Plasma | each workspace has its landscape (`scenery`), but it changes in place when you switch: it does not slide in with the workspace, and the overview shows the landscape in use on all of them |
 | Missing | the lock screen keeps the normal GNOME wallpaper |
 
 ## Report a bug

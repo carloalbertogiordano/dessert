@@ -12,7 +12,7 @@ Item {
     visible: strength > 0.01
     component Part: ShaderEffect {
         property real on: 0
-        property var src: backMap.texture
+        property var src: (root.river ? wetMap : dryMap).texture
         property real k: glow.strength
         property vector2d lamp: Qt.vector2d(glow.px, glow.py)
         property vector4d box: Qt.vector4d(x, y, width, height)
@@ -30,6 +30,6 @@ Item {
         width: 2 * glow.reach * (1.1 + 1.6 * up); height: width * 0.7; x: glow.px - width / 2; y: lamp.y - height / 2
         visible: glow.visible && dunes.ready
     }
-    Cast { parent: lightStage; on: 1; dunes: backMap }
+    Cast { parent: lightStage; on: 1; dunes: (root.river ? wetMap : dryMap) }
     Cast { parent: frontLight; on: 2; dunes: frontMap }
 }

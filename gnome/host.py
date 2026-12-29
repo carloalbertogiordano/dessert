@@ -37,7 +37,7 @@ class Host(QObject):
 
     def __init__(self):
         super().__init__()
-        self._covered, self._animations, self._unplugged, self.maps, self.windows = [], True, False, {}, {}
+        self._covered, self._animations, self._unplugged, self._desktop, self._count, self.maps, self.windows = [], True, False, 0, 1, {}, {}
         try:
             self.state = json.loads(read(STATE) or "{}")
         except ValueError:
@@ -53,6 +53,8 @@ class Host(QObject):
     covered = Property("QStringList", lambda self: self._covered, notify=changed)
     animations = Property(bool, lambda self: self._animations, notify=changed)
     unplugged = Property(bool, lambda self: self._unplugged, notify=changed)
+    desktop = Property(int, lambda self: self._desktop, notify=changed)
+    count = Property(int, lambda self: self._count, notify=changed)
 
     def plug(self):
         now = bool(self.power.property("OnBattery"))
@@ -60,9 +62,10 @@ class Host(QObject):
             self._unplugged = now
             self.changed.emit()
 
-    @Slot(str, bool)
-    def Desk(self, covered, animations):
-        self._covered, self._animations = covered.split(), animations
+    @Slot(str, bool, int, int)
+    def Desk(self, covered, animations, desktop, count):
+        self._covered, self._animations, self._desktop = covered.split(), animations, desktop
+        self._count = max(self._count, count)      # GNOME adds and removes workspaces all the time: the landscapes once made are kept
         self.changed.emit()
 
     @Slot(str)

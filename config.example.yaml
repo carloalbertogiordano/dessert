@@ -4,6 +4,9 @@ birthday: ""            # day/month, e.g. 14/05: that day the desert celebrates
 place: auto             # auto (found from nearby WiFi), a town ("Lucca"), or "43.84, 10.50"
                         # sun, moon, stars, wind, rain and local time are those of this place
 
+scenery: desert, pyramids, nile, west_bank, temples, star_gate, lost_city, rose_city, two_suns, ship_graveyard   # one for each virtual desktop, in this order; when they are not enough, from the start again.
+                        # The same one as often as you like: "desert, nile, nile"; or "desert" alone, everywhere
+
 caravan_size: normal    # small, normal, large: how many travel together, give or take; fewer on battery
 
 caravans_at_night: false   # true: all of them, half as often as by day, each with lights of their own
@@ -26,13 +29,18 @@ frequency:
 
 calendar:
   magi: true            # the three kings, from 24 December to 6 January
+  new_year: true        # fireworks beyond the dunes, for a quarter of an hour from midnight
   birthday: true
+  halloween: true       # a caravan that comes on that night only
 
 animations:
   clouds: true             # follow the real cloud cover
+  thunderstorms: true      # far lightning, when there really is a storm
+  rainbow: true            # after the rain, opposite the sun
   shooting_stars: true     # more of them on the nights of the real showers
+  planets: true            # Mercury, Venus, Mars, Jupiter and Saturn, where they really are
   comets: true             # some nights, every month or two
-  eclipses: true           # of the Moon, when they really happen
+  eclipses: true           # of the Moon and of the Sun, when they really happen where you are
   storks: true
   vulture: true
   insects: true            # on the sand in front
@@ -43,7 +51,10 @@ animations:
   dust_devil: true
   blowing_sand: true       # follows the real wind
   living_dunes: true       # they move with the real wind, day by day
-  oasis: true              # after a day of real heavy rain; dry in 40 days
+  oasis: true              # in the desert, after a day of real heavy rain; dry in 40 days
+  flowers: true            # some days after that rain
+  ruins: true              # the wind uncovers them, and covers them again
+  curiosities: true        # what happens in one landscape only: a steamer, a face in the sand...
   night_camp: true
 
 caravans:
@@ -75,6 +86,19 @@ caravans:
   deep_desert: true        # People of the deep desert
   pilot: true              # The pilot and his prisoner
   stardust_crusaders: true # Stardust crusaders
+  coconut_knights: true    # Knights without horses
+  road_warriors: true      # Road warriors
+  tourists: true           # The guided tour
+  tortoises: true          # Tortoises
+  block_haulers: true      # The last stone (only in pyramids)
+  crocodile_keeper: true   # The crocodile's walk (only in nile)
+  last_journey: true       # The last journey (only in west_bank)
+  sacred_barque: true      # The sacred barque (only in temples)
+  gate_team: true          # Four from very far (only in star_gate)
+  treasure_hunters: true   # They should not have read it (only in lost_city)
+  grail_riders: true       # The last ride (only in rose_city)
+  scrap_traders: true      # Scrap traders (only in two_suns)
+  pirates: true            # Pirates without a sea (only in ship_graveyard)
 
 encounters:
   greeting: true           # Two caravans meet
